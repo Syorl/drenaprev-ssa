@@ -1,13 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { CENTRO_MAPA } from '@/lib/demo';
 import { distanciaM } from '@/lib/geo';
-import type { Condicao, NivelAgua } from '@/lib/tipos';
+import type { Condicao, NivelAgua, RespostaPontos } from '@/lib/tipos';
 import { CapturaFoto, type FotoProcessada } from '@/components/CapturaFoto';
-import { MapaSeletorLocal } from '@/components/MapaSeletorLocal';
+import {
+  MapaSeletorLocal,
+  type PontoMapaSeletor,
+} from '@/components/MapaSeletorLocal';
 
 type TipoRelato = 'boca' | 'rua';
+
+const RAIO_PILOTO_M = 500;
+const AVISO_FORA_AREA =
+  'Você está fora da área do piloto; toque no mapa da Calçada para marcar o local';
 
 interface PontoSugerido {
   id: number;
@@ -99,9 +107,10 @@ export default function RelatarPage() {
   const [foto, setFoto] = useState<FotoProcessada | null>(null);
   const [local, setLocal] = useState<{ lat: number; lng: number } | null>(null);
   const [buscandoGps, setBuscandoGps] = useState(false);
-  const [erroGps, setErroGps] = useState<string | null>(null);
-  const [mostrarMapa, setMostrarMapa] = useState(false);
+  const [avisoGps, setAvisoGps] = useState<string | null>(null);
+  const [mostrarMapa, setMostrarMapa] = useState(true);
 
+  const [pontosCalcada, setPontosCalcada] = useState<PontoMapaSeletor[]>([]);
   const [pontoSugerido, setPontoSugerido] = useState<PontoSugerido | null>(
     null
   );
@@ -116,65 +125,150 @@ export default function RelatarPage() {
   const [protocoloGerado, setProtocoloGerado] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
 
-  async function verificarPontoProximo(lat: number, lng: number) {
-    if (tipo !== 'boca') {
-      setPontoSugerido(null);
-      setPontoConfirmado(false);
-      return;
+  const gpsTentadoRef = useRef(false);
+
+  // Carrega os pontos reais da Calçada para torná-los visíveis e tocáveis no mapa
+  useEffect(() => {
+    let ativo = true;
+    async function carregarPontos() {
+      try {
+        const res = await fetch('/api/pontos?chuva=40&mare=0', {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as RespostaPontos;
+        if (!ativo) return;
+        setPontosCalcada(
+          data.pontos.map((p) => ({
+            id: p.id,
+            nome: p.nome,
+            rua: p.rua,
+            lat: p.lat,
+            lng: p.lng,
+            cor: p.avaliacao.cor,
+          }))
+        );
+      } catch {
+        // mapa continua funcionando com clique livre
+      }
     }
-    setBuscandoPerto(true);
-    setPontoConfirmado(false);
-    try {
-      const res = await fetch(`/api/relatos?perto=${lat},${lng}`, {
-        cache: 'no-store',
-      });
-      if (!res.ok) {
+    carregarPontos();
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const verificarPontoProximo = useCallback(
+    async (lat: number, lng: number) => {
+      if (tipo !== 'boca') {
         setPontoSugerido(null);
+        setPontoConfirmado(false);
         return;
       }
-      const data = (await res.json()) as unknown;
-      setPontoSugerido(extrairPontoSugerido(data, { lat, lng }));
-    } catch {
+      setBuscandoPerto(true);
+      setPontoConfirmado(false);
+      try {
+        const res = await fetch(`/api/relatos?perto=${lat},${lng}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) {
+          setPontoSugerido(null);
+          return;
+        }
+        const data = (await res.json()) as unknown;
+        setPontoSugerido(extrairPontoSugerido(data, { lat, lng }));
+      } catch {
+        setPontoSugerido(null);
+      } finally {
+        setBuscandoPerto(false);
+      }
+    },
+    [tipo]
+  );
+
+  // Clique livre no mapa
+  const selecionarLocalMapa = useCallback(
+    (coords: { lat: number; lng: number }) => {
+      setLocal(coords);
+      setAvisoGps(null);
       setPontoSugerido(null);
-    } finally {
-      setBuscandoPerto(false);
-    }
-  }
+      setPontoConfirmado(false);
+      if (tipo === 'rua') {
+        // Rua alagada: toque no mapa já avança (mantém <= 4 toques além da foto)
+        setPasso(4);
+      } else {
+        void verificarPontoProximo(coords.lat, coords.lng);
+      }
+    },
+    [tipo, verificarPontoProximo]
+  );
 
-  function definirLocal(coords: { lat: number; lng: number }) {
-    setLocal(coords);
-    setErroGps(null);
-    void verificarPontoProximo(coords.lat, coords.lng);
-  }
+  // Toque direto num ponto (boca de lobo) no mapa da Calçada
+  const selecionarPontoDireto = useCallback((ponto: PontoMapaSeletor) => {
+    setLocal({ lat: ponto.lat, lng: ponto.lng });
+    setAvisoGps(null);
+    setPontoSugerido({
+      id: ponto.id,
+      nome: ponto.nome,
+      rua: ponto.rua,
+      distanciaM: 0,
+    });
+    setPontoConfirmado(true);
+    // Avança direto para o passo 4 (condição) mantendo no máximo 4 toques além da foto
+    setPasso(4);
+  }, []);
 
-  function pedirGps() {
+  const pedirGps = useCallback(() => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setErroGps(
-        'Seu aparelho não disponibilizou o GPS. Toque no mapa abaixo para marcar o local.'
+      setAvisoGps(
+        'Seu aparelho não disponibilizou o GPS. Toque no mapa da Calçada para marcar o local.'
       );
       setMostrarMapa(true);
       return;
     }
     setBuscandoGps(true);
-    setErroGps(null);
+    setAvisoGps(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setBuscandoGps(false);
-        definirLocal({
+        const coords = {
           lat: Number(pos.coords.latitude.toFixed(6)),
           lng: Number(pos.coords.longitude.toFixed(6)),
-        });
+        };
+        const distCentro = distanciaM(coords, CENTRO_MAPA);
+        if (distCentro > RAIO_PILOTO_M) {
+          // Fora da área do piloto: NÃO usar GPS e abrir o mapa centrado na Calçada
+          setLocal(null);
+          setPontoSugerido(null);
+          setPontoConfirmado(false);
+          setAvisoGps(AVISO_FORA_AREA);
+          setMostrarMapa(true);
+          return;
+        }
+        setLocal(coords);
+        setAvisoGps(null);
+        void verificarPontoProximo(coords.lat, coords.lng);
       },
       () => {
         setBuscandoGps(false);
-        setErroGps(
-          'Não foi possível obter o GPS. Toque no mapa abaixo para indicar o local exato.'
+        setAvisoGps(
+          'Não foi possível obter o GPS. Toque no mapa da Calçada para marcar o local.'
         );
         setMostrarMapa(true);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
     );
-  }
+  }, [verificarPontoProximo]);
+
+  // Tenta GPS automaticamente ao chegar no passo 3 (evita toque extra do usuário)
+  useEffect(() => {
+    if (passo !== 3 || gpsTentadoRef.current || local) return;
+    gpsTentadoRef.current = true;
+    const id = window.setTimeout(() => {
+      pedirGps();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [passo, local, pedirGps]);
 
   const podeEnviar = Boolean(
     tipo &&
@@ -248,10 +342,11 @@ export default function RelatarPage() {
     setCondicao(null);
     setNivelAgua(null);
     setErroEnvio(null);
-    setErroGps(null);
-    setMostrarMapa(false);
+    setAvisoGps(null);
+    setMostrarMapa(true);
     setProtocoloGerado(null);
     setCopiado(false);
+    gpsTentadoRef.current = false;
   }
 
   async function copiarProtocolo() {
@@ -381,7 +476,7 @@ export default function RelatarPage() {
               ))}
             </div>
 
-            {/* PASSO 1: TIPO */}
+            {/* PASSO 1: TIPO (Toque 1 → avança direto para foto) */}
             {passo === 1 && (
               <section className="cidadao-card">
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
@@ -396,6 +491,7 @@ export default function RelatarPage() {
                   onClick={() => {
                     setTipo('boca');
                     setNivelAgua(null);
+                    setPasso(2);
                   }}
                 >
                   <span className="opcao-icone" aria-hidden="true">
@@ -426,6 +522,7 @@ export default function RelatarPage() {
                     setCondicao(null);
                     setPontoSugerido(null);
                     setPontoConfirmado(false);
+                    setPasso(2);
                   }}
                 >
                   <span className="opcao-icone" aria-hidden="true">
@@ -445,26 +542,25 @@ export default function RelatarPage() {
                     </div>
                   </div>
                 </button>
-
-                <button
-                  type="button"
-                  className="btn-primario"
-                  disabled={!tipo}
-                  onClick={() => setPasso(2)}
-                >
-                  Continuar para foto →
-                </button>
               </section>
             )}
 
-            {/* PASSO 2: FOTO */}
+            {/* PASSO 2: FOTO (Foto selecionada → avança automaticamente para o local) */}
             {passo === 2 && (
               <section className="cidadao-card">
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
                   Tire uma foto de um local seguro
                 </h2>
 
-                <CapturaFoto foto={foto} onChange={setFoto} />
+                <CapturaFoto
+                  foto={foto}
+                  onChange={(novaFoto) => {
+                    setFoto(novaFoto);
+                    if (novaFoto) {
+                      setPasso(3);
+                    }
+                  }}
+                />
 
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button
@@ -475,63 +571,59 @@ export default function RelatarPage() {
                   >
                     ← Voltar
                   </button>
-                  <button
-                    type="button"
-                    className="btn-primario"
-                    disabled={!foto}
-                    onClick={() => setPasso(3)}
-                    style={{ flex: 2 }}
-                  >
-                    Continuar para local →
-                  </button>
+                  {foto && (
+                    <button
+                      type="button"
+                      className="btn-primario"
+                      onClick={() => setPasso(3)}
+                      style={{ flex: 2 }}
+                    >
+                      Continuar para local →
+                    </button>
+                  )}
                 </div>
               </section>
             )}
 
-            {/* PASSO 3: LOCAL */}
+            {/* PASSO 3: LOCAL (Toque 2 → tocar no ponto da Calçada seleciona ponto_id direto) */}
             {passo === 3 && (
               <section className="cidadao-card">
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
-                  Onde fica o problema?
-                </h2>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
+                    Onde fica o problema?
+                  </h2>
                   <button
                     type="button"
-                    className="btn-primario"
+                    className="btn-atalho"
                     onClick={pedirGps}
                     disabled={buscandoGps}
+                    style={{ padding: '6px 10px', fontSize: '0.78rem' }}
                   >
-                    {buscandoGps
-                      ? 'Obtendo GPS...'
-                      : '📍 Usar minha localização (GPS)'}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-secundario"
-                    onClick={() => setMostrarMapa((v) => !v)}
-                  >
-                    {mostrarMapa
-                      ? 'Ocultar mapa'
-                      : '🗺️ Marcar tocando no mapa'}
+                    {buscandoGps ? 'Buscando GPS...' : '📍 Tentar GPS'}
                   </button>
                 </div>
 
-                {erroGps && (
+                {avisoGps && (
                   <div
                     role="alert"
                     style={{
                       background: '#ffedd5',
-                      border: '1.5px solid #f97316',
+                      border: '2px solid #f97316',
                       color: '#9a3412',
                       borderRadius: 10,
                       padding: '10px 12px',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
+                      fontSize: '0.88rem',
+                      fontWeight: 800,
                     }}
                   >
-                    {erroGps}
+                    {avisoGps}
                   </div>
                 )}
 
@@ -539,17 +631,27 @@ export default function RelatarPage() {
                   <div>
                     <p
                       style={{
-                        fontSize: '0.82rem',
+                        fontSize: '0.84rem',
                         color: 'var(--text-secondary)',
                         marginBottom: 8,
-                        fontWeight: 600,
+                        fontWeight: 700,
                       }}
                     >
-                      Toque no mapa para posicionar o pino no local:
+                      {tipo === 'boca'
+                        ? 'Toque em um ponto numerado da Calçada para selecioná-lo direto (ou toque no mapa):'
+                        : 'Toque no mapa da Calçada onde a rua está alagada:'}
                     </p>
                     <MapaSeletorLocal
                       local={local}
-                      onSelecionar={definirLocal}
+                      pontos={pontosCalcada}
+                      pontoSelecionadoId={
+                        pontoSugerido && pontoConfirmado
+                          ? pontoSugerido.id
+                          : null
+                      }
+                      modoBoca={tipo === 'boca'}
+                      onSelecionar={selecionarLocalMapa}
+                      onSelecionarPonto={selecionarPontoDireto}
                     />
                   </div>
                 )}
@@ -566,8 +668,10 @@ export default function RelatarPage() {
                       fontWeight: 700,
                     }}
                   >
-                    ✓ Local selecionado: {local.lat.toFixed(5)},{' '}
-                    {local.lng.toFixed(5)}
+                    ✓ Local selecionado:{' '}
+                    {pontoSugerido && pontoConfirmado
+                      ? `${pontoSugerido.nome} (${pontoSugerido.rua})`
+                      : `${local.lat.toFixed(5)}, ${local.lng.toFixed(5)}`}
                   </div>
                 ) : (
                   <div
@@ -581,83 +685,86 @@ export default function RelatarPage() {
                       fontWeight: 600,
                     }}
                   >
-                    Selecione a localização por GPS ou tocando no mapa para
-                    habilitar o envio.
+                    {buscandoGps
+                      ? 'Verificando localização por GPS... Você também já pode tocar direto no mapa.'
+                      : 'Toque no mapa da Calçada para marcar o local e habilitar o envio.'}
                   </div>
                 )}
 
-                {/* Sugestão de ponto próximo (<= 30 m) */}
+                {/* Sugestão de ponto próximo (<= 30 m) quando veio via GPS ou clique livre */}
                 {tipo === 'boca' && buscandoPerto && (
                   <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                     Verificando se há boca de lobo cadastrada a até 30 m...
                   </p>
                 )}
 
-                {tipo === 'boca' && pontoSugerido && !buscandoPerto && (
-                  <div
-                    style={{
-                      background: '#eff6ff',
-                      border: '2px solid #2563eb',
-                      borderRadius: 12,
-                      padding: 14,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 10,
-                    }}
-                  >
+                {tipo === 'boca' &&
+                  pontoSugerido &&
+                  !pontoConfirmado &&
+                  !buscandoPerto && (
                     <div
                       style={{
-                        fontSize: '0.82rem',
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
-                        color: '#1e3a8a',
+                        background: '#eff6ff',
+                        border: '2px solid #2563eb',
+                        borderRadius: 12,
+                        padding: 14,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 10,
                       }}
                     >
-                      Ponto encontrado a até 30 m — É este ponto?
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 900, fontSize: '1rem' }}>
-                        {pontoSugerido.nome}
-                      </div>
                       <div
                         style={{
-                          fontSize: '0.85rem',
-                          color: 'var(--text-secondary)',
+                          fontSize: '0.82rem',
+                          fontWeight: 800,
+                          textTransform: 'uppercase',
+                          color: '#1e3a8a',
                         }}
                       >
-                        {pontoSugerido.rua}
-                        {typeof pontoSugerido.distanciaM === 'number'
-                          ? ` · a ${pontoSugerido.distanciaM} m`
-                          : ''}
+                        Ponto encontrado a até 30 m — É este ponto?
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 900, fontSize: '1rem' }}>
+                          {pontoSugerido.nome}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: '0.85rem',
+                            color: 'var(--text-secondary)',
+                          }}
+                        >
+                          {pontoSugerido.rua}
+                          {typeof pontoSugerido.distanciaM === 'number'
+                            ? ` · a ${pontoSugerido.distanciaM} m`
+                            : ''}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn-primario"
+                          onClick={() => {
+                            setPontoConfirmado(true);
+                            setPasso(4);
+                          }}
+                          style={{ padding: '10px 12px', fontSize: '0.88rem' }}
+                        >
+                          Sim, é este ponto
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secundario"
+                          onClick={() => {
+                            setPontoConfirmado(false);
+                            setPontoSugerido(null);
+                          }}
+                          style={{ padding: '10px 12px', fontSize: '0.88rem' }}
+                        >
+                          Não é este
+                        </button>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button
-                        type="button"
-                        className={
-                          pontoConfirmado ? 'btn-primario' : 'btn-secundario'
-                        }
-                        onClick={() => setPontoConfirmado(true)}
-                        style={{ padding: '10px 12px', fontSize: '0.88rem' }}
-                      >
-                        {pontoConfirmado
-                          ? '✓ Sim, confirmado'
-                          : 'Sim, é este ponto'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-secundario"
-                        onClick={() => {
-                          setPontoConfirmado(false);
-                          setPontoSugerido(null);
-                        }}
-                        style={{ padding: '10px 12px', fontSize: '0.88rem' }}
-                      >
-                        Não é este
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  )}
 
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button
@@ -666,7 +773,7 @@ export default function RelatarPage() {
                     onClick={() => setPasso(2)}
                     style={{ flex: 1 }}
                   >
-                    ← Voltar
+                    ← Foto
                   </button>
                   <button
                     type="button"
@@ -681,9 +788,50 @@ export default function RelatarPage() {
               </section>
             )}
 
-            {/* PASSO 4: CONDIÇÃO OU NÍVEL DA ÁGUA */}
+            {/* PASSO 4: CONDIÇÃO OU NÍVEL DA ÁGUA (Toque 3) + ENVIAR (Toque 4) */}
             {passo === 4 && (
               <section className="cidadao-card">
+                {/* Resumo compacto do local e foto para conferência rápida */}
+                {local && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      background: '#eff6ff',
+                      border: '1.5px solid #93c5fd',
+                      borderRadius: 10,
+                      padding: '8px 12px',
+                      fontSize: '0.84rem',
+                      fontWeight: 700,
+                      color: '#1e3a8a',
+                    }}
+                  >
+                    <span>
+                      📍{' '}
+                      {pontoSugerido && pontoConfirmado
+                        ? `${pontoSugerido.nome} — ${pontoSugerido.rua}`
+                        : `Local na Calçada (${local.lat.toFixed(4)}, ${local.lng.toFixed(4)})`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPasso(3)}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#1d4ed8',
+                        fontWeight: 800,
+                        textDecoration: 'underline',
+                        fontSize: '0.8rem',
+                        flexShrink: 0,
+                      }}
+                    >
+                      Trocar
+                    </button>
+                  </div>
+                )}
+
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
                   {tipo === 'boca'
                     ? 'Qual é a condição da boca de lobo?'
@@ -794,7 +942,7 @@ export default function RelatarPage() {
                     disabled={enviando}
                     style={{ flex: 1 }}
                   >
-                    ← Voltar
+                    ← Local
                   </button>
                   <button
                     type="button"

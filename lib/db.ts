@@ -15,6 +15,20 @@ export interface RelatoRua {
   status: StatusRelato;
 }
 
+/** Linha da triagem do gestor. A foto é a mais recente do relato, se houver. */
+export interface RelatoLista {
+  id: number;
+  protocolo: string;
+  tipo: TipoRelato;
+  condicao: Condicao | null;
+  nivelAgua: NivelAgua | null;
+  status: StatusRelato;
+  criadoEm: string;
+  fotoId: number | null;
+  fotoAprovada: boolean;
+  pontoId: number | null;
+}
+
 export interface RelatoPublico {
   id: number;
   protocolo: string;
@@ -228,6 +242,77 @@ export async function listarRelatosRua(desde: string): Promise<RelatoRua[]> {
     criadoEm: iso(r.criado_em),
     status: r.status,
   }));
+}
+
+function paraNumeroOuNull(valor: unknown): number | null {
+  if (valor == null || valor === '') return null;
+  const n = Number(valor);
+  return Number.isFinite(n) ? n : null;
+}
+
+interface LinhaLista {
+  id: number;
+  protocolo: string;
+  tipo: TipoRelato;
+  condicao: Condicao | null;
+  nivel_agua: NivelAgua | null;
+  status: StatusRelato;
+  criado_em: unknown;
+  ponto_id: number | null;
+  foto_id: number | null;
+  foto_aprovada: unknown;
+}
+
+function paraLista(linha: LinhaLista): RelatoLista {
+  return {
+    id: Number(linha.id),
+    protocolo: linha.protocolo,
+    tipo: linha.tipo,
+    condicao: linha.condicao,
+    nivelAgua: linha.nivel_agua,
+    status: linha.status,
+    criadoEm: iso(linha.criado_em),
+    fotoId: paraNumeroOuNull(linha.foto_id),
+    fotoAprovada: linha.foto_aprovada == null ? false : paraBool(linha.foto_aprovada),
+    pontoId: paraNumeroOuNull(linha.ponto_id),
+  };
+}
+
+/** Os relatos mais recentes, no máximo `limite`. */
+export async function listarRelatosRecentes(limite = 50): Promise<RelatoLista[]> {
+  const teto = Math.min(50, Math.max(1, limite));
+  if (!sql) {
+    const mem = memoria();
+    return [...mem.relatos]
+      .sort((a, b) => (a.criadoEm < b.criadoEm ? 1 : a.criadoEm > b.criadoEm ? -1 : b.id - a.id))
+      .slice(0, teto)
+      .map((r) => {
+        const foto = mem.fotos.filter((f) => f.relatoId === r.id).sort((a, b) => b.id - a.id)[0];
+        return {
+          id: r.id,
+          protocolo: r.protocolo,
+          tipo: r.tipo,
+          condicao: r.condicao,
+          nivelAgua: r.nivelAgua,
+          status: r.status,
+          criadoEm: r.criadoEm,
+          fotoId: foto?.id ?? null,
+          fotoAprovada: foto?.aprovada ?? false,
+          pontoId: r.pontoId,
+        };
+      });
+  }
+  const linhas = await sql`
+    SELECT r.id, r.protocolo, r.tipo, r.condicao, r.nivel_agua, r.status, r.criado_em, r.ponto_id,
+           f.id AS foto_id, f.aprovada AS foto_aprovada
+    FROM relato r
+    LEFT JOIN LATERAL (
+      SELECT id, aprovada FROM foto WHERE relato_id = r.id ORDER BY id DESC LIMIT 1
+    ) f ON true
+    ORDER BY r.criado_em DESC, r.id DESC
+    LIMIT ${teto}
+  `;
+  return (linhas as LinhaLista[]).map(paraLista);
 }
 
 export async function dispositivoJaConfirmou(dispositivo: string, pontoId: number, desde: string): Promise<boolean> {

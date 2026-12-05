@@ -3,11 +3,13 @@ import { io } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { ehGestor } from '@/lib/auth';
 import {
   criarRelato,
   dispositivoJaConfirmou,
   inicioDoDiaBahia,
   listarPontos,
+  listarRelatosRecentes,
   type TipoRelato,
 } from '@/lib/db';
 import { proximos } from '@/lib/geo';
@@ -54,6 +56,10 @@ function responder(corpo: unknown, status: number, dispositivo: { id: string; no
 }
 
 export async function GET(request: NextRequest) {
+  if (request.nextUrl.searchParams.get('lista') === '1') {
+    if (!(await ehGestor())) return Response.json({ erro: 'Acesso só para o gestor.' }, { status: 401 });
+    return Response.json(await listarRelatosRecentes(50));
+  }
   const perto = request.nextUrl.searchParams.get('perto');
   if (!perto) return Response.json({ erro: 'Informe perto=lat,lng.' }, { status: 400 });
   const [latTxt, lngTxt] = perto.split(',');
