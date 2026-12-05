@@ -28,7 +28,7 @@ function formatarDataHora(iso: string): string {
   }
 }
 
-export function ConsultaProtocolo({
+export function Protocolo({
   emDialogo = false,
 }: {
   emDialogo?: boolean;

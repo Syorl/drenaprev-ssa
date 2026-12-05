@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Protocolo } from '@/components/protocolo/Protocolo';
+import { Protocolo } from '@/components/cidadao/Protocolo';
 import styles from '@/app/relatar/superficie.module.css';
 
 export default function ProtocoloPage() {

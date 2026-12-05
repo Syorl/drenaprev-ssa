@@ -16,8 +16,8 @@ A ref `origin/Syorl/design-gmail` não foi publicada. Os tokens entraram por `or
 
 Para o popup sobre o mapa, o conteúdo sai com `emDialogo` (esconde faixa e cabeçalho da página):
 
-- `components/relatar/Relatar.tsx`
-- `components/protocolo/Protocolo.tsx`
+- `components/cidadao/Relatar.tsx`
+- `components/cidadao/Protocolo.tsx`
 - `components/qr/QrProjetor.tsx`
 - `components/campo/ListaCampo.tsx`
 - `components/campo/FechamentoCampo.tsx`
