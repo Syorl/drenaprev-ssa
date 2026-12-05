@@ -124,31 +124,13 @@ export function CapturaFoto({ foto, onChange }: CapturaFotoProps) {
           <img
             src={foto.previewUrl}
             alt="Prévia da foto do relato"
-            style={{
-              width: '100%',
-              maxHeight: 300,
-              objectFit: 'cover',
-              borderRadius: 12,
-              border: '2px solid var(--border-color)',
-            }}
+            className="foto-previa"
           />
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              fontSize: '0.82rem',
-              color: 'var(--text-muted)',
-              fontWeight: 600,
-            }}
-          >
+          <div className="foto-meta">
             <span>
-              JPEG otimizado ({foto.largura}×{foto.altura}px · {foto.tamanhoKb}{' '}
-              KB)
+              {foto.largura}×{foto.altura} px, {foto.tamanhoKb} KB
             </span>
-            <span style={{ color: '#16a34a', fontWeight: 800 }}>
-              EXIF removido
-            </span>
+            <strong>Localização da foto removida</strong>
           </div>
           <button
             type="button"
@@ -156,41 +138,42 @@ export function CapturaFoto({ foto, onChange }: CapturaFotoProps) {
             onClick={() => inputRef.current?.click()}
             disabled={processando}
           >
-            Tirar ou escolher outra foto
+            Trocar foto
           </button>
         </div>
       ) : (
         <button
           type="button"
-          className="btn-primario"
+          className="btn-primario btn-foto"
           onClick={() => inputRef.current?.click()}
           disabled={processando}
-          style={{ padding: '22px 18px', fontSize: '1.05rem' }}
+          aria-busy={processando}
         >
-          {processando ? 'Preparando foto...' : '📷 Tirar foto ou escolher da galeria'}
+          <svg
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 10.5A2.5 2.5 0 0 1 6.5 8h3l2-3h9l2 3h3A2.5 2.5 0 0 1 28 10.5v13a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 4 23.5v-13Z" />
+            <circle cx="16" cy="16.5" r="5" />
+          </svg>
+          {processando ? 'Preparando a foto…' : 'Tirar foto ou escolher da galeria'}
         </button>
       )}
 
       {erro && (
-        <div
-          role="alert"
-          style={{
-            background: '#fee2e2',
-            color: '#991b1b',
-            border: '1.5px solid #ef4444',
-            borderRadius: 8,
-            padding: '10px 12px',
-            fontSize: '0.86rem',
-            fontWeight: 700,
-          }}
-        >
+        <div role="alert" className="alerta alerta-erro">
           {erro}
         </div>
       )}
 
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-        A foto é reduzida automaticamente no seu celular (máx. 1280 px, sem
-        dados EXIF/GPS) e só aparece ao público após validação da equipe.
+      <p className="texto-apoio" style={{ fontSize: '0.875rem' }}>
+        A foto é reduzida no seu celular, perde os dados de localização do
+        arquivo e só aparece ao público depois de aprovada pela equipe.
       </p>
     </div>
   );

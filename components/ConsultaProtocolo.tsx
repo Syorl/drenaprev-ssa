@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { CabecalhoCidadao } from '@/components/marca/Marca';
 
 interface RespostaProtocolo {
   protocolo: string;
@@ -71,79 +72,42 @@ export function ConsultaProtocolo() {
 
   return (
     <div className="cidadao-page">
-      <div className="faixa-simulado">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <Link
-          href="/"
-          style={{ textDecoration: 'underline', fontWeight: 800 }}
-        >
-          Ver mapa
-        </Link>
-      </div>
+      <CabecalhoCidadao />
 
       <main className="cidadao-container">
-        <header>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 900 }}>
-            Situação do protocolo
-          </h1>
-          <p
-            style={{
-              fontSize: '0.9rem',
-              color: 'var(--text-secondary)',
-              marginTop: 4,
-            }}
-          >
-            Consulta pública sem login — DrenaPrev SSA
-          </p>
-        </header>
+        <div className="cidadao-cabecalho">
+          <h1>Situação do protocolo</h1>
+          <p>Consulta pública, sem login.</p>
+        </div>
 
-        <section className="cidadao-card">
+        <section className="cidadao-card" aria-live="polite" aria-busy={carregando}>
           <div className="protocolo-destaque">{codigo || '—'}</div>
 
           {carregando ? (
-            <p
-              style={{
-                textAlign: 'center',
-                fontWeight: 700,
-                color: 'var(--text-muted)',
-                padding: '12px 0',
-              }}
-            >
-              Consultando situação do protocolo...
+            <p className="texto-apoio" style={{ textAlign: 'center', padding: '12px 0' }}>
+              Consultando o protocolo…
             </p>
           ) : erroRede ? (
-            <div
-              style={{
-                background: '#fee2e2',
-                border: '1.5px solid #ef4444',
-                color: '#991b1b',
-                borderRadius: 10,
-                padding: 14,
-                fontWeight: 700,
-              }}
-            >
-              Não foi possível consultar o servidor agora. Recarregue a página
-              para tentar novamente.
+            <div role="alert" className="alerta alerta-erro">
+              Não foi possível consultar agora. Verifique a internet e recarregue
+              a página.
             </div>
           ) : naoEncontrado || !dados ? (
-            <div
-              style={{
-                background: '#fee2e2',
-                border: '1.5px solid #ef4444',
-                color: '#991b1b',
-                borderRadius: 10,
-                padding: 14,
-                fontWeight: 700,
-              }}
-            >
-              Protocolo não encontrado. Verifique se o código foi digitado
-              corretamente (ex.: DP-XXXXXX).
+            <div role="alert" className="alerta alerta-erro">
+              Protocolo não encontrado. Confira se o código está igual ao
+              recebido (ex.:{' '}
+              <span style={{ whiteSpace: 'nowrap' }}>DP-XXXXXX</span>).
             </div>
           ) : (
             <>
+              <span
+                className={`selo-status ${dados.status === 'valido' ? 'ok' : 'erro'}`}
+              >
+                {dados.status === 'valido'
+                  ? '✓ Válido na priorização'
+                  : '✕ Invalidado pela equipe'}
+              </span>
+
               <div className="meta-grid">
                 <div className="meta-card">
                   <div className="meta-label">Tipo</div>
@@ -153,54 +117,38 @@ export function ConsultaProtocolo() {
                 </div>
 
                 <div className="meta-card">
-                  <div className="meta-label">Situação</div>
-                  <div
-                    className="meta-valor"
-                    style={{
-                      color:
-                        dados.status === 'valido' ? '#166534' : '#991b1b',
-                    }}
-                  >
-                    {dados.status === 'valido'
-                      ? '✓ Válido na priorização'
-                      : '✕ Invalidado pela equipe'}
+                  <div className="meta-label">Foto</div>
+                  <div className="meta-valor">
+                    {dados.fotoAprovada ? '✓ Aprovada' : 'Em revisão'}
                   </div>
                 </div>
 
-                <div className="meta-card">
+                <div className="meta-card" style={{ gridColumn: '1 / -1' }}>
                   <div className="meta-label">Registrado em</div>
                   <div className="meta-valor">
                     {formatarDataHora(dados.criadoEm)}
                   </div>
                 </div>
-
-                <div className="meta-card">
-                  <div className="meta-label">Foto enviada</div>
-                  <div className="meta-valor">
-                    {dados.fotoAprovada
-                      ? '✓ Aprovada'
-                      : 'Em revisão pela equipe'}
-                  </div>
-                </div>
               </div>
 
-              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+              <p className="texto-apoio">
                 {dados.status === 'valido'
-                  ? 'Seu relato já entra no cálculo de prioridade para ordenar a rotina preventiva de limpeza na Calçada.'
-                  : 'Este relato foi marcado como invalidado na triagem e não altera a nota do ponto.'}
+                  ? 'Seu relato já entra no cálculo de prioridade para ordenar a rotina de limpeza na Calçada.'
+                  : 'Este relato foi invalidado na triagem e não altera a nota do ponto.'}
               </p>
             </>
           )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <Link href="/relatar" className="btn-primario">
-              Enviar novo relato
-            </Link>
-            <Link href="/" className="btn-secundario">
-              Abrir mapa da Calçada
-            </Link>
-          </div>
+          <Link href="/" className="btn-secundario">
+            Ver mapa da Calçada
+          </Link>
         </section>
+
+        <div className="barra-acao">
+          <Link href="/relatar" className="btn-primario">
+            Enviar novo relato
+          </Link>
+        </div>
       </main>
     </div>
   );

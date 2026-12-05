@@ -273,7 +273,14 @@ export function PitchDeck() {
 
       <header className={styles.topBar}>
         <div className={styles.brandCluster}>
-          <span className={styles.brandMark}>DP</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className={styles.brandMark}
+            src="/brand/drenaprev-simbolo-negativo.svg"
+            alt=""
+            width={34}
+            height={34}
+          />
           <span className={styles.brandText}>DrenaPrev SSA</span>
           <span className={styles.simBadge}>
             <span className={styles.simDot} />
@@ -492,7 +499,15 @@ export function PitchDeck() {
         ) : (
           /* Slide 7: Fecho */
           <div className={`${styles.slideInner} ${styles.slideInnerCenter}`}>
-            <div className={styles.kicker}>DrenaPrev SSA · Piloto Calçada</div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className={styles.fechoLogo}
+              src="/brand/drenaprev-horizontal-negativo.svg"
+              alt="DrenaPrev SSA"
+              width={300}
+              height={64}
+            />
+            <div className={styles.kicker}>Piloto Calçada, Salvador</div>
             <h1 className={styles.headlineFecho}>
               “A chuva tem previsão, então a limpeza pode ter prioridade.”
             </h1>
