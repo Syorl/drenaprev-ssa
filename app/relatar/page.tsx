@@ -10,13 +10,17 @@ import {
   MapaSeletorLocal,
   type PontoMapaSeletor,
 } from '@/components/MapaSeletorLocal';
-import { AvisoSeguranca, CabecalhoCidadao } from '@/components/marca/Marca';
+import { AvisoSeguranca } from '@/components/marca/Marca';
+import { ArrowLeft, Check } from 'lucide-react';
 import {
   IconeBoca,
   IconeGps,
   IconeRua,
   IconeSeta,
 } from './icones';
+import styles from './superficie.module.css';
+
+const ROTULOS_PASSO = ['Tipo', 'Foto', 'Local', 'Estado'] as const;
 
 type TipoRelato = 'boca' | 'rua';
 
@@ -131,6 +135,7 @@ export default function RelatarPage() {
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const [protocoloGerado, setProtocoloGerado] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
+  const [mostrarEnvio, setMostrarEnvio] = useState(false);
 
   const gpsTentadoRef = useRef(false);
 
@@ -164,6 +169,13 @@ export default function RelatarPage() {
       ativo = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!protocoloGerado) return;
+    setMostrarEnvio(true);
+    const id = window.setTimeout(() => setMostrarEnvio(false), 4000);
+    return () => window.clearTimeout(id);
+  }, [protocoloGerado]);
 
   const verificarPontoProximo = useCallback(
     async (lat: number, lng: number) => {
@@ -374,59 +386,89 @@ export default function RelatarPage() {
     : null;
 
   return (
-    <div className="cidadao-page">
-      <CabecalhoCidadao />
-      {/* Aviso fixo obrigatório */}
+    <div className={styles.page}>
+      <header className={styles.topbar}>
+        {protocoloGerado || passo === 1 ? (
+          <Link
+            href="/"
+            className={styles.voltar}
+            aria-label="Voltar ao mapa da Calçada"
+          >
+            <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            className={styles.voltar}
+            aria-label="Voltar"
+            onClick={() =>
+              setPasso((atual) =>
+                atual > 1 ? ((atual - 1) as 1 | 2 | 3 | 4) : atual
+              )
+            }
+          >
+            <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
+        <h1 className={styles.tituloBarra}>
+          {protocoloGerado ? 'Relato enviado' : 'Enviar relato'}
+        </h1>
+        <span className={styles.simulado}>Dados simulados</span>
+      </header>
       <AvisoSeguranca />
 
-      <main className="cidadao-container">
-        <div className="cidadao-cabecalho">
-          <h1>{protocoloGerado ? 'Relato enviado' : 'Enviar relato'}</h1>
-          {!protocoloGerado && passo === 1 && (
-            <p>
-              Sem cadastro. Sua foto ajuda a ordenar a limpeza das bocas de
-              lobo antes da chuva na Calçada.
-            </p>
-          )}
-        </div>
+      <main className={styles.conteudo}>
+        {!protocoloGerado && passo === 1 && (
+          <p className={styles.intro}>
+            Sem cadastro. Sua foto ajuda a ordenar a limpeza das bocas de
+            lobo antes da chuva na Calçada.
+          </p>
+        )}
 
         {protocoloGerado ? (
           <>
-            <section className="cidadao-card" aria-live="polite">
-              <span className="selo-status ok">✓ Recebemos sua foto</span>
+            <section className={styles.card} aria-live="polite">
+              <span className={`${styles.status} ${styles.statusOk}`}>
+                <Check size={18} strokeWidth={1.75} aria-hidden="true" />
+                Recebemos sua foto
+              </span>
 
               <div>
-                <div className="meta-label" style={{ marginBottom: 6 }}>
-                  Seu número de protocolo
-                </div>
-                <div className="protocolo-destaque">{protocoloGerado}</div>
+                <div className={styles.intro}>Seu número de protocolo</div>
+                <div className={styles.protocolo}>{protocoloGerado}</div>
               </div>
 
-              <p className="texto-apoio">
+              <p className={styles.texto}>
                 Guarde este código para acompanhar a situação do relato. A foto
                 só fica visível ao público depois de aprovada pela equipe.
               </p>
 
               <button
                 type="button"
-                className="btn-secundario"
+                className={styles.btnSecundario}
                 onClick={copiarProtocolo}
               >
-                {copiado ? '✓ Protocolo copiado' : 'Copiar protocolo'}
+                {copiado ? 'Protocolo copiado' : 'Copiar protocolo'}
               </button>
               <button
                 type="button"
-                className="btn-secundario"
+                className={styles.btnSecundario}
                 onClick={reiniciar}
               >
                 Enviar outro relato
               </button>
             </section>
 
-            <div className="barra-acao">
+            {(mostrarEnvio || copiado) && (
+              <div className={styles.snackbar} role="status">
+                {copiado ? 'Protocolo copiado' : 'Relato enviado'}
+              </div>
+            )}
+
+            <div className={styles.barra}>
               <Link
                 href={`/protocolo/${protocoloGerado}`}
-                className="btn-primario"
+                className={styles.btnPrimario}
               >
                 Acompanhar protocolo
               </Link>
@@ -434,41 +476,45 @@ export default function RelatarPage() {
           </>
         ) : (
           <>
-            {/* Indicador dos 4 passos */}
-            <ol className="passos-barra" aria-label="Progresso do relato">
-              {[
-                { num: 1, label: 'Tipo' },
-                { num: 2, label: 'Foto' },
-                { num: 3, label: 'Local' },
-                { num: 4, label: 'Estado' },
-              ].map((p) => (
-                <li
-                  key={p.num}
-                  aria-current={passo === p.num ? 'step' : undefined}
-                  className={`passo-pill${
-                    passo === p.num
-                      ? ' ativo'
-                      : passo > p.num
-                        ? ' feito'
-                        : ''
-                  }`}
-                >
-                  {passo > p.num ? '✓ ' : `${p.num}. `}
-                  {p.label}
-                </li>
-              ))}
-            </ol>
+            <div className={styles.progresso}>
+              <p className={styles.progressoTexto}>
+                Passo {passo} de 4, {ROTULOS_PASSO[passo - 1]}
+              </p>
+              <ol className={styles.trilho} aria-label="Progresso do relato">
+                {ROTULOS_PASSO.map((label, indice) => {
+                  const num = (indice + 1) as 1 | 2 | 3 | 4;
+                  return (
+                    <li
+                      key={label}
+                      aria-current={passo === num ? 'step' : undefined}
+                      className={`${styles.trilhoItem}${
+                        passo === num
+                          ? ` ${styles.trilhoAtivo}`
+                          : passo > num
+                            ? ` ${styles.trilhoFeito}`
+                            : ''
+                      }`}
+                    >
+                      <span className={styles.srOnly}>
+                        {passo > num ? 'Concluído: ' : ''}
+                        {label}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
 
             {/* PASSO 1: TIPO (Toque 1 → avança direto para foto) */}
             {passo === 1 && (
-              <section className="cidadao-card">
-                <h2>O que você quer relatar?</h2>
+              <section className={styles.card}>
+                <h2 className={styles.pergunta}>O que você quer relatar?</h2>
 
-                <div className="lista-opcoes">
+                <div className={styles.lista}>
                   <button
                     type="button"
-                    className={`opcao-grande${
-                      tipo === 'boca' ? ' selecionada' : ''
+                    className={`${styles.opcao}${
+                      tipo === 'boca' ? ` ${styles.opcaoSelecionada}` : ''
                     }`}
                     onClick={() => {
                       setTipo('boca');
@@ -476,22 +522,24 @@ export default function RelatarPage() {
                       setPasso(2);
                     }}
                   >
-                    <span className="opcao-icone">
+                    <span className={styles.opcaoIcone}>
                       <IconeBoca />
                     </span>
-                    <span className="opcao-texto">
-                      <span className="opcao-titulo">Boca de lobo</span>
-                      <span className="opcao-desc">
+                    <span className={styles.opcaoTexto}>
+                      <span className={styles.opcaoTitulo}>Boca de lobo</span>
+                      <span className={styles.opcaoDesc}>
                         Entupida, com lixo, areia ou entulho, ou grade quebrada
                       </span>
                     </span>
-                    <IconeSeta />
+                    <span className={styles.opcaoSeta}>
+                      <IconeSeta />
+                    </span>
                   </button>
 
                   <button
                     type="button"
-                    className={`opcao-grande${
-                      tipo === 'rua' ? ' selecionada' : ''
+                    className={`${styles.opcao}${
+                      tipo === 'rua' ? ` ${styles.opcaoSelecionada}` : ''
                     }`}
                     onClick={() => {
                       setTipo('rua');
@@ -501,16 +549,18 @@ export default function RelatarPage() {
                       setPasso(2);
                     }}
                   >
-                    <span className="opcao-icone">
+                    <span className={styles.opcaoIcone}>
                       <IconeRua />
                     </span>
-                    <span className="opcao-texto">
-                      <span className="opcao-titulo">Rua alagada</span>
-                      <span className="opcao-desc">
+                    <span className={styles.opcaoTexto}>
+                      <span className={styles.opcaoTitulo}>Rua alagada</span>
+                      <span className={styles.opcaoDesc}>
                         As bocas de lobo a até 100 m entram para verificação
                       </span>
                     </span>
-                    <IconeSeta />
+                    <span className={styles.opcaoSeta}>
+                      <IconeSeta />
+                    </span>
                   </button>
                 </div>
               </section>
@@ -519,8 +569,8 @@ export default function RelatarPage() {
             {/* PASSO 2: FOTO (Foto selecionada → avança automaticamente para o local) */}
             {passo === 2 && (
               <>
-                <section className="cidadao-card">
-                  <h2>Tire a foto de um lugar seguro</h2>
+                <section className={styles.card}>
+                  <h2 className={styles.pergunta}>Tire a foto de um lugar seguro</h2>
 
                   <CapturaFoto
                     foto={foto}
@@ -533,10 +583,10 @@ export default function RelatarPage() {
                   />
                 </section>
 
-                <div className="barra-acao">
+                <div className={styles.barra}>
                   <button
                     type="button"
-                    className="btn-secundario"
+                    className={styles.btnSecundario}
                     onClick={() => setPasso(1)}
                   >
                     Voltar
@@ -544,7 +594,7 @@ export default function RelatarPage() {
                   {foto && (
                     <button
                       type="button"
-                      className="btn-primario"
+                      className={styles.btnPrimario}
                       onClick={() => setPasso(3)}
                     >
                       Continuar
@@ -557,12 +607,12 @@ export default function RelatarPage() {
             {/* PASSO 3: LOCAL (Toque 2 → tocar no ponto da Calçada seleciona ponto_id direto) */}
             {passo === 3 && (
               <>
-                <section className="cidadao-card">
-                  <div className="linha-titulo">
-                    <h2>Onde fica o problema?</h2>
+                <section className={styles.card}>
+                  <div className={styles.linhaTitulo}>
+                    <h2 className={styles.pergunta}>Onde fica o problema?</h2>
                     <button
                       type="button"
-                      className="btn-gps"
+                      className={styles.btnGps}
                       onClick={pedirGps}
                       disabled={buscandoGps}
                     >
@@ -572,14 +622,14 @@ export default function RelatarPage() {
                   </div>
 
                   {avisoGps && (
-                    <div role="alert" className="alerta alerta-aviso">
+                    <div role="alert" className={`${styles.alerta} ${styles.alertaAviso}`}>
                       {avisoGps}
                     </div>
                   )}
 
                   {mostrarMapa && (
                     <div>
-                      <p className="texto-apoio" style={{ marginBottom: 8 }}>
+                      <p className={styles.texto} style={{ marginBottom: 8 }}>
                         {tipo === 'boca'
                           ? 'Toque no número da boca de lobo no mapa. Se não achar, toque no lugar exato.'
                           : 'Toque no mapa da Calçada onde a rua está alagada.'}
@@ -600,11 +650,11 @@ export default function RelatarPage() {
                   )}
 
                   {local ? (
-                    <div className="alerta alerta-ok" aria-live="polite">
-                      ✓ {nomeLocal}
+                    <div className={`${styles.alerta} ${styles.alertaOk}`} aria-live="polite">
+                      {nomeLocal}
                     </div>
                   ) : (
-                    <div className="alerta alerta-neutro" aria-live="polite">
+                    <div className={`${styles.alerta} ${styles.alertaNeutro}`} aria-live="polite">
                       {buscandoGps
                         ? 'Buscando sua localização… Você já pode tocar no mapa.'
                         : 'Marque o local no mapa para continuar.'}
@@ -613,7 +663,7 @@ export default function RelatarPage() {
 
                   {/* Sugestão de ponto próximo (<= 30 m) quando veio via GPS ou clique livre */}
                   {tipo === 'boca' && buscandoPerto && (
-                    <p className="texto-apoio">
+                    <p className={styles.texto}>
                       Procurando boca de lobo cadastrada a até 30 m…
                     </p>
                   )}
@@ -622,25 +672,25 @@ export default function RelatarPage() {
                     pontoSugerido &&
                     !pontoConfirmado &&
                     !buscandoPerto && (
-                      <div className="sugestao-ponto">
-                        <div className="rotulo">
+                      <div className={styles.sugestao}>
+                        <div className={styles.rotulo}>
                           Achamos uma boca de lobo a até 30 m. É esta?
                         </div>
                         <div>
-                          <div className="opcao-titulo">
+                          <div className={styles.opcaoTitulo}>
                             {pontoSugerido.nome}
                           </div>
-                          <div className="opcao-desc">
+                          <div className={styles.opcaoDesc}>
                             {pontoSugerido.rua}
                             {typeof pontoSugerido.distanciaM === 'number'
                               ? `, a ${pontoSugerido.distanciaM} m`
                               : ''}
                           </div>
                         </div>
-                        <div className="acoes">
+                        <div className={styles.acoes}>
                           <button
                             type="button"
-                            className="btn-primario"
+                            className={styles.btnPrimario}
                             onClick={() => {
                               setPontoConfirmado(true);
                               setPasso(4);
@@ -650,7 +700,7 @@ export default function RelatarPage() {
                           </button>
                           <button
                             type="button"
-                            className="btn-secundario"
+                            className={styles.btnSecundario}
                             onClick={() => {
                               setPontoConfirmado(false);
                               setPontoSugerido(null);
@@ -663,17 +713,17 @@ export default function RelatarPage() {
                     )}
                 </section>
 
-                <div className="barra-acao">
+                <div className={styles.barra}>
                   <button
                     type="button"
-                    className="btn-secundario"
+                    className={styles.btnSecundario}
                     onClick={() => setPasso(2)}
                   >
                     Voltar
                   </button>
                   <button
                     type="button"
-                    className="btn-primario"
+                    className={styles.btnPrimario}
                     disabled={!local}
                     onClick={() => setPasso(4)}
                   >
@@ -686,14 +736,13 @@ export default function RelatarPage() {
             {/* PASSO 4: CONDIÇÃO OU NÍVEL DA ÁGUA (Toque 3) + ENVIAR (Toque 4) */}
             {passo === 4 && (
               <>
-                <section className="cidadao-card">
-                  {/* Resumo compacto do local para conferência rápida */}
+                <section className={styles.card}>
                   {local && (
-                    <div className="local-resumo">
+                    <div className={styles.localResumo}>
                       <span>{nomeLocal}</span>
                       <button
                         type="button"
-                        className="btn-texto"
+                        className={styles.btnTexto}
                         onClick={() => setPasso(3)}
                       >
                         Trocar
@@ -701,14 +750,14 @@ export default function RelatarPage() {
                     </div>
                   )}
 
-                  <h2 id="pergunta-estado">
+                  <h2 id="pergunta-estado" className={styles.pergunta}>
                     {tipo === 'boca'
                       ? 'Como está a boca de lobo?'
                       : 'Até onde a água chegou?'}
                   </h2>
 
                   <div
-                    className="lista-opcoes"
+                    className={styles.lista}
                     role="group"
                     aria-labelledby="pergunta-estado"
                   >
@@ -723,8 +772,8 @@ export default function RelatarPage() {
                             key={op.valor}
                             type="button"
                             aria-pressed={marcado}
-                            className={`opcao-grande${
-                              marcado ? ' selecionada' : ''
+                            className={`${styles.opcao}${
+                              marcado ? ` ${styles.opcaoSelecionada}` : ''
                             }`}
                             onClick={() =>
                               tipo === 'boca'
@@ -732,11 +781,11 @@ export default function RelatarPage() {
                                 : setNivelAgua(op.valor as NivelAgua)
                             }
                           >
-                            <span className="opcao-texto">
-                              <span className="opcao-titulo">{op.titulo}</span>
-                              <span className="opcao-desc">{op.desc}</span>
+                            <span className={styles.opcaoTexto}>
+                              <span className={styles.opcaoTitulo}>{op.titulo}</span>
+                              <span className={styles.opcaoDesc}>{op.desc}</span>
                             </span>
-                            <span className="opcao-radio" aria-hidden="true" />
+                            <span className={styles.radio} aria-hidden="true" />
                           </button>
                         );
                       }
@@ -744,22 +793,22 @@ export default function RelatarPage() {
                   </div>
 
                   {!local && (
-                    <div role="alert" className="alerta alerta-erro">
+                    <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
                       Falta marcar o local. Volte ao passo 3 para enviar.
                     </div>
                   )}
 
                   {erroEnvio && (
-                    <div role="alert" className="alerta alerta-erro">
+                    <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
                       {erroEnvio}
                     </div>
                   )}
                 </section>
 
-                <div className="barra-acao">
+                <div className={styles.barra}>
                   <button
                     type="button"
-                    className="btn-secundario"
+                    className={styles.btnSecundario}
                     onClick={() => setPasso(3)}
                     disabled={enviando}
                   >
@@ -767,7 +816,7 @@ export default function RelatarPage() {
                   </button>
                   <button
                     type="button"
-                    className="btn-primario"
+                    className={styles.btnPrimario}
                     disabled={!podeEnviar}
                     onClick={handleEnviar}
                   >
@@ -780,7 +829,7 @@ export default function RelatarPage() {
         )}
 
         {passo === 1 && !protocoloGerado && (
-          <footer className="cidadao-rodape">
+          <footer className={styles.rodape}>
             <span>Piloto Calçada, Salvador</span>
             <Link href="/">Ver mapa da Calçada</Link>
           </footer>

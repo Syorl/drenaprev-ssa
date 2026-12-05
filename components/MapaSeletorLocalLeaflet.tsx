@@ -13,14 +13,15 @@ import {
 } from 'react-leaflet';
 import { CENTRO_MAPA } from '@/lib/demo';
 import type { Cor } from '@/lib/tipos';
+import styles from './MapaSeletorLocal.module.css';
 
 const CENTRO_CALCADA: [number, number] = [CENTRO_MAPA.lat, CENTRO_MAPA.lng];
 
 const COR_HEX: Record<Cor, string> = {
-  critico: '#dc2626',
-  atencao: '#ea580c',
-  controlado: '#16a34a',
-  reparo: '#7c3aed',
+  critico: '#d93025',
+  atencao: '#e37400',
+  controlado: '#188038',
+  reparo: '#9334e6',
 };
 
 export interface PontoMapaSeletor {
@@ -43,30 +44,30 @@ export interface MapaSeletorLocalProps {
 
 // Pino do local marcado: cor da marca (água) com anel branco.
 const iconePino = L.divIcon({
-  html: `<div style="width:30px;height:30px;border-radius:50%;background:#0b6e99;border:4px solid #ffffff;box-shadow:0 0 0 2px #0b3a53,0 3px 10px rgba(0,0,0,0.45);"></div>`,
+  html: `<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;"><div style="width:18px;height:18px;border-radius:50%;background:#0b57d0;border:2px solid #ffffff;box-shadow:0 0 0 1px #0b57d0;"></div></div>`,
   className: '',
-  iconSize: [30, 30],
-  iconAnchor: [15, 15],
+  iconSize: [48, 48],
+  iconAnchor: [24, 24],
 });
 
-// Área de toque de 40 px em volta do círculo visível (dedo, não mouse).
-const AREA_TOQUE = 40;
+// Área de toque de 48 px em volta do círculo visível (dedo, não mouse).
+const AREA_TOQUE = 48;
 
 function criarIconePontoSeletor(
   id: number,
   cor: Cor | undefined,
   selecionado: boolean
 ): L.DivIcon {
-  const bg = selecionado ? '#0b6e99' : cor ? COR_HEX[cor] : '#0b3a53';
-  const tamanho = selecionado ? 36 : 30;
-  const borda = selecionado ? '3px solid #0b3a53' : '2.5px solid #ffffff';
+  const bg = selecionado ? '#0b57d0' : cor ? COR_HEX[cor] : '#041e49';
+  const tamanho = selecionado ? 32 : 28;
+  const borda = '2px solid #ffffff';
   const sombra = selecionado
-    ? '0 0 0 3px #ffffff, 0 4px 12px rgba(0,0,0,0.5)'
-    : '0 2px 6px rgba(0,0,0,0.4)';
+    ? '0 0 0 2px #0b57d0'
+    : '0 1px 2px rgba(60, 64, 67, 0.06)';
 
   const area = Math.max(AREA_TOQUE, tamanho);
   return L.divIcon({
-    html: `<div style="width:${area}px;height:${area}px;display:flex;align-items:center;justify-content:center;"><div style="width:${tamanho}px;height:${tamanho}px;border-radius:50%;background:${bg};border:${borda};box-shadow:${sombra};color:#ffffff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:var(--font-numero),monospace;">${id}</div></div>`,
+    html: `<div style="width:${area}px;height:${area}px;display:flex;align-items:center;justify-content:center;"><div style="width:${tamanho}px;height:${tamanho}px;border-radius:50%;background:${bg};border:${borda};box-shadow:${sombra};color:#ffffff;font-weight:500;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-numero),monospace;">${id}</div></div>`,
     className: '',
     iconSize: [area, area],
     iconAnchor: [area / 2, area / 2],
@@ -134,7 +135,7 @@ export default function MapaSeletorLocalLeaflet({
   onSelecionarPonto,
 }: MapaSeletorLocalProps) {
   return (
-    <div className="mapa-seletor">
+    <div className={styles.mapa}>
       <MapContainer
         center={local ? [local.lat, local.lng] : CENTRO_CALCADA}
         zoom={16}

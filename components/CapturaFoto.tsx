@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { Camera } from 'lucide-react';
+import styles from '@/app/relatar/superficie.module.css';
 
 const MAX_LADO_PX = 1280;
 const QUALIDADE_JPEG = 0.82;
@@ -124,9 +126,9 @@ export function CapturaFoto({ foto, onChange }: CapturaFotoProps) {
           <img
             src={foto.previewUrl}
             alt="Prévia da foto do relato"
-            className="foto-previa"
+            className={styles.previa}
           />
-          <div className="foto-meta">
+          <div className={styles.metaFoto}>
             <span>
               {foto.largura}×{foto.altura} px, {foto.tamanhoKb} KB
             </span>
@@ -134,7 +136,7 @@ export function CapturaFoto({ foto, onChange }: CapturaFotoProps) {
           </div>
           <button
             type="button"
-            className="btn-secundario"
+            className={styles.btnSecundario}
             onClick={() => inputRef.current?.click()}
             disabled={processando}
           >
@@ -144,34 +146,23 @@ export function CapturaFoto({ foto, onChange }: CapturaFotoProps) {
       ) : (
         <button
           type="button"
-          className="btn-primario btn-foto"
+          className={`${styles.btnPrimario} ${styles.btnFoto}`}
           onClick={() => inputRef.current?.click()}
           disabled={processando}
           aria-busy={processando}
         >
-          <svg
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 10.5A2.5 2.5 0 0 1 6.5 8h3l2-3h9l2 3h3A2.5 2.5 0 0 1 28 10.5v13a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 4 23.5v-13Z" />
-            <circle cx="16" cy="16.5" r="5" />
-          </svg>
+          <Camera size={22} strokeWidth={1.75} aria-hidden="true" />
           {processando ? 'Preparando a foto…' : 'Tirar foto ou escolher da galeria'}
         </button>
       )}
 
       {erro && (
-        <div role="alert" className="alerta alerta-erro">
+        <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
           {erro}
         </div>
       )}
 
-      <p className="texto-apoio" style={{ fontSize: '0.875rem' }}>
+      <p className={styles.texto}>
         A foto é reduzida no seu celular, perde os dados de localização do
         arquivo e só aparece ao público depois de aprovada pela equipe.
       </p>

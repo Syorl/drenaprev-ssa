@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { CabecalhoCidadao } from '@/components/marca/Marca';
+import { ArrowLeft, Check, X } from 'lucide-react';
+import styles from '@/app/relatar/superficie.module.css';
 
 interface RespostaProtocolo {
   protocolo: string;
@@ -71,29 +72,31 @@ export function ConsultaProtocolo() {
   }, [codigo]);
 
   return (
-    <div className="cidadao-page">
-      <CabecalhoCidadao />
+    <div className={styles.page}>
+      <header className={styles.topbar}>
+        <Link href="/relatar" className={styles.voltar} aria-label="Voltar">
+          <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+        <h1 className={styles.tituloBarra}>Situação do protocolo</h1>
+      </header>
 
-      <main className="cidadao-container">
-        <div className="cidadao-cabecalho">
-          <h1>Situação do protocolo</h1>
-          <p>Consulta pública, sem login.</p>
-        </div>
+      <main className={styles.conteudo}>
+        <p className={styles.intro}>Consulta pública, sem login.</p>
 
-        <section className="cidadao-card" aria-live="polite" aria-busy={carregando}>
-          <div className="protocolo-destaque">{codigo || '—'}</div>
+        <section className={styles.card} aria-live="polite" aria-busy={carregando}>
+          <div className={styles.protocolo}>{codigo || '—'}</div>
 
           {carregando ? (
-            <p className="texto-apoio" style={{ textAlign: 'center', padding: '12px 0' }}>
+            <p className={styles.texto} style={{ textAlign: 'center', padding: '12px 0' }}>
               Consultando o protocolo…
             </p>
           ) : erroRede ? (
-            <div role="alert" className="alerta alerta-erro">
+            <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
               Não foi possível consultar agora. Verifique a internet e recarregue
               a página.
             </div>
           ) : naoEncontrado || !dados ? (
-            <div role="alert" className="alerta alerta-erro">
+            <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
               Protocolo não encontrado. Confira se o código está igual ao
               recebido (ex.:{' '}
               <span style={{ whiteSpace: 'nowrap' }}>DP-XXXXXX</span>).
@@ -101,37 +104,40 @@ export function ConsultaProtocolo() {
           ) : (
             <>
               <span
-                className={`selo-status ${dados.status === 'valido' ? 'ok' : 'erro'}`}
+                className={`${styles.status} ${
+                  dados.status === 'valido' ? styles.statusOk : styles.statusErro
+                }`}
               >
+                {dados.status === 'valido' ? (
+                  <Check size={18} strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <X size={18} strokeWidth={1.75} aria-hidden="true" />
+                )}
                 {dados.status === 'valido'
-                  ? '✓ Válido na priorização'
-                  : '✕ Invalidado pela equipe'}
+                  ? 'Válido na priorização'
+                  : 'Invalidado pela equipe'}
               </span>
 
-              <div className="meta-grid">
-                <div className="meta-card">
-                  <div className="meta-label">Tipo</div>
-                  <div className="meta-valor">
+              <div className={styles.metaLista}>
+                <div className={styles.metaLinha}>
+                  <span>Tipo</span>
+                  <strong>
                     {dados.tipo === 'boca' ? 'Boca de lobo' : 'Rua alagada'}
-                  </div>
+                  </strong>
                 </div>
-
-                <div className="meta-card">
-                  <div className="meta-label">Foto</div>
-                  <div className="meta-valor">
-                    {dados.fotoAprovada ? '✓ Aprovada' : 'Em revisão'}
-                  </div>
+                <div className={styles.metaLinha}>
+                  <span>Foto</span>
+                  <strong>
+                    {dados.fotoAprovada ? 'Aprovada' : 'Em revisão'}
+                  </strong>
                 </div>
-
-                <div className="meta-card" style={{ gridColumn: '1 / -1' }}>
-                  <div className="meta-label">Registrado em</div>
-                  <div className="meta-valor">
-                    {formatarDataHora(dados.criadoEm)}
-                  </div>
+                <div className={styles.metaLinha}>
+                  <span>Registrado em</span>
+                  <strong>{formatarDataHora(dados.criadoEm)}</strong>
                 </div>
               </div>
 
-              <p className="texto-apoio">
+              <p className={styles.texto}>
                 {dados.status === 'valido'
                   ? 'Seu relato já entra no cálculo de prioridade para ordenar a rotina de limpeza na Calçada.'
                   : 'Este relato foi invalidado na triagem e não altera a nota do ponto.'}
@@ -139,13 +145,13 @@ export function ConsultaProtocolo() {
             </>
           )}
 
-          <Link href="/" className="btn-secundario">
+          <Link href="/" className={styles.btnSecundario}>
             Ver mapa da Calçada
           </Link>
         </section>
 
-        <div className="barra-acao">
-          <Link href="/relatar" className="btn-primario">
+        <div className={styles.barra}>
+          <Link href="/relatar" className={styles.btnPrimario}>
             Enviar novo relato
           </Link>
         </div>

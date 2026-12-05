@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { IconeAlerta, MarcaLockup } from '@/components/marca/Marca';
+import { TriangleAlert } from 'lucide-react';
+import styles from './qr.module.css';
 
 export default function QrPage() {
   const [urlRelatar, setUrlRelatar] = useState<string>('');
@@ -18,7 +19,7 @@ export default function QrPage() {
       width: 720,
       margin: 2,
       color: {
-        dark: '#0b3a53',
+        dark: '#1f1f1f',
         light: '#ffffff',
       },
       errorCorrectionLevel: 'M',
@@ -40,79 +41,67 @@ export default function QrPage() {
   }, []);
 
   return (
-    <div className="qr-page">
+    <div className={styles.page}>
       <div className="faixa-simulado">
         <span className="faixa-simulado-tag">
           <span className="faixa-simulado-dot" />
           Dados simulados — piloto Calçada
         </span>
-        <Link
-          href="/"
-          style={{
-            textDecoration: 'underline',
-            fontWeight: 800,
-            minHeight: 44,
-            display: 'inline-flex',
-            alignItems: 'center',
-          }}
-        >
+        <Link href="/" className={styles.voltar}>
           Voltar ao painel do gestor
         </Link>
       </div>
 
-      <main className="qr-main">
-        <div className="qr-marca">
-          <MarcaLockup href="/" />
-        </div>
+      <main className={styles.main}>
+        <Link href="/" className={styles.marca} aria-label="DrenaPrev SSA">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/drenaprev-simbolo.svg"
+            alt=""
+            width={48}
+            height={48}
+          />
+          <span>
+            <b>DrenaPrev</b> SSA
+          </span>
+        </Link>
 
-        <div className="qr-cabecalho">
-          <h1 className="qr-titulo">Viu boca de lobo entupida ou rua alagada?</h1>
-          <p className="qr-sub">
+        <div className={styles.cabecalho}>
+          <h1 className={styles.titulo}>
+            Viu boca de lobo entupida ou rua alagada?
+          </h1>
+          <p className={styles.sub}>
             Aponte a câmera do celular e mande a foto. Sem cadastro, com
             protocolo na hora.
           </p>
         </div>
 
-        <div className="qr-card">
+        <div className={styles.card}>
           {qrDataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={qrDataUrl}
               alt="QR Code que abre a tela de relato do cidadão"
-              width={360}
-              height={360}
+              width={420}
+              height={420}
             />
           ) : erro ? (
-            <p role="alert" style={{ color: 'var(--cor-critico-texto)', fontWeight: 700 }}>
+            <p role="alert" className={styles.erro}>
               {erro}
             </p>
           ) : (
-            <div
-              style={{
-                width: '100%',
-                maxWidth: 320,
-                aspectRatio: '1',
-                background: 'var(--marca-ceu-2)',
-                borderRadius: 12,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 700,
-              }}
-            >
-              Gerando QR Code…
-            </div>
+            <div className={styles.espera}>Gerando QR Code…</div>
           )}
 
           {urlRelatar && (
-            <Link href="/relatar" className="qr-url">
+            <Link href="/relatar" className={styles.url}>
               {urlRelatar.replace(/^https?:\/\//, '')}
             </Link>
           )}
         </div>
 
-        <p className="qr-aviso">
-          <IconeAlerta />
+        <p className={styles.aviso}>
+          <TriangleAlert size={22} strokeWidth={1.75} aria-hidden="true" />
           Não entre na água nem se arrisque pela foto.
         </p>
       </main>
