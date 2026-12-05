@@ -1,5 +1,6 @@
 'use client';
 
+import { CloudRain, MapPinOff, Route, UserPlus, Users } from 'lucide-react';
 import type {
   PontoAvaliado,
   RespostaPrevisao,
@@ -74,7 +75,10 @@ export function Simulador({
       {/* Chuva + Previsão */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span>Chuva prevista (24h)</span>
+          <span className="secao-titulo-icone">
+            <CloudRain aria-hidden="true" />
+            Chuva prevista (24h)
+          </span>
           <span className="chuva-valor-grande">{chuva} mm</span>
         </div>
 
@@ -118,7 +122,7 @@ export function Simulador({
         <label className={`toggle-mare${mareAlta ? ' ativo' : ''}`}>
           <div>
             <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>Maré alta</div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
               Soma +5 pontos nas áreas baixas da Calçada
             </div>
           </div>
@@ -133,7 +137,10 @@ export function Simulador({
       {/* Equipes */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span>Equipes em campo</span>
+          <span className="secao-titulo-icone">
+            <Users aria-hidden="true" />
+            Equipes em campo
+          </span>
           <span>Capacidade: {resultadoRota.capacidade} pts</span>
         </div>
 
@@ -154,8 +161,11 @@ export function Simulador({
 
       {/* Bloco +1 equipe */}
       <div className="bloco-mais-equipe">
-        <div className="secao-titulo" style={{ color: '#1e3a8a' }}>
-          <span>Impacto de reforço (+1 equipe)</span>
+        <div className="secao-titulo secao-titulo-destaque">
+          <span className="secao-titulo-icone">
+            <UserPlus aria-hidden="true" />
+            Impacto de reforço (+1 equipe)
+          </span>
         </div>
 
         <div className="mais-equipe-destaque">
@@ -219,13 +229,23 @@ export function Simulador({
       {/* Críticos descobertos */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span style={{ color: '#991b1b' }}>
+          <span
+            className="secao-titulo-icone"
+            style={{ color: 'var(--cor-critico-texto)' }}
+          >
+            <MapPinOff aria-hidden="true" />
             Críticos descobertos ({pontosDescobertos.length})
           </span>
         </div>
 
         {pontosDescobertos.length === 0 ? (
-          <p style={{ fontSize: '0.84rem', color: '#166534', fontWeight: 700 }}>
+          <p
+            style={{
+              fontSize: '0.88rem',
+              color: 'var(--cor-controlado-texto)',
+              fontWeight: 700,
+            }}
+          >
             Nenhum ponto crítico fica de fora com {equipes}{' '}
             {equipes === 1 ? 'equipe' : 'equipes'}.
           </p>
@@ -244,7 +264,7 @@ export function Simulador({
                   <div
                     style={{
                       fontWeight: 800,
-                      color: '#991b1b',
+                      color: 'var(--cor-critico-texto)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -255,7 +275,7 @@ export function Simulador({
                   <div
                     style={{
                       fontSize: '0.76rem',
-                      color: '#7f1d1d',
+                      color: 'var(--text-secondary)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -279,7 +299,10 @@ export function Simulador({
       {/* Rotas por equipe */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span>Rota preventiva sugerida</span>
+          <span className="secao-titulo-icone">
+            <Route aria-hidden="true" />
+            Rota preventiva sugerida
+          </span>
           <button
             type="button"
             className="btn-atalho"
@@ -302,7 +325,7 @@ export function Simulador({
                 style={{
                   fontSize: '0.82rem',
                   fontWeight: 800,
-                  color: corLinha,
+                  color: 'var(--text-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
