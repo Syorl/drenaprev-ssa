@@ -2,7 +2,7 @@ import { maiorChuva24h } from '@/lib/previsao';
 import type { RespostaPrevisao } from '@/lib/tipos';
 
 const URL_PREVISAO =
-  'https://api.open-meteo.com/v1/forecast?latitude=-12.93&longitude=-38.50&hourly=precipitation&forecast_days=3&timezone=America%2FBahia';
+  'https://api.open-meteo.com/v1/forecast?latitude=-12.945&longitude=-38.4995&hourly=precipitation&forecast_days=3&timezone=America%2FBahia';
 
 let cache: { em: number; dados: RespostaPrevisao } | null = null;
 const TRINTA_MIN = 30 * 60 * 1000;
