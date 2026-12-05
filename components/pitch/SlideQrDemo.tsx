@@ -29,7 +29,7 @@ export function SlideQrDemo({
     const destino = `${window.location.origin}/relatar`;
 
     QRCode.toDataURL(destino, {
-      width: 320,
+      width: 520,
       margin: 2,
       color: {
         dark: '#0f172a',
@@ -87,8 +87,9 @@ export function SlideQrDemo({
             <li className={styles.stepItem}>
               <span className={styles.stepBadge}>3</span>
               <span>
-                <strong>Foto de lixo no Ponto 17</strong> via celular: nota sobe de{' '}
-                <strong>60 → 75</strong> e descobertos passam para{' '}
+                Em <strong>/relatar</strong>, toque no <strong>Ponto 17</strong> no mapa
+                e escolha <strong>lixo</strong>: nota sobe de <strong>60 → 75</strong> e
+                descobertos passam para{' '}
                 <strong className={styles.accentRed}>{descobertosComRelato}</strong>.
               </span>
             </li>
@@ -131,8 +132,8 @@ export function SlideQrDemo({
             <img
               src={qrDataUrl}
               alt="QR Code para abrir /relatar no celular"
-              width={260}
-              height={260}
+              width={430}
+              height={430}
               className={styles.qrImage}
             />
           ) : erro ? (

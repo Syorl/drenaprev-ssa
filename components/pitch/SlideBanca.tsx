@@ -27,9 +27,14 @@ const PERGUNTAS_BANCA = [
       'Rua alagada marca as bocas de lobo a até 100 m como "para verificação" (com aviso fixo para não entrar na água). Grade quebrada vai para a fila separada de reparo estrutural, sem ocupar equipe de limpeza.',
   },
   {
+    pergunta: 'Como evitar fechamento falso em campo sem estar no ponto?',
+    resposta:
+      'Na tela /campo, o fechamento com foto do depois só libera direto a até 50 m do ponto. Longe do local, exige o gestor logado e justificativa registrada.',
+  },
+  {
     pergunta: 'Precisa instalar sensores ou infraestrutura cara para testar?',
     resposta:
-      'Não. Roda em navegador e celular com previsão pública, rotina de cadastro e fotos via QR code (re-codificadas em JPEG no aparelho, removendo EXIF/GPS). O piloto mede os 3 indicadores antes de escalar.',
+      'Não. Roda em navegador e celular com previsão pública, rotina de cadastro e fotos via QR code (re-codificadas em JPEG, removendo EXIF/GPS). O piloto mede 3 indicadores antes de escalar.',
   },
 ];
 
@@ -43,7 +48,7 @@ export function SlideBanca({ onVoltar }: SlideBancaProps) {
       <div
         style={{
           display: 'flex',
-          alignItems: 'flex-end',
+          alignItems: 'center',
           justifyContent: 'space-between',
           gap: 16,
           flexWrap: 'wrap',
@@ -53,13 +58,13 @@ export function SlideBanca({ onVoltar }: SlideBancaProps) {
           <div className={`${styles.kicker} ${styles.kickerBanca}`}>
             Extra · Perguntas duras da banca
           </div>
-          <h1 className={`${styles.headline} ${styles.headlineWide}`}>
+          <h1 className={styles.headlineCompact}>
             Respostas diretas, sem promessa fora do escopo.
           </h1>
         </div>
 
         <button type="button" className={styles.btnSecondary} onClick={onVoltar}>
-          ← Voltar ao slide (Esc / Q)
+          ← Voltar (Esc / Q)
         </button>
       </div>
 
