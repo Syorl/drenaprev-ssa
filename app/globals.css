@@ -481,75 +481,43 @@ button {
 
 .contadores-bar {
   background: transparent;
-  border-bottom: none;
-  padding: 10px 12px 8px;
+  border: none;
+  padding: 8px 16px 12px;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: baseline;
+  gap: 32px;
   flex-wrap: wrap;
   z-index: 15;
 }
 
-.contadores-principais {
+.contador-linha {
   display: flex;
-  gap: 12px;
-  flex: 1 1 560px;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
 }
 
-.contador-card {
-  flex: 1;
-  min-width: 0;
-  border-radius: 12px;
-  padding: 8px 14px;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-}
-
-.contador-card-criticos {
-  color: var(--cor-critico-texto);
-}
-
-.contador-card-cobertos {
-  color: var(--marca-agua);
-}
-
-.contador-card-descobertos {
-  color: var(--cor-critico-texto);
-}
-
-.contador-card-descobertos.zerado {
-  color: var(--cor-controlado-texto);
-}
-
-.contador-label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: 0;
-  line-height: 1.2;
+.contador-linha span {
+  font-size: 14px;
+  font-weight: 400;
   color: var(--text-secondary);
 }
 
-.contador-sub {
-  font-size: 0.78rem;
-  opacity: 0.9;
-  margin-top: 2px;
-  font-weight: 600;
-}
-
 .contador-valor {
-  font-size: 1.75rem;
-  font-weight: 500;
-  line-height: 1;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  color: inherit;
+  color: var(--text-primary);
+}
+
+.contador-valor.critico {
+  color: var(--cor-critico);
+}
+
+.contador-valor.zerado {
+  color: var(--cor-controlado);
 }
 
 .contadores-secundarios {
@@ -2182,45 +2150,12 @@ button {
   }
 
   .contadores-bar {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .contadores-principais {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    flex: 1 1 100%;
-  }
-
-  .contador-card {
-    min-width: 0;
-    padding: 10px 10px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
-  .contador-label {
-    font-size: 0.72rem;
-  }
-
-  .contador-sub {
-    display: none;
+    padding: 8px 12px;
+    gap: 16px;
   }
 
   .contador-valor {
-    font-size: 1.9rem;
-  }
-
-  .contadores-secundarios {
-    width: 100%;
-    gap: 6px;
-  }
-
-  .pill-status {
-    padding: 6px 10px;
-    font-size: 0.78rem;
+    font-size: 22px;
   }
 
   .gestor-main {
@@ -2388,39 +2323,12 @@ button {
   }
 
   .gestor-shell .contadores-bar {
-    padding: 6px 8px;
-    gap: 6px;
-    flex-wrap: wrap;
-    overflow: visible;
-  }
-
-  .gestor-shell .contadores-principais {
-    display: flex;
-    flex: 0 0 auto;
-    gap: 6px;
-  }
-
-  .gestor-shell .contador-card {
-    min-height: 40px;
-    padding: 4px 10px;
-    flex: 0 0 auto;
-    gap: 8px;
-  }
-
-  .gestor-shell .contador-icone,
-  .gestor-shell .contador-sub {
-    display: none;
+    padding: 8px 16px;
+    gap: 16px;
   }
 
   .gestor-shell .contador-valor {
-    font-size: 1.125rem;
-  }
-
-  .gestor-shell .contadores-secundarios {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    gap: 6px;
+    font-size: 22px;
   }
 
   .gestor-shell .pill-status {
