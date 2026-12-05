@@ -2,6 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import {
+  Camera,
+  ChevronUp,
+  ListChecks,
+  LogIn,
+  LogOut,
+  QrCode,
+  RefreshCw,
+  SlidersHorizontal,
+} from 'lucide-react';
 import type {
   RespostaPontos,
   RespostaPrevisao,
@@ -52,6 +63,8 @@ export function PainelGestor() {
   const [mostrarRotas, setMostrarRotas] = useState<boolean>(true);
   const [ehGestor, setEhGestor] = useState<boolean>(false);
   const [saindo, setSaindo] = useState<boolean>(false);
+  // Só visual: folha inferior do simulador no celular (aberta/fechada)
+  const [folhaAberta, setFolhaAberta] = useState<boolean>(false);
 
   const previsaoAplicadaRef = useRef(false);
 
@@ -192,6 +205,7 @@ export function PainelGestor() {
       : null;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="gestor-shell">
       {/* Faixa obrigatória de piloto simulado */}
       <div className="faixa-simulado" role="status">
@@ -227,59 +241,73 @@ export function PainelGestor() {
             onClick={() => setReloadTick((n) => n + 1)}
             disabled={carregandoCenario}
             title="Recarregar pontos e relatos do servidor"
+            aria-label={carregandoCenario ? 'Atualizando' : 'Atualizar'}
           >
-            {carregandoCenario ? 'Atualizando...' : 'Atualizar'}
+            <RefreshCw
+              aria-hidden="true"
+              className={carregandoCenario ? 'icone-girando' : undefined}
+            />
+            <span className="rotulo-nav">
+              {carregandoCenario ? 'Atualizando...' : 'Atualizar'}
+            </span>
           </button>
-          <Link href="/qr" className="btn-nav">
-            QR Code (Projetor)
+          <Link
+            href="/qr"
+            className="btn-nav btn-nav-so-desktop"
+            aria-label="QR Code para o projetor"
+          >
+            <QrCode aria-hidden="true" />
+            <span className="rotulo-nav">QR Code (Projetor)</span>
           </Link>
-          <Link href="/relatar" className="btn-nav btn-nav-primary">
-            + Enviar relato
+          <Link
+            href="/relatar"
+            className="btn-nav btn-nav-primary"
+            aria-label="Enviar relato"
+          >
+            <Camera aria-hidden="true" />
+            <span className="rotulo-nav">Enviar relato</span>
           </Link>
           {ehGestor ? (
             <>
-              <Link href="/gestor/relatos" className="btn-nav btn-nav-discreto">
-                Triagem
+              <Link
+                href="/gestor/relatos"
+                className="btn-nav btn-nav-discreto"
+                aria-label="Triagem"
+              >
+                <ListChecks aria-hidden="true" />
+                <span className="rotulo-nav">Triagem</span>
               </Link>
               <button
                 type="button"
                 className="btn-nav btn-nav-discreto"
                 onClick={handleSair}
                 disabled={saindo}
+                aria-label="Sair"
               >
-                {saindo ? 'Saindo...' : 'Sair'}
+                <LogOut aria-hidden="true" />
+                <span className="rotulo-nav">{saindo ? 'Saindo...' : 'Sair'}</span>
               </button>
             </>
           ) : (
-            <Link href="/login" className="btn-nav btn-nav-discreto">
-              Entrar
+            <Link
+              href="/login"
+              className="btn-nav btn-nav-discreto"
+              aria-label="Entrar"
+            >
+              <LogIn aria-hidden="true" />
+              <span className="rotulo-nav">Entrar</span>
             </Link>
           )}
         </nav>
       </header>
 
       {erroCenario && (
-        <div
-          role="alert"
-          style={{
-            background: '#fee2e2',
-            color: '#991b1b',
-            borderBottom: '2px solid #ef4444',
-            padding: '8px 18px',
-            fontSize: '0.88rem',
-            fontWeight: 800,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}
-        >
+        <div role="alert" className="gestor-erro">
           <span>⚠ {erroCenario}</span>
           <button
             type="button"
             className="btn-atalho"
             onClick={() => setReloadTick((n) => n + 1)}
-            style={{ padding: '4px 10px' }}
           >
             Tentar novamente
           </button>
@@ -295,23 +323,51 @@ export function PainelGestor() {
 
       {/* Área principal: Simulador + Mapa + Painel do Ponto */}
       <main className="gestor-main">
-        <Simulador
-          chuva={chuva}
-          onChuvaChange={setChuva}
-          mareAlta={mareAlta}
-          onMareAltaChange={setMareAlta}
-          equipes={equipes}
-          onEquipesChange={setEquipes}
-          previsao={previsao}
-          carregandoPrevisao={carregandoPrevisao}
-          onUsarPrevisao={handleUsarPrevisao}
-          pontos={pontos}
-          resultadoRota={resultadoRota}
-          pontoSelecionadoId={pontoSelecionadoId}
-          onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
-          mostrarRotas={mostrarRotas}
-          onToggleMostrarRotas={() => setMostrarRotas((v) => !v)}
-        />
+        <motion.div
+          className={`folha-simulador${folhaAberta ? ' aberta' : ''}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {/* Alça só aparece no celular: abre/fecha a folha do simulador */}
+          <button
+            type="button"
+            className="folha-alca"
+            aria-expanded={folhaAberta}
+            onClick={() => setFolhaAberta((v) => !v)}
+          >
+            <span className="folha-alca-barra" aria-hidden="true" />
+            <span className="folha-alca-linha">
+              <SlidersHorizontal aria-hidden="true" />
+              <span>
+                Simulador · {chuva} mm · {equipes}{' '}
+                {equipes === 1 ? 'equipe' : 'equipes'}
+              </span>
+              <ChevronUp aria-hidden="true" className="folha-alca-seta" />
+            </span>
+          </button>
+
+          <Simulador
+            chuva={chuva}
+            onChuvaChange={setChuva}
+            mareAlta={mareAlta}
+            onMareAltaChange={setMareAlta}
+            equipes={equipes}
+            onEquipesChange={setEquipes}
+            previsao={previsao}
+            carregandoPrevisao={carregandoPrevisao}
+            onUsarPrevisao={handleUsarPrevisao}
+            pontos={pontos}
+            resultadoRota={resultadoRota}
+            pontoSelecionadoId={pontoSelecionadoId}
+            onSelecionarPonto={(id) => {
+              setPontoSelecionadoId(id);
+              setFolhaAberta(false);
+            }}
+            mostrarRotas={mostrarRotas}
+            onToggleMostrarRotas={() => setMostrarRotas((v) => !v)}
+          />
+        </motion.div>
 
         <Mapa
           pontos={pontos}
@@ -321,15 +377,19 @@ export function PainelGestor() {
           mostrarRotas={mostrarRotas}
         />
 
-        {pontoSelecionado && dadosPontos && (
-          <PainelPonto
-            ponto={pontoSelecionado}
-            resultadoRota={resultadoRota}
-            agora={dadosPontos.cenario.agora}
-            onFechar={() => setPontoSelecionadoId(null)}
-          />
-        )}
+        <AnimatePresence>
+          {pontoSelecionado && dadosPontos && (
+            <PainelPonto
+              key="painel-ponto"
+              ponto={pontoSelecionado}
+              resultadoRota={resultadoRota}
+              agora={dadosPontos.cenario.agora}
+              onFechar={() => setPontoSelecionadoId(null)}
+            />
+          )}
+        </AnimatePresence>
       </main>
     </div>
+    </MotionConfig>
   );
 }

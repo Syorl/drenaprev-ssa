@@ -1,5 +1,8 @@
 'use client';
 
+import { motion } from 'motion/react';
+import { X } from 'lucide-react';
+
 import type { Cor, Historico, PontoAvaliado, ResultadoRota } from '@/lib/tipos';
 
 interface PainelPontoProps {
@@ -72,9 +75,13 @@ export function PainelPonto({
     [];
 
   return (
-    <aside
+    <motion.aside
       className="painel-ponto"
       aria-label={`Detalhes do ponto ${ponto.nome}`}
+      initial={{ opacity: 0, x: 24, scale: 0.98 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 24, scale: 0.98 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="painel-ponto-header">
         <div>
@@ -112,7 +119,7 @@ export function PainelPonto({
           onClick={onFechar}
           aria-label="Fechar painel do ponto"
         >
-          ✕
+          <X aria-hidden="true" />
         </button>
       </div>
 
@@ -224,9 +231,9 @@ export function PainelPonto({
                 style={{
                   fontSize: '0.75rem',
                   color: avaliacao.limpoRecente
-                    ? '#16a34a'
+                    ? 'var(--cor-controlado-texto)'
                     : diasSemLimpeza > 30
-                      ? '#dc2626'
+                      ? 'var(--cor-critico-texto)'
                       : 'var(--text-muted)',
                   fontWeight: 700,
                 }}
@@ -286,7 +293,7 @@ export function PainelPonto({
           ) : (
             <div
               style={{
-                background: '#f8fafc',
+                background: 'var(--superficie-sutil)',
                 border: '1px dashed var(--border-color)',
                 borderRadius: 10,
                 padding: 12,
@@ -300,6 +307,6 @@ export function PainelPonto({
           )}
         </div>
       </div>
-    </aside>
+    </motion.aside>
   );
 }
