@@ -1,21 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  Atkinson_Hyperlegible_Mono,
-  Atkinson_Hyperlegible_Next,
-} from 'next/font/google';
+import { Atkinson_Hyperlegible_Mono, Public_Sans } from 'next/font/google';
 import { RegistrarServiceWorker } from './registrar-sw';
 import './globals.css';
 
-// Atkinson Hyperlegible foi desenhada para baixa visão: letras que não se
-// confundem (I/l/1, O/0) — boa no sol do celular, no projetor e nos protocolos.
-const fonteTexto = Atkinson_Hyperlegible_Next({
+// Public Sans: sóbria, de serviço público, legível no projetor e no sol do
+// celular, com zero liso ("0 descobertos" não pode parecer "Ø").
+const fonteTexto = Public_Sans({
   variable: '--font-texto',
   subsets: ['latin'],
   display: 'swap',
 });
 
-const fonteNumero = Atkinson_Hyperlegible_Mono({
-  variable: '--font-numero',
+// Protocolos (DP-XXXXXX misturam letras e dígitos): na Atkinson Hyperlegible
+// Mono o zero é cortado e não se confunde com a letra O.
+const fonteCodigo = Atkinson_Hyperlegible_Mono({
+  variable: '--font-codigo',
   subsets: ['latin'],
   display: 'swap',
 });
@@ -47,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${fonteTexto.variable} ${fonteNumero.variable}`}
+      className={`${fonteTexto.variable} ${fonteCodigo.variable}`}
     >
       <body>
         {children}

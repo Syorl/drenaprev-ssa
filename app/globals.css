@@ -4,7 +4,8 @@
  * Céu de chuva (#eef3f6) = fundo. Texto sempre AA (>= 4.5:1) no fundo.
  * Semântica fixa do mapa: crítico vermelho, atenção laranja,
  * controlado verde, reparo roxo. Os tons "-texto" são para texto (AA).
- * Tipografia: Atkinson Hyperlegible Next (texto) e Mono (números/protocolos).
+ * Tipografia: Public Sans (texto e números, zero liso) e Atkinson
+ * Hyperlegible Mono só nos protocolos (zero cortado, não confunde com O).
  */
 :root {
   --marca-baia: #0b3a53;
@@ -70,6 +71,7 @@
 html {
   /* Nomes antigos continuam funcionando nos componentes existentes */
   --font-geist-sans: var(--font-texto);
+  --font-numero: var(--font-texto);
   --font-geist-mono: var(--font-numero);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -186,7 +188,7 @@ button {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  border-bottom: 2px solid #1e293b;
+  border-bottom: 2px solid var(--marca-baia-2);
   z-index: 20;
 }
 
@@ -227,9 +229,9 @@ button {
 }
 
 .btn-nav {
-  background: #1e293b;
+  background: rgba(255, 255, 255, 0.08);
   color: #f8fafc;
-  border: 1px solid #334155;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
@@ -241,22 +243,22 @@ button {
 }
 
 .btn-nav:hover {
-  background: #334155;
-  border-color: #64748b;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .btn-nav-primary {
-  background: #2563eb;
-  border-color: #3b82f6;
+  background: var(--marca-agua);
+  border-color: var(--marca-agua-clara);
 }
 
 .btn-nav-primary:hover {
-  background: #1d4ed8;
+  background: var(--marca-agua-escura);
 }
 
 .btn-nav-discreto {
   background: transparent;
-  border-color: #334155;
+  border-color: rgba(255, 255, 255, 0.24);
   color: #cbd5e1;
   font-weight: 600;
   font-size: 0.82rem;
@@ -264,7 +266,7 @@ button {
 }
 
 .btn-nav-discreto:hover {
-  background: #1e293b;
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
@@ -610,7 +612,7 @@ button {
   font-size: 0.82rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -1762,7 +1764,7 @@ button {
 
 /* Protocolo */
 .protocolo-destaque {
-  font-family: var(--font-numero), ui-monospace, monospace;
+  font-family: var(--font-codigo), ui-monospace, monospace;
   font-size: clamp(1.75rem, 9vw, 2.5rem);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1899,7 +1901,7 @@ button {
 }
 
 .qr-url {
-  font-family: var(--font-numero), ui-monospace, monospace;
+  font-family: var(--font-codigo), ui-monospace, monospace;
   font-size: clamp(0.9375rem, 2vw, 1.125rem);
   font-weight: 700;
   color: var(--marca-agua-escura);
