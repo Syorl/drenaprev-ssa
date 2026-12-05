@@ -10,7 +10,6 @@ import {
   ehErroDeDistanciaApi,
   marcarPontoComoFechadoLocal,
   obterExecucaoPontoMock,
-  obterPontoCampoMock,
   RAIO_MAXIMO_CAMPO_M,
   salvarExecucaoMock,
   simularFechamentoPontoMock,
@@ -99,7 +98,8 @@ export function FechamentoCampo() {
 
   const [ponto, setPonto] = useState<PontoAvaliado | null>(null);
   const [carregando, setCarregando] = useState(idValido);
-  const [usandoMockPonto, setUsandoMockPonto] = useState(false);
+  const [erroCargaPonto, setErroCargaPonto] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   const [foto, setFoto] = useState<FotoProcessada | null>(null);
   const [gps, setGps] = useState<{
@@ -168,36 +168,35 @@ export function FechamentoCampo() {
   useEffect(() => {
     if (!idValido) return;
 
+    const controller = new AbortController();
     let ativo = true;
 
     async function carregarPonto() {
       try {
         const res = await fetch('/api/pontos?chuva=40&mare=0', {
           cache: 'no-store',
+          signal: controller.signal,
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`Falha ao consultar ponto (HTTP ${res.status})`);
         const data = (await res.json()) as RespostaPontos;
         const encontrado = data.pontos.find((p) => p.id === pontoId) ?? null;
         if (!ativo) return;
-        if (encontrado) {
-          setPonto(encontrado);
-          setUsandoMockPonto(false);
-        } else {
-          const mock = obterPontoCampoMock(pontoId);
-          setPonto(mock);
-          setUsandoMockPonto(true);
+        setErroCargaPonto(null);
+        setPonto(encontrado);
+        const execAnterior = obterExecucaoPontoMock(pontoId);
+        if (execAnterior && encontrado && !encontrado.avaliacao.limpoRecente) {
+          setExecucaoConcluida(execAnterior);
         }
-      } catch {
+      } catch (err) {
         if (!ativo) return;
-        const mock = obterPontoCampoMock(pontoId);
-        setPonto(mock);
-        setUsandoMockPonto(true);
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setErroCargaPonto(
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível carregar o ponto.'
+        );
       } finally {
         if (ativo) {
-          const execAnterior = obterExecucaoPontoMock(pontoId);
-          if (execAnterior) {
-            setExecucaoConcluida(execAnterior);
-          }
           setCarregando(false);
         }
       }
@@ -206,8 +205,9 @@ export function FechamentoCampo() {
     void carregarPonto();
     return () => {
       ativo = false;
+      controller.abort();
     };
-  }, [idValido, pontoId]);
+  }, [idValido, pontoId, reloadTick]);
 
   // Tenta capturar GPS automaticamente ao abrir no celular (callbacks assíncronos)
   useEffect(() => {
@@ -347,7 +347,7 @@ export function FechamentoCampo() {
     } catch {
       // Fallback local enquanto POST /api/execucoes não está disponível
       const resultadoMock = simularFechamentoPontoMock({
-        pontoId: ponto.id,
+        ponto,
         lat: gps.lat,
         lng: gps.lng,
         justificativa: justificativa.trim() || undefined,
@@ -435,6 +435,23 @@ export function FechamentoCampo() {
             <p style={{ textAlign: 'center', fontWeight: 700, padding: 16 }}>
               Carregando informações do ponto...
             </p>
+          </section>
+        ) : erroCargaPonto ? (
+          <section className={styles.card}>
+            <div className={styles.alertaErro} role="alert">
+              {erroCargaPonto}
+            </div>
+            <button
+              type="button"
+              className="btn-primario"
+              onClick={() => {
+                setErroCargaPonto(null);
+                setCarregando(true);
+                setReloadTick((n) => n + 1);
+              }}
+            >
+              Tentar novamente
+            </button>
           </section>
         ) : !idValido || !ponto ? (
           <section className={styles.card}>
@@ -802,12 +819,6 @@ export function FechamentoCampo() {
                   </p>
                 )}
 
-                {usandoMockPonto && (
-                  <div className={styles.avisoMock}>
-                    Modo piloto local ativo enquanto a API de campo não está
-                    conectada.
-                  </div>
-                )}
               </form>
             )}
           </>
