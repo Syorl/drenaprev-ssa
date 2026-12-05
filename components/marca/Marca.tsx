@@ -4,7 +4,8 @@ import Link from 'next/link';
 export function BarraTopo() {
   return (
     <div className="barra-topo">
-      <span>Drenagem preventiva</span>
+      <span className="barra-topo-desktop">Apoio para ordenar a rotina de limpeza antes da chuva</span>
+      <span className="barra-topo-mobile">Ordena a rotina de limpeza</span>
       <span className="barra-topo-desktop">Salvador, BA</span>
       <span className="barra-topo-mobile">Dados simulados</span>
     </div>
