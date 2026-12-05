@@ -12,4 +12,4 @@ Conferido no celular 390×844, sem rolagem horizontal e com alvos de 48 px:
 
 Prints: `relatar-passo-1.png` a `relatar-passo-4.png`, `protocolo.png`, `campo.png`, `campo-17.png`, `qr-1280x720.png`.
 
-`origin/Syorl/design-gmail` ainda não existia na hora do push. As cores estão nos CSS modules desta branch. Quando os tokens forem publicados, o merge entra em seguida.
+A ref `origin/Syorl/design-gmail` não foi publicada. Os tokens entraram por `origin/design-gmail`: Roboto e as variáveis em `app/globals.css`. O visual do cidadão e do campo desta branch foi mantido no conflito.

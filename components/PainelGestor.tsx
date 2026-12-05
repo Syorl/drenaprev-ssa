@@ -259,14 +259,6 @@ export function PainelGestor() {
             <QrCode aria-hidden="true" />
             <span className="rotulo-nav">QR Code (Projetor)</span>
           </Link>
-          <Link
-            href="/relatar"
-            className="btn-nav btn-nav-primary"
-            aria-label="Enviar relato"
-          >
-            <Camera aria-hidden="true" />
-            <span className="rotulo-nav">Enviar relato</span>
-          </Link>
           {ehGestor ? (
             <>
               <Link
@@ -303,7 +295,7 @@ export function PainelGestor() {
 
       {erroCenario && (
         <div role="alert" className="gestor-erro">
-          <span>⚠ {erroCenario}</span>
+          <span>{erroCenario}</span>
           <button
             type="button"
             className="btn-atalho"
@@ -314,20 +306,13 @@ export function PainelGestor() {
         </div>
       )}
 
-      {/* Contadores no topo */}
-      <Contadores
-        contadores={contadores}
-        resultadoRota={resultadoRota}
-        equipes={equipes}
-      />
-
-      {/* Área principal: Simulador + Mapa + Painel do Ponto */}
+      {/* Área principal: controles à esquerda, mapa no centro, ponto à direita */}
       <main className="gestor-main">
         <motion.div
           className={`folha-simulador${folhaAberta ? ' aberta' : ''}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
         >
           {/* Alça só aparece no celular: abre/fecha a folha do simulador */}
           <button
@@ -346,6 +331,11 @@ export function PainelGestor() {
               <ChevronUp aria-hidden="true" className="folha-alca-seta" />
             </span>
           </button>
+
+          <Link href="/relatar" className="btn-escrever">
+            <Camera aria-hidden="true" />
+            Enviar relato
+          </Link>
 
           <Simulador
             chuva={chuva}
@@ -369,26 +359,40 @@ export function PainelGestor() {
           />
         </motion.div>
 
-        <Mapa
-          pontos={pontos}
-          resultadoRota={resultadoRota}
-          pontoSelecionadoId={pontoSelecionadoId}
-          onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
-          mostrarRotas={mostrarRotas}
-        />
-
-        <AnimatePresence>
-          {pontoSelecionado && dadosPontos && (
-            <PainelPonto
-              key="painel-ponto"
-              ponto={pontoSelecionado}
+        <div className="gestor-leitura">
+          <Contadores
+            contadores={contadores}
+            resultadoRota={resultadoRota}
+            equipes={equipes}
+          />
+          <div className="gestor-leitura-corpo">
+            <Mapa
+              pontos={pontos}
               resultadoRota={resultadoRota}
-              agora={dadosPontos.cenario.agora}
-              onFechar={() => setPontoSelecionadoId(null)}
+              pontoSelecionadoId={pontoSelecionadoId}
+              onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
+              mostrarRotas={mostrarRotas}
             />
-          )}
-        </AnimatePresence>
+
+            <AnimatePresence>
+              {pontoSelecionado && dadosPontos && (
+                <PainelPonto
+                  key="painel-ponto"
+                  ponto={pontoSelecionado}
+                  resultadoRota={resultadoRota}
+                  agora={dadosPontos.cenario.agora}
+                  onFechar={() => setPontoSelecionadoId(null)}
+                />
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </main>
+
+      <Link href="/relatar" className="btn-relatar-fab">
+        <Camera aria-hidden="true" />
+        Relatar
+      </Link>
     </div>
     </MotionConfig>
   );

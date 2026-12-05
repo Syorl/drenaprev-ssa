@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
-/** Símbolo + nome do DrenaPrev SSA para fundos escuros (cabeçalhos). */
+/** Símbolo + nome do DrenaPrev SSA para o cabeçalho claro. */
 export function MarcaLockup({ href = '/relatar' }: { href?: string }) {
   return (
     <Link href={href} className="marca-lockup" aria-label="DrenaPrev SSA">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/drenaprev-simbolo-negativo.svg" alt="" width={32} height={32} />
+      <img src="/brand/drenaprev-simbolo.svg" alt="" width={32} height={32} />
       <span aria-hidden="true">
         <b>DrenaPrev</b> SSA
       </span>
