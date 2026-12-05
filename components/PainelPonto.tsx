@@ -88,32 +88,8 @@ export function PainelPonto({
     >
       <div className="painel-ponto-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <span className={`badge-cor ${avaliacao.cor}`}>
-              {LABEL_COR[avaliacao.cor]}
-            </span>
-            <span
-              style={{
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                color: 'var(--text-muted)',
-              }}
-            >
-              Ponto #{ponto.id}
-            </span>
-          </div>
-          <h2 style={{ fontSize: '1.125rem', fontWeight: 500, lineHeight: 1.3 }}>
-            {ponto.nome}
-          </h2>
-          <p
-            style={{
-              fontSize: '0.86rem',
-              color: 'var(--text-secondary)',
-              marginTop: 2,
-            }}
-          >
-            {ponto.rua}
-          </p>
+          <p className="ponto-rua">{ponto.rua}</p>
+          <h2 className="ponto-nome">{ponto.nome}</h2>
         </div>
 
         <button
@@ -148,76 +124,45 @@ export function PainelPonto({
           </div>
         )}
 
-        {/* Nota 0–100 */}
         <div className="nota-box">
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-            }}
+            className="nota-numero"
+            style={{ color: HEX_COR[avaliacao.cor] }}
           >
+            {avaliacao.nota}
+          </div>
+          <p className="ponto-status">
+            {LABEL_COR[avaliacao.cor]}. Escala 0 a 100
+          </p>
+          <dl className="fatores-lista">
             <div>
-              <div className="meta-label">Índice de urgência</div>
-              <div
-                style={{
-                  fontSize: '0.82rem',
-                  color: 'var(--text-secondary)',
-                  marginTop: 2,
-                }}
-              >
-                Escala 0 a 100
-              </div>
+              <dt>Chuva</dt>
+              <dd>+{avaliacao.partes.chuva}</dd>
             </div>
-            <div
-              className="nota-numero"
-              style={{ color: HEX_COR[avaliacao.cor] }}
-            >
-              {avaliacao.nota}
+            <div>
+              <dt>Histórico</dt>
+              <dd>+{avaliacao.partes.historico}</dd>
             </div>
-          </div>
-
-          <div className="nota-barra">
-            <div
-              className="nota-barra-fill"
-              style={{
-                width: `${Math.min(100, avaliacao.nota)}%`,
-                background: HEX_COR[avaliacao.cor],
-              }}
-            />
-          </div>
-
-          <div className="partes-grid">
-            <div className="parte-item">
-              <span>Chuva</span>
-              <strong>+{avaliacao.partes.chuva}</strong>
+            <div>
+              <dt>Estado atual</dt>
+              <dd>+{avaliacao.partes.estado}</dd>
             </div>
-            <div className="parte-item">
-              <span>Histórico</span>
-              <strong>+{avaliacao.partes.historico}</strong>
+            <div>
+              <dt>Tempo / Maré</dt>
+              <dd>+{avaliacao.partes.tempoMare}</dd>
             </div>
-            <div className="parte-item">
-              <span>Estado atual</span>
-              <strong>+{avaliacao.partes.estado}</strong>
-            </div>
-            <div className="parte-item">
-              <span>Tempo / Maré</span>
-              <strong>+{avaliacao.partes.tempoMare}</strong>
-            </div>
-          </div>
+          </dl>
         </div>
 
-        {/* Explicação linha a linha */}
-        <div>
-          <div className="secao-titulo" style={{ marginBottom: 8 }}>
-            <span>Por que esta nota?</span>
-          </div>
+        {avaliacao.explicacao.some((linha) => !/:\s*\+\d+\s*$/.test(linha)) && (
           <ul className="explicacao-lista">
-            {avaliacao.explicacao.map((linha, idx) => (
-              <li key={idx}>{linha}</li>
-            ))}
+            {avaliacao.explicacao
+              .filter((linha) => !/:\s*\+\d+\s*$/.test(linha))
+              .map((linha) => (
+                <li key={linha}>{linha}</li>
+              ))}
           </ul>
-        </div>
+        )}
 
         {/* Metadados */}
         <div className="meta-grid">
