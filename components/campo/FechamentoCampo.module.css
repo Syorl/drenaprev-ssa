@@ -1,0 +1,587 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.topbar {
+  background: var(--bg-header);
+  color: #ffffff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid #1e293b;
+}
+
+.brandWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.brandTitle {
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.brandSub {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navBtn {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.navBtn:hover {
+  background: #334155;
+}
+
+.container {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 14px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+/* ==================== CARTÃO DO PONTO ==================== */
+
+.pontoCard {
+  background: #ffffff;
+  border: 2px solid var(--border-color);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pontoCardCritico {
+  border-color: var(--cor-critico-border);
+}
+
+.pontoCardAtencao {
+  border-color: var(--cor-atencao-border);
+}
+
+.pontoCardControlado {
+  border-color: var(--cor-controlado-border);
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 55%);
+  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.14);
+}
+
+.pontoCardReparo {
+  border-color: var(--cor-reparo-border);
+}
+
+.pontoHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pontoIdent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pontoBola {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 900;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.bolaCritico {
+  background: var(--cor-critico);
+}
+
+.bolaAtencao {
+  background: var(--cor-atencao);
+}
+
+.bolaControlado {
+  background: var(--cor-controlado);
+  transform: scale(1.05);
+}
+
+.bolaReparo {
+  background: var(--cor-reparo);
+}
+
+.pontoTitulo {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.pontoRua {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.notaPill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.notaLabel {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.notaValor {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.badgesRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badgeFechado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.metaItem {
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.metaLabel {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.metaValor {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.explicacaoLista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.explicacaoLista li {
+  background: #f8fafc;
+  border-left: 3px solid #2563eb;
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ==================== SEÇÕES DO FORMULÁRIO ==================== */
+
+.card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stepHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stepTitle {
+  font-size: 1.05rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepNum {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepNumDone {
+  background: #16a34a;
+}
+
+.stepDesc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ==================== GPS ==================== */
+
+.gpsBox {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1.5px solid var(--border-color);
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gpsBoxOk {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  color: #14532d;
+}
+
+.gpsBoxLonge {
+  background: #fff7ed;
+  border-color: #f97316;
+  color: #9a3412;
+}
+
+.gpsCoords {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.gpsDist {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.gpsAcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.testeDetails {
+  border-top: 1px dashed var(--border-color);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.testeSummary {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.testeBtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btnTeste {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-color);
+  background: #f8fafc;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btnTeste:hover {
+  background: #e2e8f0;
+}
+
+/* ==================== JUSTIFICATIVA (ERRO DE DISTÂNCIA) ==================== */
+
+.justificativaCard {
+  background: #fff7ed;
+  border: 2px solid #ea580c;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.14);
+}
+
+.justificativaAlerta {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #9a3412;
+  line-height: 1.35;
+}
+
+.justificativaLabel {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #7c2d12;
+}
+
+.justificativaInput {
+  width: 100%;
+  min-height: 92px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px solid #fb923c;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.justificativaInput:focus {
+  outline: none;
+  border-color: #c2410c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+}
+
+.justificativaDica {
+  font-size: 0.78rem;
+  color: #9a3412;
+  font-weight: 600;
+}
+
+/* ==================== ALERTAS E BOTÃO PRINCIPAL ==================== */
+
+.alertaErro {
+  background: #fee2e2;
+  border: 1.5px solid #ef4444;
+  color: #991b1b;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.btnFecharPonto {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: none;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btnFecharPonto:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.btnFecharPonto:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.btnFecharPonto:disabled {
+  background: #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ==================== ESTADO FINAL: PONTO FECHADO ==================== */
+
+.sucessoCard {
+  background: #dcfce7;
+  border: 2.5px solid #16a34a;
+  border-radius: 16px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.18);
+}
+
+.sucessoTopo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sucessoCheck {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 1.7rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35);
+}
+
+.sucessoTitulo {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #14532d;
+  line-height: 1.15;
+}
+
+.sucessoSub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #166534;
+  margin-top: 3px;
+}
+
+.sucessoFoto {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #22c55e;
+}
+
+.sucessoDetalhes {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #14532d;
+}
+
+.sucessoLinha {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sucessoAcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.avisoMock {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: #f1f5f9;
+  border: 1px dashed #94a3b8;
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  font-weight: 600;
+}
+
+@media (max-width: 440px) {
+  .metaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .testeBtns {
+    grid-template-columns: 1fr;
+  }
+}
