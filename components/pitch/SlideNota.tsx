@@ -14,12 +14,9 @@ import styles from './pitch.module.css';
 export function SlideNota() {
   return (
     <div className={styles.slideInner}>
-      <div>
-        <div className={styles.kicker}>04 · Como a nota funciona</div>
-        <h1 className={`${styles.headline} ${styles.headlineWide}`}>
-          Nota de 0 a 100 — transparente e explicada ponto a ponto.
-        </h1>
-      </div>
+      <h1 className={`${styles.headline} ${styles.headlineWide}`}>
+        Nota de 0 a 100 — transparente e explicada ponto a ponto.
+      </h1>
 
       <div className={styles.weightBar} aria-label="Composição da nota até 100 pontos">
         <div className={`${styles.weightSeg} ${styles.segChuva}`}>Chuva 35</div>

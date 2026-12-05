@@ -54,14 +54,9 @@ export function SlideBanca({ onVoltar }: SlideBancaProps) {
           flexWrap: 'wrap',
         }}
       >
-        <div>
-          <div className={`${styles.kicker} ${styles.kickerBanca}`}>
-            Extra · Perguntas duras da banca
-          </div>
-          <h1 className={styles.headlineCompact}>
-            Respostas diretas, sem promessa fora do escopo.
-          </h1>
-        </div>
+        <h1 className={styles.headlineCompact}>
+          Respostas diretas, sem promessa fora do escopo.
+        </h1>
 
         <button type="button" className={styles.btnSecondary} onClick={onVoltar}>
           Voltar (Esc / Q)

@@ -37,12 +37,9 @@ export function SlideDiferencial({
           flexWrap: 'wrap',
         }}
       >
-        <div>
-          <div className={styles.kicker}>05 · O diferencial</div>
-          <h1 className={styles.headlineCompact}>
-            Mostrar os descobertos — e o que +1 equipe resolve.
-          </h1>
-        </div>
+        <h1 className={styles.headlineCompact}>
+          Mostrar os descobertos — e o que +1 equipe resolve.
+        </h1>
 
         <div className={styles.toggleGroup} role="group" aria-label="Cenário da simulação">
           <button
@@ -112,31 +109,33 @@ export function SlideDiferencial({
         })}
       </div>
 
-      <div className={styles.grid3}>
-        <div className={`${styles.card} ${styles.cardCritico}`}>
-          <span className={styles.cardTag}>Sem esconder o limite</span>
-          <div className={styles.cardTitle}>O que fica de fora aparece</div>
-          <p className={styles.cardText}>
+      <div className={styles.colunas}>
+        <div className={styles.coluna}>
+          <p className={styles.colunaRotulo}>Sem esconder o limite</p>
+          <h2 className={`${styles.colunaTitulo} ${styles.colunaTituloCritico}`}>
+            O que fica de fora aparece
+          </h2>
+          <p className={styles.colunaTexto}>
             Críticos além de {PONTOS_POR_EQUIPE} pontos por equipe viram lista explícita e
             anel pulsante no mapa.
           </p>
         </div>
 
-        <div className={`${styles.card} ${styles.cardDestaque}`}>
-          <span className={styles.cardTag}>Decisão de reforço</span>
-          <div className={styles.cardTitle}>
+        <div className={styles.coluna}>
+          <p className={styles.colunaRotulo}>Decisão de reforço</p>
+          <h2 className={styles.colunaTitulo}>
             +1 equipe cobre +{ganhoSegundaEquipe} críticos
-          </div>
-          <p className={styles.cardText}>
+          </h2>
+          <p className={styles.colunaTexto}>
             Antes da chuva, a gestão enxerga exatamente o ganho operacional de deslocar
             uma segunda equipe para o bairro.
           </p>
         </div>
 
-        <div className={styles.card}>
-          <span className={styles.cardTag}>Ordem inteligente</span>
-          <div className={styles.cardTitle}>Nota escolhe, distância ordena</div>
-          <p className={styles.cardText}>
+        <div className={styles.coluna}>
+          <p className={styles.colunaRotulo}>Ordem inteligente</p>
+          <h2 className={styles.colunaTitulo}>Nota escolhe, distância ordena</h2>
+          <p className={styles.colunaTexto}>
             Os mais urgentes entram primeiro; a sequência de visita segue o vizinho mais
             próximo a partir da base.
           </p>

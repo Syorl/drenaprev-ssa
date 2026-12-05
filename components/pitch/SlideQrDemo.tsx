@@ -56,12 +56,9 @@ export function SlideQrDemo({
 
   return (
     <div className={styles.slideInner}>
-      <div>
-        <div className={styles.kicker}>03 · Demo ao vivo</div>
-        <h1 className={`${styles.headline} ${styles.headlineWide}`}>
-          Veja no mapa — e envie um relato agora.
-        </h1>
-      </div>
+      <h1 className={`${styles.headline} ${styles.headlineWide}`}>
+        Veja no mapa — e envie um relato agora.
+      </h1>
 
       <div className={styles.demoLayout}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
