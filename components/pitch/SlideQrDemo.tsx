@@ -88,9 +88,9 @@ export function SlideQrDemo({
             <li className={styles.stepItem}>
               <span className={styles.stepBadge}>3</span>
               <span>
-                Em <strong>/relatar</strong>, toque no <strong>Ponto 17</strong> no mapa
-                e escolha <strong>lixo</strong>: nota sobe de <strong>60 → 75</strong> e
-                descobertos passam para{' '}
+                Toque em <strong>Entrar como jurado (demonstração)</strong>, depois
+                no <strong>Ponto 17</strong> e escolha <strong>lixo</strong>: nota sobe
+                de <strong>60 → 75</strong> e descobertos passam para{' '}
                 <strong className={styles.accentRed}>{descobertosComRelato}</strong>.
               </span>
             </li>
@@ -145,6 +145,9 @@ export function SlideQrDemo({
             <div className={styles.qrPlaceholder}>Gerando QR...</div>
           )}
 
+          <p className={styles.qrInstrucao}>Entre com o CPF de demonstração</p>
+          <p className={styles.qrBotaoDemo}>Entrar como jurado (demonstração)</p>
+
           {urlRelatar && (
             <Link
               href="/relatar"
@@ -157,7 +160,7 @@ export function SlideQrDemo({
           )}
 
           <div className={styles.qrWarning}>
-            Sem login · protocolo imediato · Não entre na água nem se arrisque pela foto.
+            Não entre na água nem se arrisque pela foto.
           </div>
         </div>
       </div>

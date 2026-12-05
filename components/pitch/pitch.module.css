@@ -465,6 +465,30 @@
   color: #1f1f1f;
 }
 
+.qrInstrucao {
+  font-size: clamp(1.35rem, 3.6vh, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #1f1f1f;
+  max-width: 16ch;
+}
+
+.qrBotaoDemo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #d3e3fd;
+  color: #041e49;
+  font-size: clamp(1.2rem, 3vh, 1.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
 .qrUrl {
   font-family: var(--font-codigo), ui-monospace, monospace;
   font-size: clamp(0.78rem, 0.95vw, 0.92rem);
@@ -972,11 +996,11 @@
 
   .qrImage,
   .qrPlaceholder {
-    width: min(300px, 42vh);
+    width: min(248px, 34vh);
   }
 
   .qrPlaceholder {
-    height: min(300px, 42vh);
+    height: min(248px, 34vh);
   }
 
   .tabela th,
