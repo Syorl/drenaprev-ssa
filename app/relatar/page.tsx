@@ -2,12 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { distanciaM } from '@/lib/geo';
 import type { Condicao, NivelAgua } from '@/lib/tipos';
-import {
-  buscarPontoProximoMock,
-  gerarProtocoloMock,
-  salvarRelatoMock,
-} from '@/lib/mock';
 import { CapturaFoto, type FotoProcessada } from '@/components/CapturaFoto';
 import { MapaSeletorLocal } from '@/components/MapaSeletorLocal';
 
@@ -61,7 +57,10 @@ const OPCOES_NIVEL: { valor: NivelAgua; titulo: string; desc: string }[] = [
   },
 ];
 
-function extrairPontoSugerido(raw: unknown): PontoSugerido | null {
+function extrairPontoSugerido(
+  raw: unknown,
+  origem: { lat: number; lng: number }
+): PontoSugerido | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
   const candidato =
@@ -73,14 +72,22 @@ function extrairPontoSugerido(raw: unknown): PontoSugerido | null {
     typeof candidato.nome === 'string' &&
     typeof candidato.rua === 'string'
   ) {
+    let dist: number | undefined;
+    if (typeof candidato.distanciaM === 'number') {
+      dist = Math.round(candidato.distanciaM);
+    } else if (
+      typeof candidato.lat === 'number' &&
+      typeof candidato.lng === 'number'
+    ) {
+      dist = Math.round(
+        distanciaM(origem, { lat: candidato.lat, lng: candidato.lng })
+      );
+    }
     return {
       id: candidato.id,
       nome: candidato.nome,
       rua: candidato.rua,
-      distanciaM:
-        typeof candidato.distanciaM === 'number'
-          ? Math.round(candidato.distanciaM)
-          : undefined,
+      distanciaM: dist,
     };
   }
   return null;
@@ -121,12 +128,14 @@ export default function RelatarPage() {
       const res = await fetch(`/api/relatos?perto=${lat},${lng}`, {
         cache: 'no-store',
       });
-      if (!res.ok) throw new Error('API indisponível');
+      if (!res.ok) {
+        setPontoSugerido(null);
+        return;
+      }
       const data = (await res.json()) as unknown;
-      setPontoSugerido(extrairPontoSugerido(data));
+      setPontoSugerido(extrairPontoSugerido(data, { lat, lng }));
     } catch {
-      const mockPerto = buscarPontoProximoMock(lat, lng, 30);
-      setPontoSugerido(mockPerto);
+      setPontoSugerido(null);
     } finally {
       setBuscandoPerto(false);
     }
@@ -201,40 +210,29 @@ export default function RelatarPage() {
         body: formData,
       });
 
-      if (res.status === 409) {
+      if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
+          erro?: string;
           error?: string;
           mensagem?: string;
         };
         setErroEnvio(
-          body.mensagem ||
+          body.erro ||
+            body.mensagem ||
             body.error ||
-            'Este aparelho já enviou uma confirmação para este ponto hoje.'
+            (res.status === 409
+              ? 'Este aparelho já confirmou este ponto hoje.'
+              : 'Não foi possível enviar o relato. Tente novamente.')
         );
         return;
-      }
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
       }
 
       const data = (await res.json()) as { protocolo: string };
       setProtocoloGerado(data.protocolo);
     } catch {
-      // Fallback local enquanto POST /api/relatos não está integrado na branch
-      const protocolo = gerarProtocoloMock();
-      salvarRelatoMock({
-        protocolo,
-        tipo,
-        status: 'valido',
-        criadoEm: new Date().toISOString(),
-        fotoAprovada: false,
-        condicao: condicao ?? undefined,
-        nivelAgua: nivelAgua ?? undefined,
-        pontoNome:
-          pontoSugerido && pontoConfirmado ? pontoSugerido.nome : undefined,
-      });
-      setProtocoloGerado(protocolo);
+      setErroEnvio(
+        'Falha de conexão ao enviar o relato. Verifique sua internet e tente novamente.'
+      );
     } finally {
       setEnviando(false);
     }

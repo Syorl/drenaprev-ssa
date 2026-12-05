@@ -123,39 +123,8 @@ export default function GestorRelatosPage() {
     setSalvandoId(id);
     setMensagem(null);
 
-    try {
-      const res = await fetch(`/api/relatos/id/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch),
-      });
-
-      if (res.status === 401 || res.status === 403) {
-        router.replace('/login?next=/gestor/relatos');
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      setRelatos((prev) =>
-        prev.map((r) =>
-          r.id === id
-            ? {
-                ...r,
-                status: patch.status ?? r.status,
-                fotoAprovada:
-                  typeof patch.aprovarFoto === 'boolean'
-                    ? patch.aprovarFoto
-                    : r.fotoAprovada,
-              }
-            : r
-        )
-      );
-      setMensagem('Alteração salva no servidor.');
-    } catch {
-      // Fallback local quando PATCH /api/relatos/id/[id] ainda não está ativo
+    if (fonte === 'mock') {
+      // Enquanto GET /api/relatos?lista=1 ainda não está no ar, os IDs do mock não existem no banco
       setRelatos((prev) =>
         prev.map((r) =>
           r.id === id
@@ -171,9 +140,56 @@ export default function GestorRelatosPage() {
         )
       );
       setMensagem(
-        fonte === 'mock'
-          ? 'Alteração aplicada em modo local (aguardando API de relatos).'
-          : 'Não foi possível salvar no servidor — alteração aplicada localmente.'
+        'Alteração aplicada na lista simulada (aguardando GET /api/relatos?lista=1).'
+      );
+      setSalvandoId(null);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/relatos/id/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        router.replace('/login?next=/gestor/relatos');
+        return;
+      }
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { erro?: string };
+        throw new Error(body.erro || `Erro ao salvar (HTTP ${res.status})`);
+      }
+
+      const atualizado = (await res.json()) as {
+        status?: 'valido' | 'invalidado';
+        fotoAprovada?: boolean;
+      };
+
+      setRelatos((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                status: atualizado.status ?? patch.status ?? r.status,
+                fotoAprovada:
+                  typeof atualizado.fotoAprovada === 'boolean'
+                    ? atualizado.fotoAprovada
+                    : typeof patch.aprovarFoto === 'boolean'
+                      ? patch.aprovarFoto
+                      : r.fotoAprovada,
+              }
+            : r
+        )
+      );
+      setMensagem('Alteração salva no servidor.');
+    } catch (err) {
+      setMensagem(
+        err instanceof Error
+          ? `Erro: ${err.message}`
+          : 'Não foi possível salvar a alteração no servidor.'
       );
     } finally {
       setSalvandoId(null);

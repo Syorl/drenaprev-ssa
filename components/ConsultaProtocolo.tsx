@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { lerRelatoMock } from '@/lib/mock';
 
 interface RespostaProtocolo {
   protocolo: string;
@@ -34,6 +33,7 @@ export function ConsultaProtocolo() {
   const [dados, setDados] = useState<RespostaProtocolo | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [naoEncontrado, setNaoEncontrado] = useState(false);
+  const [erroRede, setErroRede] = useState(false);
 
   useEffect(() => {
     if (!codigo) return;
@@ -42,25 +42,14 @@ export function ConsultaProtocolo() {
     async function buscar() {
       setCarregando(true);
       setNaoEncontrado(false);
+      setErroRede(false);
       try {
         const res = await fetch(
           `/api/relatos/${encodeURIComponent(codigo)}`,
           { cache: 'no-store' }
         );
         if (res.status === 404) {
-          const mock = lerRelatoMock(codigo);
-          if (!ativo) return;
-          if (mock) {
-            setDados({
-              protocolo: mock.protocolo,
-              tipo: mock.tipo,
-              status: mock.status,
-              criadoEm: mock.criadoEm,
-              fotoAprovada: mock.fotoAprovada,
-            });
-          } else {
-            setNaoEncontrado(true);
-          }
+          if (ativo) setNaoEncontrado(true);
           return;
         }
         if (!res.ok) throw new Error('Erro na API');
@@ -68,19 +57,7 @@ export function ConsultaProtocolo() {
         if (!ativo) return;
         setDados(json);
       } catch {
-        const mock = lerRelatoMock(codigo);
-        if (!ativo) return;
-        if (mock) {
-          setDados({
-            protocolo: mock.protocolo,
-            tipo: mock.tipo,
-            status: mock.status,
-            criadoEm: mock.criadoEm,
-            fotoAprovada: mock.fotoAprovada,
-          });
-        } else {
-          setNaoEncontrado(true);
-        }
+        if (ativo) setErroRede(true);
       } finally {
         if (ativo) setCarregando(false);
       }
@@ -137,6 +114,20 @@ export function ConsultaProtocolo() {
             >
               Consultando situação do protocolo...
             </p>
+          ) : erroRede ? (
+            <div
+              style={{
+                background: '#fee2e2',
+                border: '1.5px solid #ef4444',
+                color: '#991b1b',
+                borderRadius: 10,
+                padding: 14,
+                fontWeight: 700,
+              }}
+            >
+              Não foi possível consultar o servidor agora. Recarregue a página
+              para tentar novamente.
+            </div>
           ) : naoEncontrado || !dados ? (
             <div
               style={{

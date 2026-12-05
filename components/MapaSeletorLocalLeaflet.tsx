@@ -10,7 +10,9 @@ import {
   useMap,
   useMapEvents,
 } from 'react-leaflet';
-import { CENTRO_CALCADA } from '@/lib/mock';
+import { CENTRO_MAPA } from '@/lib/demo';
+
+const CENTRO_CALCADA: [number, number] = [CENTRO_MAPA.lat, CENTRO_MAPA.lng];
 
 export interface MapaSeletorLocalProps {
   local: { lat: number; lng: number } | null;
