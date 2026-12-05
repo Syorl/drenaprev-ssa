@@ -609,8 +609,10 @@ export function RelatorioImprimivel() {
                   <div className={styles.descobertosBox}>
                     <div className={styles.descobertosHeader}>
                       <span className={styles.descobertosTitulo}>
-                        ⚠ DESCOBERTOS — Fora da rota das {equipes}{' '}
-                        {equipes === 1 ? 'equipe' : 'equipes'}
+                        ⚠ DESCOBERTOS — Fora da rota{' '}
+                        {equipes === 1
+                          ? 'da 1 equipe'
+                          : `das ${equipes} equipes`}
                       </span>
                       <span className={styles.descobertosBadge}>
                         {listaDescobertos.length}{' '}
@@ -700,7 +702,10 @@ export function RelatorioImprimivel() {
 
               {/* COMPARATIVO +1 EQUIPE */}
               {resultadoRota && resultadoRota.curva.length > 0 && (
-                <section aria-label="Simulação de reforço de equipes">
+                <section
+                  className={styles.curvaSection}
+                  aria-label="Simulação de reforço de equipes"
+                >
                   <h2 className={styles.sectionTitle}>
                     Impacto de reforço (+1 equipe)
                   </h2>
