@@ -4,7 +4,7 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 
 ## Branches a integrar (origin)
 
-`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`.
+`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`, `Syorl/video-grok`.
 
 ## Ciclo (a cada ~5 min, até 03h30)
 
@@ -25,9 +25,14 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 | pitch-agy | app/pitch, components/pitch, docs/pitch-roteiro.md |
 | back-grok | app/api (exceto previsao, login), lib/db.ts, db/, scripts/ |
 | back-grok-campo | app/api/execucoes, app/api/indicadores, db/execucoes.sql, README.md |
-| design-opus | app/globals.css, app/layout.tsx, app/manifest.ts, public/, app/relatar, app/protocolo, app/qr, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, app/pitch e components/pitch (logo), scripts/ (ícones), service worker |
+| design-opus | app/globals.css, app/layout.tsx, app/manifest.ts, public/, app/relatar, app/protocolo, app/qr, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, app/pitch e components/pitch (logo), scripts/ (ícones), service worker. Também o visual do painel do gestor: app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto, Contadores. No package.json e no package-lock.json, só pode acrescentar `motion` e `lucide-react` |
+| video-grok | só `video/` (projeto Remotion separado, com package.json próprio). Não altera o app |
 
 Conflito entre design-opus e outro agente em arquivo visual: prefira a versão do design-opus para CSS e a do outro agente para lógica; se não der para separar, BLOQUEIO.
+
+Exceção no painel do gestor: em conflito com `front-antigravity` em app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto ou Contadores, prefira a versão do design-opus. Se o package.json da raiz mudou, rode `npm i` antes de tsc, teste e build. Depois do deploy, `checar-demo` tem de continuar 7 OK. Se quebrar a demo, desfaça o merge já publicado com `git revert -m 1` (sem force-push) e registre BLOQUEIO.
+
+`video-grok` só entra se não mexer fora de `video/` e se `npm run build` do app continuar passando. Fora de `video/`, ou se o build do app falhar: não junte (ou desfaça o merge local) e registre BLOQUEIO.
 
 ## Regras duras
 
