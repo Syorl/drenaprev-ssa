@@ -176,13 +176,26 @@ export function Simulador({
           )}
         </div>
 
+        {equipes < 3 && (
+          <button
+            type="button"
+            className="btn-mais-equipe"
+            onClick={() => onEquipesChange(equipes + 1)}
+          >
+            +1 equipe (simular {equipes + 1} equipes
+            {ganhoMaisUma > 0 ? ` · +${ganhoMaisUma} críticos` : ''})
+          </button>
+        )}
+
         <div className="curva-lista">
           {resultadoRota.curva.slice(0, 3).map((item) => {
             const eAtual = item.equipes === equipes;
             return (
-              <div
+              <button
                 key={item.equipes}
+                type="button"
                 className={`curva-linha${eAtual ? ' atual' : ''}`}
+                onClick={() => onEquipesChange(item.equipes)}
               >
                 <span>
                   {item.equipes} {item.equipes === 1 ? 'equipe' : 'equipes'} →{' '}
@@ -197,7 +210,7 @@ export function Simulador({
                     ? `${item.descobertos} descobertos`
                     : '0 descobertos'}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>

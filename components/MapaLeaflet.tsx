@@ -1,7 +1,7 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
 import {
   MapContainer,
@@ -37,20 +37,41 @@ export interface MapaProps {
   mostrarRotas: boolean;
 }
 
-function CentralizarNoSelecionado({
-  ponto,
+function ControladorMapa({
+  pontos,
+  pontoSelecionado,
 }: {
-  ponto: PontoAvaliado | undefined;
+  pontos: PontoAvaliado[];
+  pontoSelecionado: PontoAvaliado | undefined;
 }) {
   const map = useMap();
+  const enquadrouRef = useRef(false);
 
   useEffect(() => {
-    if (!ponto) return;
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
+  useEffect(() => {
+    if (enquadrouRef.current || pontos.length === 0) return;
+    enquadrouRef.current = true;
+    const bounds = L.latLngBounds(
+      pontos.map((p) => [p.lat, p.lng] as [number, number])
+    );
+    map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
+  }, [map, pontos]);
+
+  useEffect(() => {
+    if (!pontoSelecionado) return;
     const zoomAtual = map.getZoom();
-    map.flyTo([ponto.lat, ponto.lng], Math.max(zoomAtual, 16), {
+    map.flyTo([pontoSelecionado.lat, pontoSelecionado.lng], Math.max(zoomAtual, 16), {
       duration: 0.45,
     });
-  }, [map, ponto]);
+  }, [map, pontoSelecionado]);
 
   return null;
 }
@@ -139,7 +160,7 @@ export default function MapaLeaflet({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        <CentralizarNoSelecionado ponto={pontoSelecionado} />
+        <ControladorMapa pontos={pontos} pontoSelecionado={pontoSelecionado} />
 
         {/* Polylines das rotas por equipe */}
         {mostrarRotas &&
@@ -223,7 +244,12 @@ export default function MapaLeaflet({
       </MapContainer>
 
       {/* Legenda fixa legível em projetor */}
-      <div className="mapa-legenda" aria-label="Legenda do mapa">
+      <div
+        className={`mapa-legenda${
+          pontoSelecionadoId !== null ? ' com-painel-aberto' : ''
+        }`}
+        aria-label="Legenda do mapa"
+      >
         <span className="legenda-item">
           <span
             className="pill-dot"

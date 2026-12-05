@@ -145,7 +145,7 @@ export function PainelGestor() {
 
         if (!resPontos.ok || !resRotas.ok) {
           throw new Error(
-            `Erro ao consultar dados (pontos: ${resPontos.status}, rotas: ${resRotas.status})`
+            'Não foi possível carregar os pontos e rotas da Calçada agora.'
           );
         }
 
