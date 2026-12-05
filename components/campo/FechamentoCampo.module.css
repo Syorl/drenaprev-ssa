@@ -3,16 +3,16 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #f6f8fc;
-  color: #1f1f1f;
+  background: var(--bg-app);
+  color: var(--text-primary);
 }
 
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #ffffff;
-  color: #1f1f1f;
+  background: var(--bg-header);
+  color: var(--text-primary);
   padding: calc(4px + var(--safe-top, env(safe-area-inset-top, 0px)))
     calc(8px + var(--safe-right, env(safe-area-inset-right, 0px))) 8px
     calc(4px + var(--safe-left, env(safe-area-inset-left, 0px)));
@@ -20,22 +20,22 @@
   align-items: center;
   gap: 4px 8px;
   flex-wrap: wrap;
-  border-bottom: 1px solid #e0e3e7;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .voltar {
   width: 48px;
   height: 48px;
   min-width: 48px;
-  border-radius: 999px;
-  color: #444746;
+  border-radius: 8px;
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .voltar:hover {
-  background: color-mix(in srgb, #1f1f1f 8%, transparent);
+  background: var(--bg-subtle);
 }
 
 .brandWrap {
@@ -50,31 +50,31 @@
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.2;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .brandSub {
   font-size: 0.8125rem;
-  color: #444746;
+  color: var(--text-secondary);
   font-weight: 400;
 }
 
 .navLinks {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: wrap;
   width: 100%;
   padding: 0 8px 4px 52px;
 }
 
 .navBtn {
-  background: #ffffff;
-  color: #0b57d0;
-  border: 1px solid #e0e3e7;
-  padding: 0 14px;
+  background: transparent;
+  color: var(--marca-agua);
+  border: none;
+  padding: 0 4px;
   min-height: 48px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 0.875rem;
   font-weight: 500;
   display: inline-flex;
@@ -85,7 +85,7 @@
 }
 
 .navBtn:hover {
-  background: #f6f8fc;
+  background: var(--bg-subtle);
 }
 
 .container {
@@ -104,15 +104,15 @@
 /* ==================== CARTÃO DO PONTO ==================== */
 
 .pontoCard {
-  background: #ffffff;
-  border: 2px solid var(--border-color);
-  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
   padding: 16px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .pontoCardCritico {
@@ -124,9 +124,9 @@
 }
 
 .pontoCardControlado {
-  border-color: #ceead6;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+  border-color: var(--cor-controlado-border);
+  background: var(--bg-surface);
+  box-shadow: none;
 }
 
 .pontoCardReparo {
@@ -150,33 +150,33 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  color: #ffffff;
+  color: var(--bg-surface);
   font-family: var(--font-geist-mono), monospace;
-  font-weight: 900;
-  font-size: 1.05rem;
+  font-weight: 600;
+  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+  border: 2px solid var(--bg-surface);
+  box-shadow: none;
   transition: background-color 180ms ease;
 }
 
 .bolaCritico {
-  background: #d93025;
+  background: var(--cor-critico);
 }
 
 .bolaAtencao {
-  background: #e37400;
+  background: var(--cor-atencao);
 }
 
 .bolaControlado {
-  background: #188038;
+  background: var(--cor-controlado);
 }
 
 .bolaReparo {
-  background: #9334e6;
+  background: var(--cor-reparo);
 }
 
 .pontoTitulo {
@@ -200,17 +200,17 @@
 }
 
 .notaLabel {
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
   color: var(--text-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .notaValor {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 1.7rem;
-  font-weight: 900;
+  font-size: 1.75rem;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -225,7 +225,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #188038;
+  color: var(--cor-controlado-texto);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -242,26 +242,26 @@
 }
 
 .badgesRow :global(.badge-cor.critico) {
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .badgesRow :global(.badge-cor.atencao) {
-  color: #8a4b00;
+  color: var(--cor-atencao-texto);
 }
 
 .badgesRow :global(.badge-cor.controlado) {
-  color: #188038;
+  color: var(--cor-controlado-texto);
 }
 
 .badgesRow :global(.badge-cor.reparo) {
-  color: #9334e6;
+  color: var(--cor-reparo-texto);
 }
 
 .badgeVerificar {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #0b57d0;
+  color: var(--marca-agua);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -273,23 +273,23 @@
 }
 
 .metaItem {
-  background: #f8fafc;
+  background: var(--bg-subtle);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 8px 10px;
 }
 
 .metaLabel {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  font-weight: 800;
+  font-size: 0.75rem;
+  text-transform: none;
+  font-weight: 500;
   color: var(--text-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .metaValor {
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   margin-top: 2px;
 }
 
@@ -301,23 +301,23 @@
 }
 
 .explicacaoLista li {
-  background: #f8fafc;
-  border-left: 3px solid #0b57d0;
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--marca-agua);
   padding: 6px 10px;
   border-radius: 0 6px 6px 0;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ==================== SEÇÕES DO FORMULÁRIO ==================== */
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
-  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -336,15 +336,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .stepNum {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #0b57d0;
-  color: #ffffff;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
   font-size: 0.8125rem;
   font-weight: 500;
   display: inline-flex;
@@ -354,11 +354,11 @@
 }
 
 .stepNumDone {
-  background: #188038;
+  background: var(--cor-controlado);
 }
 
 .stepDesc {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--text-secondary);
   line-height: 1.4;
 }
@@ -366,36 +366,36 @@
 /* ==================== GPS ==================== */
 
 .gpsBox {
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 12px;
-  border: 1.5px solid var(--border-color);
-  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .gpsBoxOk {
-  background: #e6f4ea;
-  border-color: #ceead6;
-  color: #188038;
+  background: var(--cor-controlado-bg);
+  border-color: var(--cor-controlado-border);
+  color: var(--cor-controlado-texto);
 }
 
 .gpsBoxLonge {
-  background: #fef1e4;
-  border-color: #f5d3b0;
-  color: #8a4b00;
+  background: var(--cor-atencao-bg);
+  border-color: var(--cor-atencao-border);
+  color: var(--cor-atencao-texto);
 }
 
 .gpsCoords {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.84rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .gpsDist {
-  font-size: 0.86rem;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .gpsAcoes {
@@ -416,7 +416,7 @@
   align-items: center;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #444746;
+  color: var(--text-secondary);
   cursor: pointer;
   user-select: none;
 }
@@ -431,25 +431,25 @@
 .btnTeste {
   padding: 10px 12px;
   min-height: 48px;
-  border-radius: 999px;
-  border: 1px solid #e0e3e7;
-  background: #ffffff;
-  color: #444746;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   text-align: center;
 }
 
 .btnTeste:hover {
-  background: #e2e8f0;
+  background: var(--bg-subtle);
 }
 
 /* ==================== JUSTIFICATIVA (ERRO DE DISTÂNCIA) ==================== */
 
 .justificativaCard {
-  background: #ffffff;
-  border: 1px solid #f5d3b0;
-  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--cor-atencao-border);
+  border-radius: 8px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -457,25 +457,25 @@
 }
 
 .justificativaAlerta {
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: #9a3412;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cor-atencao-texto);
   line-height: 1.35;
 }
 
 .justificativaLabel {
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: #7c2d12;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cor-atencao-texto);
 }
 
 .justificativaInput {
   width: 100%;
   min-height: 92px;
   padding: 12px;
-  border-radius: 10px;
-  border: 2px solid #fb923c;
-  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid var(--cor-atencao-border);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-family: inherit;
   font-size: 16px;
@@ -484,15 +484,16 @@
 }
 
 .justificativaInput:focus {
-  outline: none;
-  border-color: #c2410c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+  border-color: var(--foco);
+  box-shadow: none;
 }
 
 .justificativaDica {
-  font-size: 0.78rem;
-  color: #9a3412;
-  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--cor-atencao-texto);
+  font-weight: 500;
 }
 
 .justificativaFooter {
@@ -500,32 +501,32 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 0.76rem;
-  color: #9a3412;
-  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--cor-atencao-texto);
+  font-weight: 500;
 }
 
 .gestorAvisoBox {
-  background: #fce8e6;
-  border: 1px solid #f6c4c0;
-  border-radius: 12px;
+  background: var(--cor-critico-bg);
+  border: 1px solid var(--cor-critico-border);
+  border-radius: 8px;
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .gestorAvisoTitulo {
   font-size: 0.9375rem;
   font-weight: 500;
-  color: #d93025;
+  color: var(--cor-critico-texto);
   line-height: 1.35;
 }
 
 .gestorAvisoTexto {
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -533,10 +534,10 @@
   width: 100%;
   padding: 12px 16px;
   min-height: 48px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: none;
-  background: #0b57d0;
-  color: #ffffff;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
   font-size: 0.9375rem;
   font-weight: 500;
   display: inline-flex;
@@ -548,20 +549,20 @@
 }
 
 .btnLoginGestor:hover {
-  background: #0842a0;
+  background: var(--marca-agua-escura);
 }
 
 .gestorOkTag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #188038;
+  color: var(--cor-controlado-texto);
   font-size: 0.875rem;
   font-weight: 500;
 }
 
 .seloGestorNav {
-  color: #188038;
+  color: var(--cor-controlado-texto);
   min-height: 48px;
   display: inline-flex;
   align-items: center;
@@ -573,10 +574,10 @@
 /* ==================== ALERTAS E BOTÃO PRINCIPAL ==================== */
 
 .alertaErro {
-  background: #fce8e6;
-  border: 1px solid #f6c4c0;
-  color: #d93025;
-  border-radius: 12px;
+  background: var(--cor-critico-bg);
+  border: 1px solid var(--cor-critico-border);
+  color: var(--cor-critico-texto);
+  border-radius: 8px;
   padding: 12px 14px;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -587,10 +588,10 @@
   width: 100%;
   min-height: 48px;
   padding: 14px 18px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: none;
-  background: #0b57d0;
-  color: #ffffff;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
   font-size: 1rem;
   font-weight: 500;
   display: inline-flex;
@@ -601,12 +602,12 @@
 }
 
 .btnFecharPonto:hover:not(:disabled) {
-  background: #0842a0;
+  background: var(--marca-agua-escura);
 }
 
 .btnFecharPonto:disabled {
-  background: #e0e3e7;
-  color: #444746;
+  background: var(--border-color);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
@@ -615,7 +616,7 @@
   width: 100%;
   min-height: 48px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 0.9375rem;
   font-weight: 500;
   display: inline-flex;
@@ -628,18 +629,18 @@
 
 .btnPrimario {
   border: none;
-  background: #0b57d0;
-  color: #ffffff;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
 }
 
 .btnPrimario:hover {
-  background: #0842a0;
+  background: var(--marca-agua-escura);
 }
 
 .btnSecundario {
-  border: 1px solid #e0e3e7;
-  background: #ffffff;
-  color: #0b57d0;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--marca-agua);
 }
 
 .btnSecundario:disabled {
@@ -650,26 +651,26 @@
 .esqueletoTitulo {
   height: 28px;
   width: 55%;
-  background: #e8eaed;
+  background: var(--border-color);
   border-radius: 8px;
 }
 
 .esqueletoLinha {
   height: 14px;
-  background: #e8eaed;
+  background: var(--border-color);
   border-radius: 8px;
 }
 
 .esqueletoBloco {
   height: 96px;
-  background: #e8eaed;
-  border-radius: 12px;
+  background: var(--border-color);
+  border-radius: 8px;
 }
 
 .paginaDialogo {
   min-height: 0;
   background: transparent;
-  color: #1f1f1f;
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
 }
@@ -686,8 +687,8 @@
   min-height: 48px;
   padding: 12px 16px;
   border-radius: 8px;
-  background: #1f1f1f;
-  color: #ffffff;
+  background: var(--text-primary);
+  color: var(--bg-surface);
   font-size: 0.875rem;
   font-weight: 500;
   display: flex;
@@ -706,9 +707,9 @@
 /* ==================== ESTADO FINAL: PONTO FECHADO ==================== */
 
 .sucessoCard {
-  background: #ffffff;
-  border: 1px solid #ceead6;
-  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--cor-controlado-border);
+  border-radius: 8px;
   padding: 20px 18px;
   display: flex;
   flex-direction: column;
@@ -725,8 +726,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #188038;
-  color: #ffffff;
+  background: var(--cor-controlado);
+  color: var(--bg-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -736,14 +737,14 @@
 .sucessoTitulo {
   font-size: 1.25rem;
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text-primary);
   line-height: 1.25;
 }
 
 .sucessoSub {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #166534;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--cor-controlado-texto);
   margin-top: 3px;
 }
 
@@ -751,20 +752,20 @@
   width: 100%;
   max-height: 260px;
   object-fit: cover;
-  border-radius: 12px;
-  border: 2px solid #22c55e;
+  border-radius: 8px;
+  border: 1px solid var(--cor-controlado-border);
 }
 
 .sucessoDetalhes {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid #86efac;
-  border-radius: 12px;
+  background: var(--cor-controlado-bg);
+  border: 1px solid var(--cor-controlado-border);
+  border-radius: 8px;
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.85rem;
-  color: #14532d;
+  font-size: 0.875rem;
+  color: var(--cor-controlado-texto);
 }
 
 .sucessoLinha {
@@ -781,14 +782,14 @@
 }
 
 .avisoMock {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
-  background: #f1f5f9;
-  border: 1px dashed #94a3b8;
-  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-color);
+  border-radius: 8px;
   padding: 8px 10px;
   text-align: center;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 @media (max-width: 440px) {
