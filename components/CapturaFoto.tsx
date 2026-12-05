@@ -50,7 +50,7 @@ function redimensionarParaJpeg(arquivo: File): Promise<FotoProcessada> {
         }
 
         // Re-codificar via canvas também remove metadados EXIF/GPS da imagem original
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = 'white';
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
 

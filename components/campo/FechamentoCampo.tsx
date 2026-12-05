@@ -44,11 +44,11 @@ const LABEL_COR: Record<Cor, string> = {
   reparo: 'Reparo estrutural',
 };
 
-const HEX_COR: Record<Cor, string> = {
-  critico: '#d93025',
-  atencao: '#e37400',
-  controlado: '#188038',
-  reparo: '#9334e6',
+const COR_TEXTO: Record<Cor, string> = {
+  critico: 'var(--cor-critico-texto)',
+  atencao: 'var(--cor-atencao-texto)',
+  controlado: 'var(--cor-controlado-texto)',
+  reparo: 'var(--cor-reparo-texto)',
 };
 
 const LABEL_HISTORICO: Record<Historico, string> = {
@@ -591,7 +591,7 @@ export function FechamentoCampo({
                   <span className={styles.notaLabel}>Urgência</span>
                   <span
                     className={styles.notaValor}
-                    style={{ color: HEX_COR[corExibida] }}
+                    style={{ color: COR_TEXTO[corExibida] }}
                   >
                     {ponto.avaliacao.nota}
                   </span>
@@ -704,7 +704,7 @@ export function FechamentoCampo({
                   </div>
                   {execucaoConcluida.justificativa && (
                     <div>
-                      <div style={{ fontWeight: 800, marginTop: 4 }}>
+                      <div style={{ fontWeight: 600, marginTop: 4 }}>
                         Justificativa informada:
                       </div>
                       <div>{execucaoConcluida.justificativa}</div>

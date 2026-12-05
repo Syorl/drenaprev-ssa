@@ -818,7 +818,7 @@ export function Relatar({ emDialogo = false }: { emDialogo?: boolean }) {
                   </button>
                   <button
                     type="button"
-                    className={styles.btnPrimario}
+                    className={`${styles.btnPrimario} ${styles.btnEnviar}`}
                     disabled={!podeEnviar}
                     onClick={handleEnviar}
                   >

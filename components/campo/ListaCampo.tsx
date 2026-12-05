@@ -7,10 +7,10 @@ import type { Cor, PontoAvaliado, RespostaPontos } from '@/lib/tipos';
 import styles from './ListaCampo.module.css';
 
 const HEX_COR: Record<Cor, string> = {
-  critico: '#d93025',
-  atencao: '#e37400',
-  controlado: '#188038',
-  reparo: '#9334e6',
+  critico: 'var(--cor-critico)',
+  atencao: 'var(--cor-atencao)',
+  controlado: 'var(--cor-controlado)',
+  reparo: 'var(--cor-reparo)',
 };
 
 const LABEL_COR: Record<Cor, string> = {
