@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DrenaPrev SSA">
-  <path d="M32 5C36 13 51 27 51 41A19 19 0 1 1 13 41C13 27 28 13 32 5Z" fill="#0B6E99"/>
-  <g fill="#FFFFFF">
-    <rect x="22" y="33" width="4" height="17" rx="2"/>
-    <rect x="30" y="32" width="4" height="20" rx="2"/>
-    <rect x="38" y="33" width="4" height="17" rx="2"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="DrenaPrev SSA">
+  <rect width="32" height="32" rx="6" fill="#FFFFFF"/>
+  <path d="M16 4.5C16 4.5 7.5 14 7.5 19.5a8.5 8.5 0 0 0 17 0C24.5 14 16 4.5 16 4.5Z" stroke="#0B5FA8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.5 17.5v5M16 16.5v7M19.5 17.5v5" stroke="#0B5FA8" stroke-width="2" stroke-linecap="round"/>
 </svg>

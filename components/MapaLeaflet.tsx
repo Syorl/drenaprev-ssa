@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
 import {
+  Circle,
   MapContainer,
   Marker,
   Polyline,
@@ -16,14 +17,17 @@ import { BASE, CENTRO_MAPA } from '@/lib/demo';
 
 const CENTRO_CALCADA: [number, number] = [CENTRO_MAPA.lat, CENTRO_MAPA.lng];
 
-const COR_HEX: Record<Cor, string> = {
-  critico: '#d93025',
-  atencao: '#e37400',
-  controlado: '#188038',
-  reparo: '#9334e6',
+const COR_TOKEN: Record<Cor, string> = {
+  critico: 'var(--cor-critico)',
+  atencao: 'var(--cor-atencao)',
+  controlado: 'var(--cor-controlado)',
+  reparo: 'var(--cor-reparo)',
 };
 
-const CORES_EQUIPE = ['#0b57d0', '#188038', '#9334e6'];
+// Traçados SVG do Leaflet recebem a cor como atributo, que não aceita var(--...).
+// Mesmos valores dos tokens --cor-equipe-1/2/3 e --marca-ciano.
+const CORES_EQUIPE = ['#0B5FA8', '#2E7D32', '#6A1B9A'];
+const CIANO_ALAGADA = '#008CC9';
 
 const SVG_WRENCH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
 
@@ -83,18 +87,17 @@ function criarIconePonto(
   verificar: boolean,
   selecionado: boolean
 ): L.DivIcon {
-  const bg = COR_HEX[cor];
+  const bg = COR_TOKEN[cor];
   const conteudo =
     cor === 'reparo'
       ? SVG_WRENCH
-      : descoberto
-        ? '!'
-        : ordem !== null
-          ? String(ordem)
-          : '';
+      : ordem !== null
+        ? String(ordem)
+        : '';
 
   const html = `
     <div class="dp-marker-wrap${selecionado ? ' selecionado' : ''}">
+      ${descoberto ? '<span class="dp-marker-ring" aria-hidden="true"></span>' : ''}
       <span class="dp-marker-circle" style="background:${bg}">${conteudo}</span>
       ${verificar ? `<span class="dp-marker-drop" title="Para verificação">${SVG_DROP}</span>` : ''}
     </div>
@@ -155,11 +158,30 @@ export default function MapaLeaflet({
         className="mapa-leaflet-root"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&copy; OpenStreetMap &copy; CARTO"
+          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
         />
 
         <ControladorMapa pontos={pontos} pontoSelecionado={pontoSelecionado} />
+
+        {/* Áreas de rua alagada relatadas a até 100 m */}
+        {pontos
+          .filter((p) => p.verificar)
+          .map((p) => (
+            <Circle
+              key={`alagada-${p.id}`}
+              center={[p.lat, p.lng]}
+              radius={75}
+              interactive={false}
+              pathOptions={{
+                color: CIANO_ALAGADA,
+                weight: 1.5,
+                fillColor: CIANO_ALAGADA,
+                fillOpacity: 0.22,
+              }}
+            />
+          ))}
 
         {/* Polylines das rotas por equipe */}
         {mostrarRotas &&
@@ -180,8 +202,8 @@ export default function MapaLeaflet({
                 positions={coords}
                 pathOptions={{
                   color: corLinha,
-                  weight: 5,
-                  opacity: 0.85,
+                  weight: 4,
+                  opacity: 0.9,
                   dashArray: rota.equipe === 1 ? undefined : '10 6',
                 }}
               />
@@ -195,7 +217,7 @@ export default function MapaLeaflet({
           zIndexOffset={400}
         >
           <Tooltip direction="top" offset={[0, -10]}>
-            <strong>Base da equipe — Calçada</strong>
+            <strong>Base da equipe, Calçada</strong>
             <br />
             Ponto de partida das rotas preventivas
           </Tooltip>
@@ -278,17 +300,11 @@ export default function MapaLeaflet({
           Reparo estrutural
         </span>
         <span className="legenda-item">
-          <span
-            className="pill-dot"
-            style={{ background: 'var(--cor-critico)' }}
-          />
-          ! descoberto
+          <span className="legenda-anel-descoberto" aria-hidden="true" />
+          Descoberto
         </span>
         <span className="legenda-item">
-          <span
-            className="pill-dot"
-            style={{ background: 'var(--cor-verificar)' }}
-          />
+          <span className="legenda-dot-verificar" aria-hidden="true" />
           Verificar
         </span>
       </div>

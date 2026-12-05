@@ -4,14 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
-  Camera,
   ChevronUp,
-  ListChecks,
-  LogIn,
-  LogOut,
-  QrCode,
   RefreshCw,
-  SlidersHorizontal,
 } from 'lucide-react';
 import type {
   Pesos,
@@ -20,6 +14,7 @@ import type {
   ResultadoRota,
 } from '@/lib/tipos';
 import { PESOS_PADRAO } from '@/lib/indice';
+import { BarraTopo } from './marca/Marca';
 import { Contadores } from './Contadores';
 import { Simulador } from './Simulador';
 import { Mapa } from './Mapa';
@@ -225,77 +220,77 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
     <div className="gestor-shell">
-      {/* Faixa obrigatória de piloto simulado */}
-      {/* Cabeçalho */}
+      {/* Barra azul + filete laranja + cabeçalho limpo */}
       {!emDialogo && (
-      <header className="gestor-header">
-        <div className="gestor-brand">
-          <div className="gestor-logo" aria-hidden="true">
-            DP
-          </div>
-          <div>
-            <h1>DrenaPrev SSA</h1>
-          </div>
-        </div>
+        <>
+          <BarraTopo />
+          <header className="gestor-header">
+            <div className="gestor-brand">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/drenaprev-simbolo.svg"
+                alt=""
+                width={28}
+                height={28}
+                className="gestor-logo-img"
+              />
+              <div className="gestor-brand-texto">
+                <h1>DrenaPrev SSA</h1>
+                <span className="gestor-subtitulo">Piloto Calçada</span>
+              </div>
+              <span className="selo-simulado">Dados simulados</span>
+            </div>
 
-        <nav className="gestor-nav" aria-label="Navegação rápida">
-          <button
-            type="button"
-            className="btn-nav"
-            onClick={() => setReloadTick((n) => n + 1)}
-            disabled={carregandoCenario}
-            title="Recarregar pontos e relatos do servidor"
-            aria-label={carregandoCenario ? 'Atualizando' : 'Atualizar'}
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={carregandoCenario ? 'icone-girando' : undefined}
-            />
-            <span className="rotulo-nav">
-              {carregandoCenario ? 'Atualizando...' : 'Atualizar'}
-            </span>
-          </button>
-          <Link
-            href="/qr"
-            className="btn-nav btn-nav-so-desktop"
-            aria-label="QR Code para o projetor"
-          >
-            <QrCode aria-hidden="true" />
-            <span className="rotulo-nav">QR Code (Projetor)</span>
-          </Link>
-          {ehGestor ? (
-            <>
-              <Link
-                href="/gestor/relatos"
-                className="btn-nav btn-nav-discreto"
-                aria-label="Triagem"
-              >
-                <ListChecks aria-hidden="true" />
-                <span className="rotulo-nav">Triagem</span>
-              </Link>
+            <nav className="gestor-nav" aria-label="Navegação rápida">
               <button
                 type="button"
-                className="btn-nav btn-nav-discreto"
-                onClick={handleSair}
-                disabled={saindo}
-                aria-label="Sair"
+                className="btn-nav btn-nav-icone"
+                onClick={() => setReloadTick((n) => n + 1)}
+                disabled={carregandoCenario}
+                title="Atualizar dados"
+                aria-label={carregandoCenario ? 'Atualizando' : 'Atualizar'}
               >
-                <LogOut aria-hidden="true" />
-                <span className="rotulo-nav">{saindo ? 'Saindo...' : 'Sair'}</span>
+                <RefreshCw
+                  aria-hidden="true"
+                  size={18}
+                  className={carregandoCenario ? 'icone-girando' : undefined}
+                />
               </button>
-            </>
-          ) : (
-            <Link
-              href="/login"
-              className="btn-nav btn-nav-discreto"
-              aria-label="Entrar"
-            >
-              <LogIn aria-hidden="true" />
-              <span className="rotulo-nav">Entrar</span>
-            </Link>
-          )}
-        </nav>
-      </header>
+              <Link
+                href="/qr"
+                className="btn-nav btn-nav-so-desktop"
+                aria-label="QR Code"
+              >
+                QR Code
+              </Link>
+              {ehGestor ? (
+                <>
+                  <Link
+                    href="/gestor/relatos"
+                    className="btn-nav btn-nav-discreto"
+                  >
+                    Triagem
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn-nav btn-nav-discreto"
+                    onClick={handleSair}
+                    disabled={saindo}
+                  >
+                    {saindo ? 'Saindo...' : 'Sair'}
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="btn-nav btn-nav-discreto"
+                >
+                  Entrar
+                </Link>
+              )}
+            </nav>
+          </header>
+        </>
       )}
 
       {erroCenario && (
@@ -328,9 +323,8 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
           >
             <span className="folha-alca-barra" aria-hidden="true" />
             <span className="folha-alca-linha">
-              <SlidersHorizontal aria-hidden="true" />
               <span>
-                Simulador · {chuva} mm · {equipes}{' '}
+                Simulador: {chuva} mm, {equipes}{' '}
                 {equipes === 1 ? 'equipe' : 'equipes'}
               </span>
               <ChevronUp aria-hidden="true" className="folha-alca-seta" />
@@ -338,7 +332,6 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
           </button>
 
           <Link href="/relatar" className="btn-escrever">
-            <Camera aria-hidden="true" />
             Enviar relato
           </Link>
 
@@ -354,6 +347,7 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
             onUsarPrevisao={handleUsarPrevisao}
             pontos={pontos}
             resultadoRota={resultadoRota}
+            calculandoCobertura={carregandoCenario}
             pontoSelecionadoId={pontoSelecionadoId}
             onSelecionarPonto={(id) => {
               setPontoSelecionadoId(id);
@@ -363,28 +357,15 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
             onToggleMostrarRotas={() => setMostrarRotas((v) => !v)}
           />
           <PesosNota visivel={ehGestor} onChange={setPesos} />
-          {!emDialogo && (
-            <p className="aviso-simulado">
-              Dados simulados — piloto Calçada
-              {carregandoCenario ? ' · atualizando...' : ''}
-            </p>
-          )}
         </motion.div>
 
         <div className="gestor-leitura">
-          {carregandoCenario && !dadosPontos ? (
-            <div className="esqueleto-lista esqueleto-contadores" aria-busy="true" aria-label="Carregando cenário">
-              <div className="esqueleto esqueleto-chip" />
-              <div className="esqueleto esqueleto-chip" />
-              <div className="esqueleto esqueleto-chip" />
-            </div>
-          ) : (
-            <Contadores
-              contadores={contadores}
-              resultadoRota={resultadoRota}
-              equipes={equipes}
-            />
-          )}
+          <Contadores
+            contadores={contadores}
+            resultadoRota={resultadoRota}
+            equipes={equipes}
+            calculando={carregandoCenario && !dadosPontos}
+          />
           <div className="gestor-leitura-corpo">
             <Mapa
               pontos={pontos}
@@ -422,8 +403,7 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
       </main>
 
       <Link href="/relatar" className="btn-relatar-fab">
-        <Camera aria-hidden="true" />
-        Relatar
+        Enviar relato
       </Link>
       {avisoOk && (
         <div className="snackbar snackbar-ok" role="status">

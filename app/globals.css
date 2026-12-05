@@ -189,11 +189,35 @@ button {
   color: var(--text-primary);
 }
 
+/* ==================== BARRA SUPERIOR E CABEÇALHO ==================== */
+
+.barra-topo {
+  background: var(--barra-topo-bg);
+  color: var(--barra-topo-texto);
+  border-bottom: var(--filete);
+  padding: calc(4px + var(--safe-top)) calc(16px + var(--safe-right)) 4px
+    calc(16px + var(--safe-left));
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  flex-shrink: 0;
+  z-index: 25;
+}
+
+.barra-topo-mobile {
+  display: none;
+}
+
 .gestor-header {
   background: var(--bg-header);
   color: var(--text-primary);
   padding: 8px 16px;
-  min-height: 60px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -206,13 +230,35 @@ button {
 .gestor-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gestor-logo-img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.gestor-brand-texto {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.gestor-subtitulo {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .gestor-logo {
-  /* Símbolo da marca aplicado por CSS (o "DP" fica só para leitor de tela) */
-  width: 40px;
-  height: 40px;
+  width: 28px;
+  height: 28px;
   background: url('/brand/drenaprev-simbolo.svg') center / contain no-repeat;
   color: transparent;
   font-size: 0;
@@ -226,6 +272,7 @@ button {
   letter-spacing: 0;
   line-height: 1.2;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .gestor-brand p {
@@ -237,8 +284,15 @@ button {
 .gestor-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex-wrap: wrap;
+}
+
+.btn-nav-icone {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  justify-content: center;
 }
 
 .btn-nav {
@@ -842,48 +896,72 @@ button {
   text-decoration: underline;
 }
 
-.curva-lista {
-  display: flex;
-  flex-direction: column;
+.curva-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
 }
 
-.curva-linha {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 0;
-  min-height: 40px;
-  border-radius: 0;
+.curva-tabela th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.curva-tabela th.num,
+.curva-tabela td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.curva-tabela tbody tr {
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.15s ease;
+}
+
+.curva-tabela tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.curva-tabela tbody tr.atual {
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+
+.curva-tabela td {
+  padding: 8px 4px;
+  color: var(--text-primary);
+}
+
+.curva-row-btn {
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--border-color);
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-primary);
+  padding: 0;
+  font: inherit;
+  color: inherit;
   text-align: left;
-}
-
-.curva-linha:hover:not(.atual) {
-  background: transparent;
-  color: var(--text-primary);
-}
-
-.curva-linha.atual {
-  background: transparent;
-  color: var(--text-primary);
-  font-weight: 600;
+  width: 100%;
 }
 
 .curva-num-desc {
   color: var(--cor-critico);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .curva-num-ok {
   color: var(--cor-controlado);
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.estado-calculando {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  padding: 6px 0;
 }
 
 /* ==================== LISTAS DE DESCOBERTOS E ROTAS ==================== */
@@ -1018,6 +1096,8 @@ button {
 /* ==================== MARCADORES LEAFLET ==================== */
 
 .dp-marker-wrap {
+  width: 36px;
+  height: 36px;
   position: relative;
   display: flex;
   align-items: center;
@@ -1050,11 +1130,39 @@ button {
 
 .dp-marker-ring {
   position: absolute;
-  inset: -5px;
+  inset: 1px;
   border-radius: 50%;
   border: 2px dashed var(--cor-descoberto-anel);
   pointer-events: none;
   z-index: 1;
+}
+
+.legenda-anel-descoberto {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dashed var(--cor-descoberto-anel);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.legenda-anel-descoberto::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cor-critico);
+}
+
+.legenda-dot-verificar {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--marca-ciano) 22%, transparent);
+  border: 1.5px solid var(--marca-ciano);
+  flex-shrink: 0;
 }
 
 .dp-marker-drop {
@@ -1182,10 +1290,10 @@ button {
 }
 
 .nota-box {
-  background: #f8fafc;
-  border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 14px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
 }
 
 .ponto-rua {
@@ -2327,10 +2435,38 @@ button {
     display: none;
   }
 
+  .barra-topo-desktop {
+    display: none;
+  }
+
+  .barra-topo-mobile {
+    display: inline;
+  }
+
   .gestor-shell .gestor-header {
-    min-height: 56px;
-    padding: 4px 8px 4px 12px;
+    min-height: 52px;
+    padding: 6px 12px;
     flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .gestor-shell .gestor-brand {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .gestor-shell .gestor-brand-texto {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .gestor-shell .gestor-subtitulo {
+    font-size: 12px;
+  }
+
+  .gestor-shell .gestor-header .selo-simulado {
+    display: none;
   }
 
   .gestor-shell .gestor-brand p,
@@ -2350,25 +2486,32 @@ button {
   }
 
   .gestor-shell .gestor-brand h1 {
-    font-size: 1.125rem;
+    font-size: 16px;
   }
 
-  .gestor-shell .gestor-logo {
-    width: 32px;
-    height: 32px;
+  .gestor-shell .gestor-logo,
+  .gestor-shell .gestor-logo-img {
+    width: 24px;
+    height: 24px;
   }
 
   .gestor-shell .gestor-nav {
     width: auto;
     flex-wrap: nowrap;
-    gap: 2px;
+    gap: 4px;
+    flex-shrink: 0;
   }
 
   .gestor-shell .btn-nav {
-    min-width: 48px;
-    min-height: 48px;
-    padding: 0;
+    min-height: 44px;
+    padding: 0 10px;
     justify-content: center;
+  }
+
+  .gestor-shell .btn-nav-icone {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
   }
 
   .gestor-shell .contadores-bar {

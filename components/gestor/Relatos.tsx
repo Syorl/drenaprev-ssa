@@ -8,6 +8,7 @@ import {
   mockListaRelatosGestor,
   type RelatoListaGestor,
 } from '@/lib/mock';
+import { BarraTopo } from '../marca/Marca';
 
 type Filtro = 'todos' | 'pendentes_foto' | 'validos' | 'invalidados';
 
@@ -227,56 +228,47 @@ export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
   return (
     <div className={`cidadao-page${emDialogo ? ' em-dialogo' : ''}`}>
       {!emDialogo && (
-      <div className="faixa-simulado">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <span className="faixa-simulado-sub">
-          Triagem do gestor ·{' '}
-          {fonte === 'mock'
-            ? 'lista simulada (aguardando GET /api/relatos?lista=1)'
-            : 'conectado ao banco'}
-        </span>
-      </div>
-      )}
+        <>
+          <BarraTopo />
+          <header className="gestor-header">
+            <div className="gestor-brand">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/drenaprev-simbolo.svg"
+                alt=""
+                width={28}
+                height={28}
+                className="gestor-logo-img"
+              />
+              <div className="gestor-brand-texto">
+                <h1>Triagem de relatos</h1>
+                <span className="gestor-subtitulo">Piloto Calçada</span>
+              </div>
+              <span className="selo-simulado">Dados simulados</span>
+            </div>
 
-      {!emDialogo && (
-      <header className="gestor-header">
-        <div className="gestor-brand">
-          <div className="gestor-logo" aria-hidden="true">
-            DP
-          </div>
-          <div>
-            <h1>Triagem de Relatos</h1>
-            <p>
-              Validação e aprovação de fotos antes de exibição pública ·
-              Calçada
-            </p>
-          </div>
-        </div>
-
-        <nav className="gestor-nav" aria-label="Navegação do gestor">
-          <Link href="/" className="btn-nav">
-            ← Mapa do gestor
-          </Link>
-          <button
-            type="button"
-            className="btn-nav"
-            onClick={() => setReloadTick((n) => n + 1)}
-            disabled={carregandoLista}
-          >
-            Atualizar
-          </button>
-          <button
-            type="button"
-            className="btn-nav btn-nav-discreto"
-            onClick={handleSair}
-          >
-            Sair
-          </button>
-        </nav>
-      </header>
+            <nav className="gestor-nav" aria-label="Navegação do gestor">
+              <Link href="/" className="btn-nav">
+                Mapa do gestor
+              </Link>
+              <button
+                type="button"
+                className="btn-nav"
+                onClick={() => setReloadTick((n) => n + 1)}
+                disabled={carregandoLista}
+              >
+                Atualizar
+              </button>
+              <button
+                type="button"
+                className="btn-nav btn-nav-discreto"
+                onClick={handleSair}
+              >
+                Sair
+              </button>
+            </nav>
+          </header>
+        </>
       )}
 
       <main className="triagem-container">
@@ -288,7 +280,7 @@ export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
           </div>
         ) : !autorizado ? (
           <div className="cidadao-card">
-            <p style={{ fontWeight: 700 }}>
+            <p style={{ fontWeight: 600 }}>
               Acesso restrito ao gestor. Redirecionando para o login...
             </p>
             <Link href="/login?next=/gestor/relatos" className="btn-primario">
@@ -367,7 +359,7 @@ export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
                     : 'Nenhum relato encontrado neste filtro.'}
                 </p>
                 {filtro === 'todos' ? (
-                  <Link href="/relatar" className="btn-primario">
+                  <Link href="/relatar" className="btn-nav btn-nav-primary">
                     Enviar relato
                   </Link>
                 ) : (
@@ -448,7 +440,7 @@ export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
                               fontFamily: 'var(--font-codigo), monospace',
                               fontWeight: 500,
                               fontSize: '16px',
-                              color: '#0b57d0',
+                              color: 'var(--marca-agua)',
                             }}
                           >
                             {r.protocolo}

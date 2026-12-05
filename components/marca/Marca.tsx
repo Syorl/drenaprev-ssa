@@ -1,11 +1,22 @@
 import Link from 'next/link';
 
+/** Barra superior institucional fina azul + filete laranja (só cores, sem marca pública). */
+export function BarraTopo() {
+  return (
+    <div className="barra-topo">
+      <span>Drenagem preventiva</span>
+      <span className="barra-topo-desktop">Salvador, BA</span>
+      <span className="barra-topo-mobile">Dados simulados</span>
+    </div>
+  );
+}
+
 /** Símbolo + nome do DrenaPrev SSA para o cabeçalho claro. */
 export function MarcaLockup({ href = '/relatar' }: { href?: string }) {
   return (
     <Link href={href} className="marca-lockup" aria-label="DrenaPrev SSA">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/drenaprev-simbolo.svg" alt="" width={32} height={32} />
+      <img src="/brand/drenaprev-simbolo.svg" alt="" width={28} height={28} />
       <span aria-hidden="true">
         <b>DrenaPrev</b> SSA
       </span>
@@ -13,13 +24,16 @@ export function MarcaLockup({ href = '/relatar' }: { href?: string }) {
   );
 }
 
-/** Cabeçalho das telas do cidadão: marca + selo de dados simulados. */
+/** Cabeçalho das telas do cidadão: barra azul, filete laranja, marca e selo discreto. */
 export function CabecalhoCidadao() {
   return (
-    <header className="cidadao-topo">
-      <MarcaLockup />
-      <span className="selo-simulado">Dados simulados</span>
-    </header>
+    <>
+      <BarraTopo />
+      <header className="cidadao-topo">
+        <MarcaLockup />
+        <span className="selo-simulado">Dados simulados</span>
+      </header>
+    </>
   );
 }
 
