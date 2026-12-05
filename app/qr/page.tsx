@@ -61,9 +61,11 @@ export default function QrPage() {
       </div>
 
       <main className="qr-main">
-        <MarcaLockup href="/" />
+        <div className="qr-marca">
+          <MarcaLockup href="/" />
+        </div>
 
-        <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>
+        <div className="qr-cabecalho">
           <h1 className="qr-titulo">Viu boca de lobo entupida ou rua alagada?</h1>
           <p className="qr-sub">
             Aponte a câmera do celular e mande a foto. Sem cadastro, com

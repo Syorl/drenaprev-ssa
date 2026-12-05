@@ -1904,12 +1904,38 @@ button {
 .qr-main {
   flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'marca'
+    'cabecalho'
+    'card'
+    'aviso';
   align-content: center;
   justify-items: center;
-  padding: 28px calc(20px + var(--safe-right)) calc(28px + var(--safe-bottom))
+  padding: 24px calc(20px + var(--safe-right)) calc(24px + var(--safe-bottom))
     calc(20px + var(--safe-left));
   text-align: center;
-  gap: 22px;
+  gap: 16px;
+  min-height: 0;
+}
+
+.qr-marca {
+  grid-area: marca;
+}
+
+.qr-cabecalho {
+  grid-area: cabecalho;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.qr-main .qr-card {
+  grid-area: card;
+}
+
+.qr-main .qr-aviso {
+  grid-area: aviso;
 }
 
 .qr-main .marca-lockup {
@@ -1922,8 +1948,72 @@ button {
   height: clamp(40px, 5vw, 60px);
 }
 
+/* Projetor / notebook (paisagem): duas colunas e QR medido pela altura,
+ * para QR, URL e aviso caberem inteiros sem rolagem em 1280x720. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .qr-page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .qr-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'marca card'
+      'cabecalho card'
+      'aviso card';
+    align-content: center;
+    justify-content: center;
+    justify-items: start;
+    text-align: left;
+    column-gap: clamp(32px, 5vw, 80px);
+    row-gap: 24px;
+    padding: 24px clamp(24px, 5vw, 72px);
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .qr-cabecalho {
+    justify-items: start;
+    align-self: center;
+  }
+
+  /* As 3 linhas dividem a altura do QR: marca encosta embaixo, aviso em cima,
+     e o bloco de texto fica agrupado no meio. */
+  .qr-marca {
+    align-self: end;
+  }
+
+  .qr-main .qr-aviso {
+    align-self: start;
+    font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+    padding: 12px 20px;
+  }
+
+  .qr-main .qr-aviso svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .qr-main .qr-card {
+    align-self: center;
+    width: auto;
+    max-width: none;
+  }
+
+  .qr-main .qr-card img {
+    /* faixa (~44) + respiro da página (48) + padding do cartão (56)
+       + espaço e URL (~70) */
+    width: min(420px, calc(100dvh - 230px));
+    max-width: none;
+  }
+}
+
 .qr-titulo {
-  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-size: clamp(1.75rem, min(5vw, 6.5vh), 3.25rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
