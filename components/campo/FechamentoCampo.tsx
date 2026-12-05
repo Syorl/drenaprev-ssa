@@ -6,16 +6,28 @@ import { useParams } from 'next/navigation';
 import type { Cor, Historico, PontoAvaliado, RespostaPontos } from '@/lib/tipos';
 import { distanciaM } from '@/lib/geo';
 import { CapturaFoto, type FotoProcessada } from '@/components/CapturaFoto';
-import {
-  ehErroDeDistanciaApi,
-  marcarPontoComoFechadoLocal,
-  obterExecucaoPontoMock,
-  RAIO_MAXIMO_CAMPO_M,
-  salvarExecucaoMock,
-  simularFechamentoPontoMock,
-  type ExecucaoRegistrada,
-} from '@/lib/mock-campo';
 import styles from './FechamentoCampo.module.css';
+
+const RAIO_MAXIMO_M = 50;
+const JUSTIFICATIVA_MAX = 500;
+
+interface ExecucaoConcluida {
+  pontoId: number;
+  fechadoEm: string;
+  distanciaM: number;
+  justificativa?: string;
+  fotoPreviewUrl?: string;
+}
+
+interface ErroApiExecucao {
+  ok?: boolean;
+  codigo?: string;
+  erro?: string;
+  mensagem?: string;
+  distanciaM?: number;
+  limiteM?: number;
+  exigeJustificativa?: boolean;
+}
 
 const LABEL_COR: Record<Cor, string> = {
   critico: 'Crítico',
@@ -90,6 +102,27 @@ function classeBolaPorCor(cor: Cor): string {
   }
 }
 
+function marcarPontoComoFechado(
+  ponto: PontoAvaliado,
+  fechadoEm: string
+): PontoAvaliado {
+  return {
+    ...ponto,
+    ultimaLimpeza: fechadoEm,
+    avaliacao: {
+      ...ponto.avaliacao,
+      cor: 'controlado',
+      limpoRecente: true,
+      explicacao: [
+        'Limpeza concluída em campo neste ciclo (≤7 dias sem relato posterior): controlado',
+        ...ponto.avaliacao.explicacao.filter(
+          (l) => !l.toLowerCase().includes('limpo')
+        ),
+      ],
+    },
+  };
+}
+
 export function FechamentoCampo() {
   const params = useParams<{ pontoId: string }>();
   const pontoIdParam = decodeURIComponent(params?.pontoId ?? '');
@@ -100,6 +133,8 @@ export function FechamentoCampo() {
   const [carregando, setCarregando] = useState(idValido);
   const [erroCargaPonto, setErroCargaPonto] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
+
+  const [ehGestor, setEhGestor] = useState<boolean>(false);
 
   const [foto, setFoto] = useState<FotoProcessada | null>(null);
   const [gps, setGps] = useState<{
@@ -114,12 +149,14 @@ export function FechamentoCampo() {
   const [mensagemDistancia, setMensagemDistancia] = useState<string | null>(
     null
   );
+  const [exigeLoginGestor, setExigeLoginGestor] = useState(false);
+  const [mensagemGestor, setMensagemGestor] = useState<string | null>(null);
   const [justificativa, setJustificativa] = useState('');
 
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const [execucaoConcluida, setExecucaoConcluida] =
-    useState<ExecucaoRegistrada | null>(null);
+    useState<ExecucaoConcluida | null>(null);
 
   const justificativaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -165,6 +202,40 @@ export function FechamentoCampo() {
     );
   }, []);
 
+  // Verifica se há sessão de gestor ativa (GET /api/login)
+  useEffect(() => {
+    let ativo = true;
+
+    async function checarSessao() {
+      try {
+        const res = await fetch('/api/login', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { gestor?: boolean };
+        if (ativo) {
+          const logado = Boolean(data.gestor);
+          setEhGestor(logado);
+          if (logado) {
+            setExigeLoginGestor(false);
+            setMensagemGestor(null);
+          }
+        }
+      } catch {
+        // segue como não autenticado
+      }
+    }
+
+    void checarSessao();
+    const onFocus = () => {
+      void checarSessao();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      ativo = false;
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
+
+  // Carrega o ponto real via GET /api/pontos
   useEffect(() => {
     if (!idValido) return;
 
@@ -177,16 +248,14 @@ export function FechamentoCampo() {
           cache: 'no-store',
           signal: controller.signal,
         });
-        if (!res.ok) throw new Error(`Falha ao consultar ponto (HTTP ${res.status})`);
+        if (!res.ok) {
+          throw new Error(`Falha ao consultar ponto (HTTP ${res.status})`);
+        }
         const data = (await res.json()) as RespostaPontos;
         const encontrado = data.pontos.find((p) => p.id === pontoId) ?? null;
         if (!ativo) return;
         setErroCargaPonto(null);
         setPonto(encontrado);
-        const execAnterior = obterExecucaoPontoMock(pontoId);
-        if (execAnterior && encontrado && !encontrado.avaliacao.limpoRecente) {
-          setExecucaoConcluida(execAnterior);
-        }
       } catch (err) {
         if (!ativo) return;
         if (err instanceof DOMException && err.name === 'AbortError') return;
@@ -209,7 +278,7 @@ export function FechamentoCampo() {
     };
   }, [idValido, pontoId, reloadTick]);
 
-  // Tenta capturar GPS automaticamente ao abrir no celular (callbacks assíncronos)
+  // Tenta capturar GPS automaticamente ao abrir no celular
   useEffect(() => {
     if (!idValido) return;
     if (typeof navigator === 'undefined' || !navigator.geolocation) return;
@@ -227,7 +296,7 @@ export function FechamentoCampo() {
         });
       },
       () => {
-        // Sem erro bloqueante na tentativa automática; usuário pode acionar o botão
+        // Usuário pode acionar o botão manualmente
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
     );
@@ -239,11 +308,17 @@ export function FechamentoCampo() {
 
   const distanciaCalculadaM =
     ponto && gps ? Math.round(distanciaM(gps, ponto)) : null;
+  const foraDoRaio =
+    distanciaCalculadaM !== null && distanciaCalculadaM > RAIO_MAXIMO_M;
 
   const pontoFechado = Boolean(execucaoConcluida);
   const corExibida: Cor = pontoFechado
     ? 'controlado'
     : (ponto?.avaliacao.cor ?? 'atencao');
+
+  const loginUrl = idValido
+    ? `/login?next=${encodeURIComponent(`/campo/${pontoId}`)}`
+    : '/login';
 
   function abrirCampoJustificativa(mensagem: string) {
     setExigeJustificativa(true);
@@ -272,6 +347,8 @@ export function FechamentoCampo() {
 
     setEnviando(true);
     setErroEnvio(null);
+    setExigeLoginGestor(false);
+    setMensagemGestor(null);
 
     const formData = new FormData();
     formData.append('ponto_id', String(ponto.id));
@@ -288,85 +365,65 @@ export function FechamentoCampo() {
         body: formData,
       });
 
+      const body = (await res.json().catch(() => ({}))) as ErroApiExecucao & {
+        pontoId?: number;
+        ultimaLimpeza?: string;
+        fechadoEm?: string;
+      };
+
       if (res.ok) {
-        const data = (await res.json().catch(() => ({}))) as {
-          id?: string | number;
-          fechadoEm?: string;
-          criadoEm?: string;
-          distanciaM?: number;
-        };
         const fechadoEm =
-          data.fechadoEm || data.criadoEm || new Date().toISOString();
+          body.fechadoEm || body.ultimaLimpeza || new Date().toISOString();
         const distFinal =
-          typeof data.distanciaM === 'number'
-            ? Math.round(data.distanciaM)
+          typeof body.distanciaM === 'number'
+            ? Math.round(body.distanciaM)
             : (distanciaCalculadaM ?? 0);
 
-        const execucao: ExecucaoRegistrada = {
-          id: data.id ? String(data.id) : `EXEC-${ponto.id}`,
+        setExecucaoConcluida({
           pontoId: ponto.id,
-          lat: gps.lat,
-          lng: gps.lng,
+          fechadoEm,
           distanciaM: distFinal,
           justificativa: justificativa.trim() || undefined,
-          fechadoEm,
           fotoPreviewUrl: foto.previewUrl,
-          origem: 'api',
-        };
-
-        salvarExecucaoMock(execucao);
-        setExecucaoConcluida(execucao);
+        });
         setPonto((atual) =>
-          atual ? marcarPontoComoFechadoLocal(atual, fechadoEm) : atual
+          atual ? marcarPontoComoFechado(atual, fechadoEm) : atual
         );
         setExigeJustificativa(false);
         setMensagemDistancia(null);
+        setExigeLoginGestor(false);
+        setMensagemGestor(null);
         return;
       }
 
-      // Rota ainda não implementada no servidor -> fallback local em lib/mock-campo.ts
-      if (res.status === 404 || res.status === 405 || res.status >= 500) {
-        throw new Error(`FALLBACK_MOCK_${res.status}`);
-      }
+      const msg =
+        body.mensagem ||
+        body.erro ||
+        `Erro ao registrar fechamento (HTTP ${res.status}).`;
 
-      const textoBruto = await res.text();
-      let payload: unknown = null;
-      try {
-        payload = textoBruto ? JSON.parse(textoBruto) : null;
-      } catch {
-        payload = null;
-      }
-
-      const analise = ehErroDeDistanciaApi(res.status, payload, textoBruto);
-      if (analise.ehDistancia) {
-        abrirCampoJustificativa(analise.mensagem);
+      // 422 com erro de distância -> exige justificativa (+ gestor logado)
+      if (
+        body.codigo === 'DISTANCIA' ||
+        body.exigeJustificativa === true ||
+        /dist[aâ]nc|limite de \d+\s*m|justificativ/i.test(msg)
+      ) {
+        abrirCampoJustificativa(msg);
         return;
       }
 
-      setErroEnvio(analise.mensagem);
+      // 403 -> fora de 50 m sem gestor autenticado
+      if (res.status === 403 || body.codigo === 'GESTOR') {
+        setExigeJustificativa(true);
+        setExigeLoginGestor(true);
+        setMensagemGestor(msg);
+        return;
+      }
+
+      setErroEnvio(msg);
     } catch {
-      // Fallback local enquanto POST /api/execucoes não está disponível
-      const resultadoMock = simularFechamentoPontoMock({
-        ponto,
-        lat: gps.lat,
-        lng: gps.lng,
-        justificativa: justificativa.trim() || undefined,
-        fotoPreviewUrl: foto.previewUrl,
-      });
-
-      if (!resultadoMock.ok) {
-        if (resultadoMock.codigo === 'DISTANCIA') {
-          abrirCampoJustificativa(resultadoMock.mensagem);
-        } else {
-          setErroEnvio(resultadoMock.mensagem);
-        }
-        return;
-      }
-
-      setExecucaoConcluida(resultadoMock.execucao);
-      setPonto(resultadoMock.pontoAtualizado);
-      setExigeJustificativa(false);
-      setMensagemDistancia(null);
+      setErroEnvio(
+        'Não foi possível conectar ao servidor para registrar o fechamento. Verifique sua conexão e tente novamente.'
+      );
     } finally {
       setEnviando(false);
     }
@@ -375,6 +432,8 @@ export function FechamentoCampo() {
   function simularGpsNoPonto() {
     if (!ponto) return;
     setErroGps(null);
+    setExigeLoginGestor(false);
+    setMensagemGestor(null);
     setGps({ lat: ponto.lat, lng: ponto.lng, precisaoM: 6 });
   }
 
@@ -420,6 +479,13 @@ export function FechamentoCampo() {
           </div>
         </div>
         <nav className={styles.navLinks} aria-label="Navegação rápida">
+          {ehGestor ? (
+            <span className={styles.seloGestorNav}>Gestor</span>
+          ) : (
+            <Link href={loginUrl} className={styles.navBtn}>
+              Login gestor
+            </Link>
+          )}
           <Link href="/campo" className={styles.navBtn}>
             Pontos
           </Link>
@@ -594,8 +660,10 @@ export function FechamentoCampo() {
 
                 <div className={styles.sucessoDetalhes}>
                   <div className={styles.sucessoLinha}>
-                    <span>Registro</span>
-                    <strong>{execucaoConcluida.id}</strong>
+                    <span>Ponto</span>
+                    <strong>
+                      {ponto.nome} (#{execucaoConcluida.pontoId})
+                    </strong>
                   </div>
                   <div className={styles.sucessoLinha}>
                     <span>Concluído em</span>
@@ -673,24 +741,22 @@ export function FechamentoCampo() {
                   </div>
 
                   <p className={styles.stepDesc}>
-                    A posição do celular é comparada com o cadastro do ponto
-                    para validar a execução no local.
+                    Até {RAIO_MAXIMO_M} m do ponto, a equipe fecha direto. Acima
+                    de {RAIO_MAXIMO_M} m, é obrigatório estar{' '}
+                    <strong>logado como gestor</strong> e informar uma{' '}
+                    <strong>justificativa</strong>.
                   </p>
 
                   {gps ? (
                     <div
                       className={`${styles.gpsBox} ${
-                        distanciaCalculadaM !== null &&
-                        distanciaCalculadaM > RAIO_MAXIMO_CAMPO_M
-                          ? styles.gpsBoxLonge
-                          : styles.gpsBoxOk
+                        foraDoRaio ? styles.gpsBoxLonge : styles.gpsBoxOk
                       }`}
                     >
                       <div className={styles.gpsDist}>
-                        {distanciaCalculadaM !== null &&
-                        distanciaCalculadaM <= RAIO_MAXIMO_CAMPO_M
-                          ? `✓ GPS capturado · a ${distanciaCalculadaM} m do ponto`
-                          : `⚠ GPS capturado · a ${distanciaCalculadaM ?? '?'} m do ponto (acima de ${RAIO_MAXIMO_CAMPO_M} m)`}
+                        {!foraDoRaio
+                          ? `✓ GPS capturado · a ${distanciaCalculadaM} m do ponto (dentro de ${RAIO_MAXIMO_M} m)`
+                          : `⚠ GPS capturado · a ${distanciaCalculadaM} m do ponto (acima de ${RAIO_MAXIMO_M} m)`}
                       </div>
                       <div className={styles.gpsCoords}>
                         Lat {gps.lat.toFixed(6)} · Lng {gps.lng.toFixed(6)}
@@ -704,6 +770,30 @@ export function FechamentoCampo() {
                           ? 'Obtendo sinal de GPS...'
                           : 'GPS ainda não capturado'}
                       </div>
+                    </div>
+                  )}
+
+                  {foraDoRaio && !ehGestor && (
+                    <div className={styles.gestorAvisoBox} role="note">
+                      <div className={styles.gestorAvisoTitulo}>
+                        🔒 Fechamento a mais de {RAIO_MAXIMO_M} m exige gestor
+                        logado + justificativa
+                      </div>
+                      <p className={styles.gestorAvisoTexto}>
+                        Você está a {distanciaCalculadaM} m deste ponto e não
+                        está autenticado como gestor. Entre como gestor ou
+                        aproxime-se a até {RAIO_MAXIMO_M} m do local.
+                      </p>
+                      <Link href={loginUrl} className={styles.btnLoginGestor}>
+                        Entrar como gestor (/login) →
+                      </Link>
+                    </div>
+                  )}
+
+                  {foraDoRaio && ehGestor && (
+                    <div className={styles.gestorOkTag}>
+                      ✓ Gestor autenticado — acima de {RAIO_MAXIMO_M} m, envie
+                      com justificativa.
                     </div>
                   )}
 
@@ -759,7 +849,9 @@ export function FechamentoCampo() {
                     aria-live="assertive"
                   >
                     <div className={styles.justificativaAlerta}>
-                      ⚠ {mensagemDistancia}
+                      ⚠{' '}
+                      {mensagemDistancia ||
+                        `Localização acima de ${RAIO_MAXIMO_M} m do ponto.`}
                     </div>
 
                     <label
@@ -774,13 +866,45 @@ export function FechamentoCampo() {
                       className={styles.justificativaInput}
                       value={justificativa}
                       onChange={(e) => setJustificativa(e.target.value)}
+                      maxLength={JUSTIFICATIVA_MAX}
                       placeholder="Ex.: Sinal de GPS desviou perto dos prédios; equipe concluiu a limpeza no ponto informado."
                       required
                     />
-                    <p className={styles.justificativaDica}>
-                      A justificativa será registrada junto com a foto do depois
-                      para conferência do gestor.
+                    <div className={styles.justificativaFooter}>
+                      <span>
+                        Acima de {RAIO_MAXIMO_M} m exige gestor logado e
+                        justificativa.
+                      </span>
+                      <span>
+                        {justificativa.length}/{JUSTIFICATIVA_MAX}
+                      </span>
+                    </div>
+
+                    {!ehGestor && (
+                      <Link href={loginUrl} className={styles.btnLoginGestor}>
+                        Fazer login como gestor (/login) →
+                      </Link>
+                    )}
+                  </section>
+                )}
+
+                {/* BLOQUEIO 403 QUANDO TENTA FECHAR A >50m SEM GESTOR LOGADO */}
+                {exigeLoginGestor && (
+                  <section
+                    className={styles.gestorAvisoBox}
+                    role="alert"
+                    aria-live="assertive"
+                  >
+                    <div className={styles.gestorAvisoTitulo}>
+                      🔒 Login de gestor obrigatório para fechar longe do ponto
+                    </div>
+                    <p className={styles.gestorAvisoTexto}>
+                      {mensagemGestor ||
+                        `Apenas um gestor autenticado pode concluir o fechamento a mais de ${RAIO_MAXIMO_M} m do ponto, com justificativa.`}
                     </p>
+                    <Link href={loginUrl} className={styles.btnLoginGestor}>
+                      Ir para login do gestor (/login) →
+                    </Link>
                   </section>
                 )}
 
@@ -818,7 +942,6 @@ export function FechamentoCampo() {
                         : 'Falta capturar a localização GPS.'}
                   </p>
                 )}
-
               </form>
             )}
           </>

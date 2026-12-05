@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Cor, PontoAvaliado, RespostaPontos } from '@/lib/tipos';
-import { lerExecucoesMock } from '@/lib/mock-campo';
 import styles from './ListaCampo.module.css';
 
 const HEX_COR: Record<Cor, string> = {
@@ -22,18 +21,21 @@ const LABEL_COR: Record<Cor, string> = {
 
 export function ListaCampo() {
   const [pontos, setPontos] = useState<PontoAvaliado[]>([]);
-  const [fechadosIds, setFechadosIds] = useState<Set<number>>(new Set());
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
+
+  useEffect(() => {
+    const onFocus = () => setReloadTick((n) => n + 1);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     let ativo = true;
 
     async function carregar() {
-      const execs = lerExecucoesMock();
-      const ids = new Set(Object.keys(execs).map(Number));
       try {
         const res = await fetch('/api/pontos?chuva=40&mare=0', {
           cache: 'no-store',
@@ -46,7 +48,6 @@ export function ListaCampo() {
         if (!ativo) return;
         setErroCarga(null);
         setPontos(data.pontos);
-        setFechadosIds(ids);
       } catch (err) {
         if (!ativo) return;
         if (err instanceof DOMException && err.name === 'AbortError') return;
@@ -70,8 +71,8 @@ export function ListaCampo() {
   }, [reloadTick]);
 
   const ordenados = [...pontos].sort((a, b) => {
-    const aFechado = fechadosIds.has(a.id) || a.avaliacao.limpoRecente ? 1 : 0;
-    const bFechado = fechadosIds.has(b.id) || b.avaliacao.limpoRecente ? 1 : 0;
+    const aFechado = a.avaliacao.limpoRecente ? 1 : 0;
+    const bFechado = b.avaliacao.limpoRecente ? 1 : 0;
     if (aFechado !== bFechado) return aFechado - bFechado;
     return b.avaliacao.nota - a.avaliacao.nota || a.id - b.id;
   });
@@ -154,8 +155,8 @@ export function ListaCampo() {
         ) : (
           <div className={styles.lista}>
             {ordenados.map((p) => {
-              const fechado = fechadosIds.has(p.id) || p.avaliacao.limpoRecente;
-              const cor: Cor = fechado ? 'controlado' : p.avaliacao.cor;
+              const fechado = p.avaliacao.limpoRecente;
+              const cor: Cor = p.avaliacao.cor;
               return (
                 <Link
                   key={p.id}
@@ -179,7 +180,7 @@ export function ListaCampo() {
 
                   <div className={styles.pontoRight}>
                     <span className={`badge-cor ${cor}`}>
-                      {fechado ? 'Controlado' : LABEL_COR[cor]}
+                      {LABEL_COR[cor]}
                     </span>
                     <span
                       className={styles.nota}

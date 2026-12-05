@@ -8,14 +8,20 @@ import type {
   Historico,
   PontoAvaliado,
   RespostaPontos,
-  RespostaPrevisao,
   ResultadoRota,
 } from '@/lib/tipos';
-import {
-  derivarIndicadoresDeDadosReais,
-  type IndicadoresRelatorio,
-} from '@/lib/mock-campo';
 import styles from './RelatorioImprimivel.module.css';
+
+interface IndicadoresRelatorio {
+  criticos: number;
+  cobertos: number;
+  descobertos: number;
+  limposNoCiclo: number;
+  relatosRecebidos: number;
+  relatosValidados: number;
+  fotosRuaAlagada: number;
+  previsaoMm: number | null;
+}
 
 const LABEL_COR: Record<Cor, string> = {
   critico: 'Crítico',
@@ -149,7 +155,6 @@ export function RelatorioImprimivel() {
   );
 
   const [dataHoraEmissao, setDataHoraEmissao] = useState<string>('');
-  const [previsaoRealMm, setPrevisaoRealMm] = useState<number | null>(null);
 
   const [indicadores, setIndicadores] = useState<IndicadoresRelatorio | null>(
     null
@@ -161,7 +166,6 @@ export function RelatorioImprimivel() {
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
-  const [indicadoresEmFallback, setIndicadoresEmFallback] = useState(false);
 
   // Recarrega ao voltar o foco para refletir novos relatos ou fechamentos
   useEffect(() => {
@@ -170,28 +174,7 @@ export function RelatorioImprimivel() {
     return () => window.removeEventListener('focus', onFocus);
   }, []);
 
-  // Busca previsão real de hoje (GET /api/previsao) para o botão de atalho e fallback
-  useEffect(() => {
-    let ativo = true;
-    async function buscarPrevisao() {
-      try {
-        const res = await fetch('/api/previsao', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = (await res.json()) as RespostaPrevisao;
-        if (ativo && typeof data.mm === 'number') {
-          setPrevisaoRealMm(Math.round(data.mm));
-        }
-      } catch {
-        // segue sem previsão real
-      }
-    }
-    void buscarPrevisao();
-    return () => {
-      ativo = false;
-    };
-  }, []);
-
-  // Consome GET /api/pontos e POST /api/rotas reais (+ GET /api/indicadores com fallback temporário)
+  // Consome GET /api/pontos, POST /api/rotas e GET /api/indicadores reais
   useEffect(() => {
     const controller = new AbortController();
     let ativo = true;
@@ -216,37 +199,24 @@ export function RelatorioImprimivel() {
               cache: 'no-store',
               signal: controller.signal,
             }
-          ).catch(() => null),
+          ),
         ]);
 
-        if (!resPontos.ok || !resRotas.ok) {
+        if (!resPontos.ok || !resRotas.ok || !resIndicadores.ok) {
           throw new Error(
-            `Falha ao consultar API (pontos: ${resPontos.status}, rotas: ${resRotas.status})`
+            `Falha ao consultar API (pontos: ${resPontos.status}, rotas: ${resRotas.status}, indicadores: ${resIndicadores.status})`
           );
         }
 
-        const [jsonPontos, jsonRotas] = (await Promise.all([
+        const [jsonPontos, jsonRotas, jsonIndBruto] = (await Promise.all([
           resPontos.json(),
           resRotas.json(),
-        ])) as [RespostaPontos, ResultadoRota];
+          resIndicadores.json(),
+        ])) as [RespostaPontos, ResultadoRota, unknown];
 
-        let indicadoresFinal: IndicadoresRelatorio | null = null;
-        let usouFallbackIndicadores = false;
-
-        if (resIndicadores && resIndicadores.ok) {
-          const jsonInd = (await resIndicadores
-            .json()
-            .catch(() => null)) as unknown;
-          indicadoresFinal = normalizarIndicadores(jsonInd);
-        }
-
+        const indicadoresFinal = normalizarIndicadores(jsonIndBruto);
         if (!indicadoresFinal) {
-          usouFallbackIndicadores = true;
-          indicadoresFinal = derivarIndicadoresDeDadosReais(
-            jsonPontos,
-            jsonRotas,
-            previsaoRealMm
-          );
+          throw new Error('Formato inesperado na resposta de /api/indicadores.');
         }
 
         if (!ativo) return;
@@ -256,7 +226,6 @@ export function RelatorioImprimivel() {
         setPontos(jsonPontos.pontos);
         setResultadoRota(jsonRotas);
         setIndicadores(indicadoresFinal);
-        setIndicadoresEmFallback(usouFallbackIndicadores);
         setCarregando(false);
       } catch (err) {
         if (!ativo) return;
@@ -275,7 +244,12 @@ export function RelatorioImprimivel() {
       ativo = false;
       controller.abort();
     };
-  }, [chuva, mareAlta, equipes, previsaoRealMm, reloadTick]);
+  }, [chuva, mareAlta, equipes, reloadTick]);
+
+  const previsaoRealMm =
+    indicadores && typeof indicadores.previsaoMm === 'number'
+      ? Math.round(indicadores.previsaoMm)
+      : null;
 
   const mapaPontos = useMemo(() => {
     const mapa = new Map<number, PontoAvaliado>();
@@ -905,13 +879,6 @@ export function RelatorioImprimivel() {
                 )}
               </section>
 
-              {indicadoresEmFallback && (
-                <div className={`${styles.avisoFonte} ${styles.noPrint}`}>
-                  Pontos e rotas carregados da API real (GET /api/pontos e POST
-                  /api/rotas). Contadores complementares de relatos em modo
-                  temporário aguardando GET /api/indicadores.
-                </div>
-              )}
             </>
           )}
 
