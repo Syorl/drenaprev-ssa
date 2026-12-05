@@ -11,6 +11,11 @@
   flex-direction: column;
 }
 
+.emDialogo {
+  min-height: 0;
+  background: #ffffff;
+}
+
 /* ==================== BARRA DE CONTROLES (APENAS TELA) ==================== */
 
 .toolbarWrap {

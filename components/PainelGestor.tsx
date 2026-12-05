@@ -44,7 +44,7 @@ const ROTA_VAZIA: ResultadoRota = {
   ],
 };
 
-export function PainelGestor() {
+export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
   const [chuva, setChuva] = useState<number>(CHUVA_INICIAL);
   const [mareAlta, setMareAlta] = useState<boolean>(false);
   const [equipes, setEquipes] = useState<number>(EQUIPES_INICIAL);
@@ -53,6 +53,7 @@ export function PainelGestor() {
   const [resultadoRota, setResultadoRota] = useState<ResultadoRota>(ROTA_VAZIA);
   const [carregandoCenario, setCarregandoCenario] = useState<boolean>(true);
   const [erroCenario, setErroCenario] = useState<string | null>(null);
+  const [avisoOk, setAvisoOk] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState<number>(0);
 
   const [previsao, setPrevisao] = useState<RespostaPrevisao | null>(null);
@@ -170,6 +171,7 @@ export function PainelGestor() {
         if (!ativo) return;
         setDadosPontos(jsonPontos);
         setResultadoRota(jsonRotas);
+        if (reloadTick > 0) setAvisoOk('Cenário atualizado.');
       } catch (err) {
         if (!ativo) return;
         if (err instanceof DOMException && err.name === 'AbortError') return;
@@ -191,6 +193,12 @@ export function PainelGestor() {
     };
   }, [chuva, mareAlta, equipes, reloadTick]);
 
+  useEffect(() => {
+    if (!avisoOk) return;
+    const id = window.setTimeout(() => setAvisoOk(null), 3200);
+    return () => window.clearTimeout(id);
+  }, [avisoOk]);
+
   const handleUsarPrevisao = () => {
     if (previsao && previsao.mm !== null) {
       setChuva(Math.max(0, Math.min(80, Math.round(previsao.mm))));
@@ -208,6 +216,7 @@ export function PainelGestor() {
     <MotionConfig reducedMotion="user">
     <div className="gestor-shell">
       {/* Faixa obrigatória de piloto simulado */}
+      {!emDialogo && (
       <div className="faixa-simulado" role="status">
         <span className="faixa-simulado-tag">
           <span className="faixa-simulado-dot" />
@@ -218,8 +227,10 @@ export function PainelGestor() {
           {carregandoCenario ? ' · atualizando...' : ''}
         </span>
       </div>
+      )}
 
       {/* Cabeçalho */}
+      {!emDialogo && (
       <header className="gestor-header">
         <div className="gestor-brand">
           <div className="gestor-logo" aria-hidden="true">
@@ -292,16 +303,17 @@ export function PainelGestor() {
           )}
         </nav>
       </header>
+      )}
 
       {erroCenario && (
-        <div role="alert" className="gestor-erro">
-          <span>{erroCenario}</span>
+        <div role="alert" className="estado-erro gestor-erro">
+          <p>{erroCenario}</p>
           <button
             type="button"
-            className="btn-atalho"
+            className="btn-secundario"
             onClick={() => setReloadTick((n) => n + 1)}
           >
-            Tentar novamente
+            Tentar de novo
           </button>
         </div>
       )}
@@ -360,11 +372,19 @@ export function PainelGestor() {
         </motion.div>
 
         <div className="gestor-leitura">
-          <Contadores
-            contadores={contadores}
-            resultadoRota={resultadoRota}
-            equipes={equipes}
-          />
+          {carregandoCenario && !dadosPontos ? (
+            <div className="esqueleto-lista esqueleto-contadores" aria-busy="true" aria-label="Carregando cenário">
+              <div className="esqueleto esqueleto-chip" />
+              <div className="esqueleto esqueleto-chip" />
+              <div className="esqueleto esqueleto-chip" />
+            </div>
+          ) : (
+            <Contadores
+              contadores={contadores}
+              resultadoRota={resultadoRota}
+              equipes={equipes}
+            />
+          )}
           <div className="gestor-leitura-corpo">
             <Mapa
               pontos={pontos}
@@ -373,6 +393,18 @@ export function PainelGestor() {
               onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
               mostrarRotas={mostrarRotas}
             />
+            {!carregandoCenario && !erroCenario && pontos.length === 0 && (
+              <div className="estado-vazio estado-vazio-mapa">
+                <p>Nenhuma boca de lobo neste cenário da Calçada.</p>
+                <button
+                  type="button"
+                  className="btn-secundario"
+                  onClick={() => setReloadTick((n) => n + 1)}
+                >
+                  Tentar de novo
+                </button>
+              </div>
+            )}
 
             <AnimatePresence>
               {pontoSelecionado && dadosPontos && (
@@ -393,6 +425,11 @@ export function PainelGestor() {
         <Camera aria-hidden="true" />
         Relatar
       </Link>
+      {avisoOk && (
+        <div className="snackbar snackbar-ok" role="status">
+          {avisoOk}
+        </div>
+      )}
     </div>
     </MotionConfig>
   );

@@ -10,6 +10,8 @@ interface PainelPontoProps {
   resultadoRota: ResultadoRota;
   agora: string;
   onFechar: () => void;
+  /** Dentro do diálogo: ocupa o cartão, sem a coluna lateral do mapa. */
+  emDialogo?: boolean;
 }
 
 const LABEL_COR: Record<Cor, string> = {
@@ -55,6 +57,7 @@ export function PainelPonto({
   resultadoRota,
   agora,
   onFechar,
+  emDialogo = false,
 }: PainelPontoProps) {
   const estaDescoberto = resultadoRota.descobertos.includes(ponto.id);
   let alocacao: { equipe: number; ordem: number } | null = null;
@@ -76,7 +79,7 @@ export function PainelPonto({
 
   return (
     <motion.aside
-      className="painel-ponto"
+      className={`painel-ponto${emDialogo ? ' em-dialogo' : ''}`}
       aria-label={`Detalhes do ponto ${ponto.nome}`}
       initial={{ opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}
