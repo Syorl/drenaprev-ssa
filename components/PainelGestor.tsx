@@ -7,11 +7,6 @@ import type {
   RespostaPrevisao,
   ResultadoRota,
 } from '@/lib/tipos';
-import {
-  gerarRotaLocal,
-  mockPrevisao,
-  mockRespostaPontos,
-} from '@/lib/mock';
 import { Contadores } from './Contadores';
 import { Simulador } from './Simulador';
 import { Mapa } from './Mapa';
@@ -20,18 +15,34 @@ import { PainelPonto } from './PainelPonto';
 const CHUVA_INICIAL = 40;
 const EQUIPES_INICIAL = 1;
 
+const CONTADORES_VAZIOS: RespostaPontos['contadores'] = {
+  criticos: 0,
+  atencao: 0,
+  controlados: 0,
+  reparo: 0,
+};
+
+const ROTA_VAZIA: ResultadoRota = {
+  capacidade: EQUIPES_INICIAL * 12,
+  rotas: [],
+  descobertos: [],
+  curva: [
+    { equipes: 1, cobertos: 0, descobertos: 0 },
+    { equipes: 2, cobertos: 0, descobertos: 0 },
+    { equipes: 3, cobertos: 0, descobertos: 0 },
+  ],
+};
+
 export function PainelGestor() {
   const [chuva, setChuva] = useState<number>(CHUVA_INICIAL);
   const [mareAlta, setMareAlta] = useState<boolean>(false);
   const [equipes, setEquipes] = useState<number>(EQUIPES_INICIAL);
 
-  const [dadosPontos, setDadosPontos] = useState<RespostaPontos>(() =>
-    mockRespostaPontos(CHUVA_INICIAL, false)
-  );
-  const [resultadoRota, setResultadoRota] = useState<ResultadoRota>(() => {
-    const inicial = mockRespostaPontos(CHUVA_INICIAL, false);
-    return gerarRotaLocal(inicial.pontos, EQUIPES_INICIAL);
-  });
+  const [dadosPontos, setDadosPontos] = useState<RespostaPontos | null>(null);
+  const [resultadoRota, setResultadoRota] = useState<ResultadoRota>(ROTA_VAZIA);
+  const [carregandoCenario, setCarregandoCenario] = useState<boolean>(true);
+  const [erroCenario, setErroCenario] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState<number>(0);
 
   const [previsao, setPrevisao] = useState<RespostaPrevisao | null>(null);
   const [carregandoPrevisao, setCarregandoPrevisao] = useState<boolean>(true);
@@ -39,7 +50,6 @@ export function PainelGestor() {
     null
   );
   const [mostrarRotas, setMostrarRotas] = useState<boolean>(true);
-  const [fonteDados, setFonteDados] = useState<'api' | 'mock'>('mock');
   const [ehGestor, setEhGestor] = useState<boolean>(false);
   const [saindo, setSaindo] = useState<boolean>(false);
 
@@ -64,6 +74,13 @@ export function PainelGestor() {
     };
   }, []);
 
+  // Recarrega o cenário quando a aba volta a ficar visível (ex.: após relato no celular)
+  useEffect(() => {
+    const onFocus = () => setReloadTick((n) => n + 1);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
+
   async function handleSair() {
     setSaindo(true);
     try {
@@ -74,14 +91,14 @@ export function PainelGestor() {
     }
   }
 
-  // Busca previsão de hoje ao abrir a tela
+  // Busca previsão de hoje ao abrir a tela (GET /api/previsao)
   useEffect(() => {
     let ativo = true;
     async function carregarPrevisao() {
       setCarregandoPrevisao(true);
       try {
         const res = await fetch('/api/previsao', { cache: 'no-store' });
-        if (!res.ok) throw new Error('API previsão indisponível');
+        if (!res.ok) throw new Error('Falha ao consultar previsão');
         const json = (await res.json()) as RespostaPrevisao;
         if (!ativo) return;
         setPrevisao(json);
@@ -92,7 +109,7 @@ export function PainelGestor() {
         }
       } catch {
         if (!ativo) return;
-        setPrevisao(mockPrevisao());
+        setPrevisao({ mm: null, geradaEm: '', fonte: 'indisponível' });
       } finally {
         if (ativo) setCarregandoPrevisao(false);
       }
@@ -103,12 +120,14 @@ export function PainelGestor() {
     };
   }, []);
 
-  // Busca pontos e rotas sempre que cenário muda (tenta API, cai para mock se ainda não existir)
+  // Busca pontos e rotas reais da API sempre que o cenário muda
   useEffect(() => {
     const controller = new AbortController();
     let ativo = true;
 
     async function carregar() {
+      setCarregandoCenario(true);
+      setErroCenario(null);
       try {
         const [resPontos, resRotas] = await Promise.all([
           fetch(`/api/pontos?chuva=${chuva}&mare=${mareAlta ? 1 : 0}`, {
@@ -125,7 +144,9 @@ export function PainelGestor() {
         ]);
 
         if (!resPontos.ok || !resRotas.ok) {
-          throw new Error('Rotas de API ainda indisponíveis');
+          throw new Error(
+            `Erro ao consultar dados (pontos: ${resPontos.status}, rotas: ${resRotas.status})`
+          );
         }
 
         const [jsonPontos, jsonRotas] = (await Promise.all([
@@ -136,15 +157,16 @@ export function PainelGestor() {
         if (!ativo) return;
         setDadosPontos(jsonPontos);
         setResultadoRota(jsonRotas);
-        setFonteDados('api');
       } catch (err) {
         if (!ativo) return;
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        const mockP = mockRespostaPontos(chuva, mareAlta);
-        const mockR = gerarRotaLocal(mockP.pontos, equipes);
-        setDadosPontos(mockP);
-        setResultadoRota(mockR);
-        setFonteDados('mock');
+        setErroCenario(
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível carregar os pontos e rotas da API.'
+        );
+      } finally {
+        if (ativo) setCarregandoCenario(false);
       }
     }
 
@@ -154,7 +176,7 @@ export function PainelGestor() {
       ativo = false;
       controller.abort();
     };
-  }, [chuva, mareAlta, equipes]);
+  }, [chuva, mareAlta, equipes, reloadTick]);
 
   const handleUsarPrevisao = () => {
     if (previsao && previsao.mm !== null) {
@@ -162,9 +184,11 @@ export function PainelGestor() {
     }
   };
 
+  const pontos = dadosPontos?.pontos ?? [];
+  const contadores = dadosPontos?.contadores ?? CONTADORES_VAZIOS;
   const pontoSelecionado =
     pontoSelecionadoId !== null
-      ? dadosPontos.pontos.find((p) => p.id === pontoSelecionadoId) ?? null
+      ? pontos.find((p) => p.id === pontoSelecionadoId) ?? null
       : null;
 
   return (
@@ -177,7 +201,7 @@ export function PainelGestor() {
         </span>
         <span className="faixa-simulado-sub">
           Ferramenta de apoio para ordenar a rotina preventiva antes da chuva
-          {fonteDados === 'mock' ? ' · modo local' : ' · conectado ao banco'}
+          {carregandoCenario ? ' · atualizando...' : ''}
         </span>
       </div>
 
@@ -197,6 +221,15 @@ export function PainelGestor() {
         </div>
 
         <nav className="gestor-nav" aria-label="Navegação rápida">
+          <button
+            type="button"
+            className="btn-nav"
+            onClick={() => setReloadTick((n) => n + 1)}
+            disabled={carregandoCenario}
+            title="Recarregar pontos e relatos do servidor"
+          >
+            {carregandoCenario ? 'Atualizando...' : 'Atualizar'}
+          </button>
           <Link href="/qr" className="btn-nav">
             QR Code (Projetor)
           </Link>
@@ -225,9 +258,37 @@ export function PainelGestor() {
         </nav>
       </header>
 
+      {erroCenario && (
+        <div
+          role="alert"
+          style={{
+            background: '#fee2e2',
+            color: '#991b1b',
+            borderBottom: '2px solid #ef4444',
+            padding: '8px 18px',
+            fontSize: '0.88rem',
+            fontWeight: 800,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <span>⚠ {erroCenario}</span>
+          <button
+            type="button"
+            className="btn-atalho"
+            onClick={() => setReloadTick((n) => n + 1)}
+            style={{ padding: '4px 10px' }}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
       {/* Contadores no topo */}
       <Contadores
-        contadores={dadosPontos.contadores}
+        contadores={contadores}
         resultadoRota={resultadoRota}
         equipes={equipes}
       />
@@ -244,7 +305,7 @@ export function PainelGestor() {
           previsao={previsao}
           carregandoPrevisao={carregandoPrevisao}
           onUsarPrevisao={handleUsarPrevisao}
-          pontos={dadosPontos.pontos}
+          pontos={pontos}
           resultadoRota={resultadoRota}
           pontoSelecionadoId={pontoSelecionadoId}
           onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
@@ -253,14 +314,14 @@ export function PainelGestor() {
         />
 
         <Mapa
-          pontos={dadosPontos.pontos}
+          pontos={pontos}
           resultadoRota={resultadoRota}
           pontoSelecionadoId={pontoSelecionadoId}
           onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
           mostrarRotas={mostrarRotas}
         />
 
-        {pontoSelecionado && (
+        {pontoSelecionado && dadosPontos && (
           <PainelPonto
             ponto={pontoSelecionado}
             resultadoRota={resultadoRota}

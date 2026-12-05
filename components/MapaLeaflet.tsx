@@ -12,7 +12,9 @@ import {
   useMap,
 } from 'react-leaflet';
 import type { Cor, PontoAvaliado, ResultadoRota } from '@/lib/tipos';
-import { BASE_CALCADA, CENTRO_CALCADA } from '@/lib/mock';
+import { BASE, CENTRO_MAPA } from '@/lib/demo';
+
+const CENTRO_CALCADA: [number, number] = [CENTRO_MAPA.lat, CENTRO_MAPA.lng];
 
 const COR_HEX: Record<Cor, string> = {
   critico: '#dc2626',
@@ -144,7 +146,7 @@ export default function MapaLeaflet({
           resultadoRota.rotas.map((rota) => {
             if (rota.itens.length === 0) return null;
             const coords: [number, number][] = [
-              [BASE_CALCADA.lat, BASE_CALCADA.lng],
+              [BASE.lat, BASE.lng],
             ];
             for (const item of rota.itens) {
               const p = mapaPontos.get(item.pontoId);
@@ -168,7 +170,7 @@ export default function MapaLeaflet({
 
         {/* Marcador da Base */}
         <Marker
-          position={[BASE_CALCADA.lat, BASE_CALCADA.lng]}
+          position={[BASE.lat, BASE.lng]}
           icon={iconeBase}
           zIndexOffset={400}
         >
