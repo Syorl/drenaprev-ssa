@@ -12,16 +12,14 @@ const MapaDinamico = dynamic(() => import('./MapaSeletorLocalLeaflet'), {
   ssr: false,
   loading: () => (
     <div
+      className="mapa-seletor"
       style={{
-        width: '100%',
-        height: 320,
-        borderRadius: 12,
-        background: '#e2e8f0',
+        background: 'var(--marca-ceu-2)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         fontWeight: 700,
-        color: '#334155',
+        color: 'var(--text-secondary)',
       }}
     >
       Carregando mapa da Calçada...

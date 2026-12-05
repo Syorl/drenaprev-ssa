@@ -1,41 +1,78 @@
+/* ==================== IDENTIDADE DRENAPREV SSA ====================
+ * Marca: gota com grelha de boca de lobo (public/brand).
+ * Baía (#0b3a53) = marca e cabeçalhos; Água (#0b6e99) = ações e links;
+ * Céu de chuva (#eef3f6) = fundo. Texto sempre AA (>= 4.5:1) no fundo.
+ * Semântica fixa do mapa: crítico vermelho, atenção laranja,
+ * controlado verde, reparo roxo. Os tons "-texto" são para texto (AA).
+ * Tipografia: Atkinson Hyperlegible Next (texto) e Mono (números/protocolos).
+ */
 :root {
-  --bg-app: #f1f5f9;
+  --marca-baia: #0b3a53;
+  --marca-baia-2: #124b68;
+  --marca-agua: #0b6e99;
+  --marca-agua-escura: #085a7e;
+  --marca-agua-clara: #8fd3f4;
+  --marca-ceu: #eef3f6;
+  --marca-ceu-2: #dde8ee;
+  --sinal-simulado: #fde68a;
+
+  --bg-app: var(--marca-ceu);
   --bg-surface: #ffffff;
-  --bg-subtle: #e2e8f0;
-  --bg-header: #0f172a;
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #475569;
-  --border-color: #cbd5e1;
+  --bg-subtle: var(--marca-ceu-2);
+  --bg-header: var(--marca-baia);
+  --text-primary: #10212b;
+  --text-secondary: #2f434e;
+  --text-muted: #4a5b66;
+  --border-color: #c3d1da;
+  --foco: #0b6e99;
 
   /* Cores de severidade - alto contraste para projetor */
   --cor-critico: #dc2626;
   --cor-critico-bg: #fee2e2;
   --cor-critico-border: #ef4444;
+  --cor-critico-texto: #b42318;
 
   --cor-atencao: #ea580c;
   --cor-atencao-bg: #ffedd5;
   --cor-atencao-border: #f97316;
+  --cor-atencao-texto: #9a3412;
 
   --cor-controlado: #16a34a;
   --cor-controlado-bg: #dcfce7;
   --cor-controlado-border: #22c55e;
+  --cor-controlado-texto: #166534;
 
   --cor-reparo: #7c3aed;
   --cor-reparo-bg: #ede9fe;
   --cor-reparo-border: #8b5cf6;
+  --cor-reparo-texto: #5b21b6;
 
   --cor-verificar: #0284c7;
   --cor-equipe-1: #2563eb;
   --cor-equipe-2: #0d9488;
   --cor-equipe-3: #4f46e5;
 
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.1);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.14);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.22);
+  --shadow-sm: 0 1px 2px rgba(11, 58, 83, 0.12);
+  --shadow-md: 0 4px 12px rgba(11, 58, 83, 0.16);
+  --shadow-lg: 0 12px 28px rgba(11, 58, 83, 0.24);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+
+  /* Alvos de toque e áreas seguras (iPhone) */
+  --toque-min: 48px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+html {
+  /* Nomes antigos continuam funcionando nos componentes existentes */
+  --font-geist-sans: var(--font-texto);
+  --font-geist-mono: var(--font-numero);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 * {
@@ -50,9 +87,14 @@ body {
   width: 100%;
   background: var(--bg-app);
   color: var(--text-primary);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, 'Segoe UI',
+  font-family: var(--font-texto), system-ui, -apple-system, 'Segoe UI',
     Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: rgba(11, 110, 153, 0.18);
 }
 
 a {
@@ -63,6 +105,22 @@ a {
 button {
   font-family: inherit;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ==================== FAIXA DE SIMULAÇÃO ==================== */
@@ -79,6 +137,14 @@ button {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+@media (pointer: coarse) {
+  .faixa-simulado a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
 }
 
 .faixa-simulado-tag {
@@ -131,17 +197,14 @@ button {
 }
 
 .gestor-logo {
+  /* Símbolo da marca aplicado por CSS (o "DP" fica só para leitor de tela) */
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 1.1rem;
-  color: #ffffff;
-  letter-spacing: -0.02em;
+  background: url('/brand/drenaprev-simbolo-negativo.svg') center / contain
+    no-repeat;
+  color: transparent;
+  font-size: 0;
+  overflow: hidden;
   flex-shrink: 0;
 }
 
@@ -1183,172 +1246,629 @@ button {
 }
 
 /* ==================== PÁGINAS DO CIDADÃO E QR ==================== */
+/* Mobile first (360–430 px): alvos >= 48 px, ação principal fixa no
+ * rodapé ao alcance do polegar, áreas seguras do iPhone respeitadas. */
 
 .cidadao-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--bg-app);
 }
 
-.aviso-seguranca {
-  background: #b91c1c;
+.cidadao-topo {
+  background: var(--marca-baia);
   color: #ffffff;
-  padding: 10px 16px;
-  font-size: 0.92rem;
+  padding: calc(10px + var(--safe-top)) calc(16px + var(--safe-right)) 10px
+    calc(16px + var(--safe-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.marca-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: inherit;
+  font-size: 1.1875rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.marca-lockup img {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.marca-lockup b {
   font-weight: 800;
+}
+
+.marca-lockup span {
+  font-weight: 500;
+}
+
+.selo-simulado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--sinal-simulado);
+  color: #422006;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
   text-align: center;
+}
+
+.selo-simulado::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a16207;
+  flex-shrink: 0;
+}
+
+.aviso-seguranca {
+  background: #b42318;
+  color: #ffffff;
+  padding: 9px calc(16px + var(--safe-right)) 9px calc(16px + var(--safe-left));
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   position: sticky;
   top: 0;
   z-index: 40;
-  box-shadow: var(--shadow-sm);
+}
+
+.aviso-seguranca svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .cidadao-container {
   width: 100%;
-  max-width: 540px;
+  max-width: 34rem;
   margin: 0 auto;
-  padding: 18px 16px 36px;
+  padding: 18px calc(16px + var(--safe-right)) calc(32px + var(--safe-bottom))
+    calc(16px + var(--safe-left));
   display: flex;
   flex-direction: column;
   gap: 16px;
   flex: 1;
 }
 
+.cidadao-cabecalho h1 {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--marca-baia);
+}
+
+.cidadao-cabecalho p {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  max-width: 34ch;
+}
+
 .cidadao-card {
   background: #ffffff;
-  border: 1.5px solid var(--border-color);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 18px;
+  padding: 18px 16px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
+.cidadao-card h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--marca-baia);
+}
+
+.texto-apoio {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* Passos: trilho de progresso com rótulo */
 .passos-barra {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
+  list-style: none;
 }
 
 .passo-pill {
-  padding: 6px 4px;
-  border-radius: 8px;
-  text-align: center;
-  font-size: 0.76rem;
-  font-weight: 800;
-  background: #e2e8f0;
-  color: #475569;
-}
-
-.passo-pill.ativo {
-  background: #2563eb;
-  color: #ffffff;
+  padding-top: 10px;
+  border-top: 5px solid var(--marca-ceu-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: left;
 }
 
 .passo-pill.feito {
-  background: #16a34a;
-  color: #ffffff;
+  border-top-color: var(--marca-agua);
+  color: var(--marca-agua-escura);
 }
 
+.passo-pill.ativo {
+  border-top-color: var(--marca-baia);
+  color: var(--marca-baia);
+  font-weight: 800;
+}
+
+/* Opções grandes (tipo, condição, nível da água) */
 .opcao-grande {
   width: 100%;
+  min-height: 72px;
   text-align: left;
-  padding: 16px;
-  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  border-radius: 14px;
   border: 2px solid var(--border-color);
   background: #ffffff;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 14px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  position: relative;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .opcao-grande:hover {
-  border-color: #2563eb;
-  background: #f8fafc;
+  border-color: var(--marca-agua);
+}
+
+.opcao-grande:active {
+  background: var(--marca-ceu);
 }
 
 .opcao-grande.selecionada {
-  border-color: #2563eb;
-  background: #eff6ff;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  border-color: var(--marca-agua);
+  background: #e6f2f8;
+}
+
+.opcao-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.opcao-titulo {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.opcao-desc {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
 }
 
 .opcao-icone {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: 12px;
-  background: #e2e8f0;
+  background: var(--marca-ceu);
+  color: var(--marca-baia);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
   flex-shrink: 0;
 }
 
-.btn-primario {
+.opcao-icone svg {
+  width: 30px;
+  height: 30px;
+}
+
+.opcao-seta {
+  width: 22px;
+  height: 22px;
+  color: var(--marca-agua);
+  flex-shrink: 0;
+}
+
+/* Marcador de escolha (rádio visual) à direita */
+.opcao-radio {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #8a9ba6;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.opcao-grande.selecionada .opcao-radio {
+  border-color: var(--marca-agua);
+  background: var(--marca-agua);
+}
+
+.opcao-grande.selecionada .opcao-radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.lista-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Botões */
+.btn-primario,
+.btn-secundario {
   width: 100%;
-  padding: 14px 18px;
+  min-height: 52px;
+  padding: 12px 18px;
   border-radius: var(--radius-md);
-  border: none;
-  background: #2563eb;
-  color: #ffffff;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 800;
+  line-height: 1.2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  text-align: center;
+}
+
+.btn-primario {
+  border: 2px solid var(--marca-agua);
+  background: var(--marca-agua);
+  color: #ffffff;
 }
 
 .btn-primario:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--marca-agua-escura);
+  border-color: var(--marca-agua-escura);
 }
 
 .btn-primario:disabled {
-  background: #94a3b8;
+  background: #d3dde3;
+  border-color: #d3dde3;
+  color: #4a5b66;
   cursor: not-allowed;
 }
 
 .btn-secundario {
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
   border: 2px solid var(--border-color);
   background: #ffffff;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  color: var(--marca-baia);
 }
 
 .btn-secundario:hover:not(:disabled) {
-  background: #f1f5f9;
+  border-color: var(--marca-agua);
+  background: var(--marca-ceu);
 }
 
+.btn-secundario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-foto {
+  min-height: 132px;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 1.125rem;
+  border-radius: var(--radius-lg);
+}
+
+.btn-foto svg {
+  width: 40px;
+  height: 40px;
+}
+
+.btn-texto {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--marca-agua-escura);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  flex-shrink: 0;
+}
+
+.btn-gps {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--marca-agua);
+  background: #ffffff;
+  color: var(--marca-agua-escura);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.btn-gps svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-gps:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* Barra de ação fixa no rodapé (alcance do polegar) */
+.barra-acao {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  margin: 4px calc(-16px - var(--safe-right)) calc(-32px - var(--safe-bottom))
+    calc(-16px - var(--safe-left));
+  padding: 12px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom))
+    calc(16px + var(--safe-left));
+  margin-top: auto;
+  background: rgba(238, 243, 246, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  gap: 10px;
+}
+
+.barra-acao > .btn-secundario {
+  flex: 1;
+  width: auto;
+}
+
+.barra-acao > .btn-primario {
+  flex: 2;
+  width: auto;
+}
+
+/* Avisos */
+.alerta {
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  border: 2px solid transparent;
+}
+
+.alerta-aviso {
+  background: #fff4e5;
+  border-color: var(--cor-atencao-border);
+  color: var(--cor-atencao-texto);
+}
+
+.alerta-erro {
+  background: #fdecea;
+  border-color: var(--cor-critico-border);
+  color: var(--cor-critico-texto);
+}
+
+.alerta-ok {
+  background: #e8f7ee;
+  border-color: var(--cor-controlado-border);
+  color: var(--cor-controlado-texto);
+}
+
+.alerta-neutro {
+  background: var(--marca-ceu);
+  border: 2px dashed #8a9ba6;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.alerta-info {
+  background: #e6f2f8;
+  border-color: var(--marca-agua);
+  color: var(--marca-baia);
+}
+
+.linha-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.local-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #e6f2f8;
+  border: 1px solid #a9cfe2;
+  border-radius: 12px;
+  padding: 4px 6px 4px 12px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--marca-baia);
+  min-width: 0;
+}
+
+.local-resumo > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sugestao-ponto {
+  background: #e6f2f8;
+  border: 2px solid var(--marca-agua);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sugestao-ponto .rotulo {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--marca-baia);
+}
+
+.sugestao-ponto .acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.sugestao-ponto .acoes > * {
+  flex: 1;
+}
+
+/* Foto */
+.foto-previa {
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  display: block;
+  background: var(--marca-ceu-2);
+}
+
+.foto-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.foto-meta strong {
+  color: var(--cor-controlado-texto);
+}
+
+/* Mapa de seleção */
+.mapa-seletor {
+  width: 100%;
+  height: min(54vh, 400px);
+  min-height: 280px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  isolation: isolate;
+}
+
+.mapa-seletor .leaflet-control-zoom a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+}
+
+/* Protocolo */
 .protocolo-destaque {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 2.3rem;
-  font-weight: 900;
+  font-family: var(--font-numero), ui-monospace, monospace;
+  font-size: clamp(1.75rem, 9vw, 2.5rem);
+  font-weight: 700;
   letter-spacing: 0.06em;
-  color: #0f172a;
-  background: #eff6ff;
-  border: 2px dashed #2563eb;
+  color: var(--marca-baia);
+  background: var(--marca-ceu);
+  border: 2px dashed var(--marca-agua);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 14px 12px;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.selo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.selo-status.ok {
+  background: #e8f7ee;
+  color: var(--cor-controlado-texto);
+}
+
+.selo-status.erro {
+  background: #fdecea;
+  color: var(--cor-critico-texto);
+}
+
+.cidadao-rodape {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.cidadao-rodape a {
+  color: var(--marca-agua-escura);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Login e formulários simples */
+.input-texto {
+  min-height: 52px;
+  font-size: 1.0625rem;
+}
+
+.input-texto:focus {
+  border-color: var(--marca-agua);
+  box-shadow: 0 0 0 3px rgba(11, 110, 153, 0.25);
 }
 
 /* ==================== TELA DE QR PROJETOR ==================== */
 
 .qr-page {
   min-height: 100vh;
-  background: #0f172a;
+  min-height: 100dvh;
+  background: var(--marca-baia);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -1356,38 +1876,92 @@ button {
 
 .qr-main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 20px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 28px calc(20px + var(--safe-right)) calc(28px + var(--safe-bottom))
+    calc(20px + var(--safe-left));
   text-align: center;
-  gap: 20px;
+  gap: 22px;
+}
+
+.qr-main .marca-lockup {
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  gap: 12px;
+}
+
+.qr-main .marca-lockup img {
+  width: clamp(40px, 5vw, 60px);
+  height: clamp(40px, 5vw, 60px);
+}
+
+.qr-titulo {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+}
+
+.qr-sub {
+  font-size: clamp(1.0625rem, 2vw, 1.375rem);
+  line-height: 1.45;
+  color: #d6e9f3;
+  max-width: 36ch;
 }
 
 .qr-card {
   background: #ffffff;
-  color: #0f172a;
+  color: var(--marca-baia);
   border-radius: 24px;
-  padding: 28px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  max-width: 460px;
+  gap: 14px;
+  max-width: 440px;
   width: 100%;
 }
 
+.qr-card img {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+
 .qr-url {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: clamp(0.84rem, 3.4vw, 1.05rem);
-  font-weight: 800;
-  color: #1d4ed8;
+  font-family: var(--font-numero), ui-monospace, monospace;
+  font-size: clamp(0.9375rem, 2vw, 1.125rem);
+  font-weight: 700;
+  color: var(--marca-agua-escura);
   overflow-wrap: anywhere;
-  background: #eff6ff;
-  padding: 8px 14px;
+  background: var(--marca-ceu);
+  padding: 10px 14px;
   border-radius: 10px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.qr-aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #b42318;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: clamp(0.9375rem, 1.6vw, 1.125rem);
+  font-weight: 700;
+}
+
+.qr-aviso svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 /* ==================== RESPONSIVO ==================== */

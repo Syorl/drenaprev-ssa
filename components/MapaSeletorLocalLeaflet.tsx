@@ -41,30 +41,35 @@ export interface MapaSeletorLocalProps {
   onSelecionarPonto?: (ponto: PontoMapaSeletor) => void;
 }
 
+// Pino do local marcado: cor da marca (água) com anel branco.
 const iconePino = L.divIcon({
-  html: `<div style="width:28px;height:28px;border-radius:50%;background:#2563eb;border:4px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.45);"></div>`,
+  html: `<div style="width:30px;height:30px;border-radius:50%;background:#0b6e99;border:4px solid #ffffff;box-shadow:0 0 0 2px #0b3a53,0 3px 10px rgba(0,0,0,0.45);"></div>`,
   className: '',
-  iconSize: [28, 28],
-  iconAnchor: [14, 14],
+  iconSize: [30, 30],
+  iconAnchor: [15, 15],
 });
+
+// Área de toque de 40 px em volta do círculo visível (dedo, não mouse).
+const AREA_TOQUE = 40;
 
 function criarIconePontoSeletor(
   id: number,
   cor: Cor | undefined,
   selecionado: boolean
 ): L.DivIcon {
-  const bg = selecionado ? '#2563eb' : cor ? COR_HEX[cor] : '#0f172a';
-  const tamanho = selecionado ? 34 : 28;
-  const borda = selecionado ? '3px solid #0f172a' : '2.5px solid #ffffff';
+  const bg = selecionado ? '#0b6e99' : cor ? COR_HEX[cor] : '#0b3a53';
+  const tamanho = selecionado ? 36 : 30;
+  const borda = selecionado ? '3px solid #0b3a53' : '2.5px solid #ffffff';
   const sombra = selecionado
     ? '0 0 0 3px #ffffff, 0 4px 12px rgba(0,0,0,0.5)'
     : '0 2px 6px rgba(0,0,0,0.4)';
 
+  const area = Math.max(AREA_TOQUE, tamanho);
   return L.divIcon({
-    html: `<div style="width:${tamanho}px;height:${tamanho}px;border-radius:50%;background:${bg};border:${borda};box-shadow:${sombra};color:#ffffff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;font-family:monospace;">${id}</div>`,
+    html: `<div style="width:${area}px;height:${area}px;display:flex;align-items:center;justify-content:center;"><div style="width:${tamanho}px;height:${tamanho}px;border-radius:50%;background:${bg};border:${borda};box-shadow:${sombra};color:#ffffff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:var(--font-numero),monospace;">${id}</div></div>`,
     className: '',
-    iconSize: [tamanho, tamanho],
-    iconAnchor: [tamanho / 2, tamanho / 2],
+    iconSize: [area, area],
+    iconAnchor: [area / 2, area / 2],
   });
 }
 
@@ -129,15 +134,7 @@ export default function MapaSeletorLocalLeaflet({
   onSelecionarPonto,
 }: MapaSeletorLocalProps) {
   return (
-    <div
-      style={{
-        width: '100%',
-        height: 320,
-        borderRadius: 12,
-        overflow: 'hidden',
-        border: '2px solid var(--border-color)',
-      }}
-    >
+    <div className="mapa-seletor">
       <MapContainer
         center={local ? [local.lat, local.lng] : CENTRO_CALCADA}
         zoom={16}
@@ -170,7 +167,7 @@ export default function MapaSeletorLocalLeaflet({
                 },
               }}
             >
-              <Tooltip direction="top" offset={[0, -14]}>
+              <Tooltip direction="top" offset={[0, -20]}>
                 <strong>{p.nome}</strong>
                 <br />
                 {p.rua}

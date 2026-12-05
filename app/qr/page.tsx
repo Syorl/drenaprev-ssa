@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
+import { IconeAlerta, MarcaLockup } from '@/components/marca/Marca';
 
 export default function QrPage() {
   const [urlRelatar, setUrlRelatar] = useState<string>('');
@@ -14,10 +15,10 @@ export default function QrPage() {
     const destino = `${window.location.origin}/relatar`;
 
     QRCode.toDataURL(destino, {
-      width: 360,
+      width: 720,
       margin: 2,
       color: {
-        dark: '#0f172a',
+        dark: '#0b3a53',
         light: '#ffffff',
       },
       errorCorrectionLevel: 'M',
@@ -47,27 +48,26 @@ export default function QrPage() {
         </span>
         <Link
           href="/"
-          style={{ textDecoration: 'underline', fontWeight: 800 }}
+          style={{
+            textDecoration: 'underline',
+            fontWeight: 800,
+            minHeight: 44,
+            display: 'inline-flex',
+            alignItems: 'center',
+          }}
         >
-          ← Voltar para o painel do gestor
+          Voltar ao painel do gestor
         </Link>
       </div>
 
       <main className="qr-main">
-        <div>
-          <h1 style={{ fontSize: '2.2rem', fontWeight: 900, letterSpacing: '-0.02em' }}>
-            DrenaPrev SSA · Relato do Cidadão
-          </h1>
-          <p
-            style={{
-              fontSize: '1.15rem',
-              color: '#cbd5e1',
-              marginTop: 8,
-              maxWidth: 640,
-            }}
-          >
-            Aponte a câmera do celular para enviar foto de boca de lobo ou rua
-            alagada na Calçada — sem cadastro e com protocolo imediato.
+        <MarcaLockup href="/" />
+
+        <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>
+          <h1 className="qr-titulo">Viu boca de lobo entupida ou rua alagada?</h1>
+          <p className="qr-sub">
+            Aponte a câmera do celular e mande a foto. Sem cadastro, com
+            protocolo na hora.
           </p>
         </div>
 
@@ -76,24 +76,21 @@ export default function QrPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={qrDataUrl}
-              alt="QR Code para abrir a tela de relato do cidadão"
-              width={340}
-              height={340}
-              style={{
-                width: '100%',
-                maxWidth: 340,
-                height: 'auto',
-                display: 'block',
-              }}
+              alt="QR Code que abre a tela de relato do cidadão"
+              width={360}
+              height={360}
             />
           ) : erro ? (
-            <p style={{ color: '#991b1b', fontWeight: 700 }}>{erro}</p>
+            <p role="alert" style={{ color: 'var(--cor-critico-texto)', fontWeight: 700 }}>
+              {erro}
+            </p>
           ) : (
             <div
               style={{
-                width: 320,
-                height: 320,
-                background: '#e2e8f0',
+                width: '100%',
+                maxWidth: 320,
+                aspectRatio: '1',
+                background: 'var(--marca-ceu-2)',
                 borderRadius: 12,
                 display: 'flex',
                 alignItems: 'center',
@@ -101,19 +98,20 @@ export default function QrPage() {
                 fontWeight: 700,
               }}
             >
-              Gerando QR Code...
+              Gerando QR Code…
             </div>
           )}
 
           {urlRelatar && (
             <Link href="/relatar" className="qr-url">
-              {urlRelatar}
+              {urlRelatar.replace(/^https?:\/\//, '')}
             </Link>
           )}
         </div>
 
-        <p style={{ fontSize: '1rem', fontWeight: 800, color: '#fca5a5' }}>
-          ⚠ Não entre na água nem se arrisque pela foto.
+        <p className="qr-aviso">
+          <IconeAlerta />
+          Não entre na água nem se arrisque pela foto.
         </p>
       </main>
     </div>

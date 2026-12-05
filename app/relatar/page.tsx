@@ -10,6 +10,13 @@ import {
   MapaSeletorLocal,
   type PontoMapaSeletor,
 } from '@/components/MapaSeletorLocal';
+import { AvisoSeguranca, CabecalhoCidadao } from '@/components/marca/Marca';
+import {
+  IconeBoca,
+  IconeGps,
+  IconeRua,
+  IconeSeta,
+} from './icones';
 
 type TipoRelato = 'boca' | 'rua';
 
@@ -360,109 +367,84 @@ export default function RelatarPage() {
     }
   }
 
+  const nomeLocal = local
+    ? pontoSugerido && pontoConfirmado
+      ? `${pontoSugerido.nome} — ${pontoSugerido.rua}`
+      : `Local marcado no mapa (${local.lat.toFixed(4)}, ${local.lng.toFixed(4)})`
+    : null;
+
   return (
     <div className="cidadao-page">
+      <CabecalhoCidadao />
       {/* Aviso fixo obrigatório */}
-      <div className="aviso-seguranca" role="alert">
-        ⚠ Não entre na água nem se arrisque pela foto.
-      </div>
-
-      <div className="faixa-simulado">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <Link
-          href="/"
-          style={{ textDecoration: 'underline', fontWeight: 800 }}
-        >
-          Ver mapa
-        </Link>
-      </div>
+      <AvisoSeguranca />
 
       <main className="cidadao-container">
-        <header>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 900 }}>
-            DrenaPrev SSA · Enviar relato
-          </h1>
-          <p
-            style={{
-              fontSize: '0.9rem',
-              color: 'var(--text-secondary)',
-              marginTop: 4,
-            }}
-          >
-            Sem cadastro. Sua foto ajuda a ordenar a rotina de limpeza antes da
-            chuva na Calçada.
-          </p>
-        </header>
+        <div className="cidadao-cabecalho">
+          <h1>{protocoloGerado ? 'Relato enviado' : 'Enviar relato'}</h1>
+          {!protocoloGerado && passo === 1 && (
+            <p>
+              Sem cadastro. Sua foto ajuda a ordenar a limpeza das bocas de
+              lobo antes da chuva na Calçada.
+            </p>
+          )}
+        </div>
 
         {protocoloGerado ? (
-          <section className="cidadao-card" aria-live="polite">
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                color: '#166534',
-                background: '#dcfce7',
-                border: '1.5px solid #22c55e',
-                padding: '8px 12px',
-                borderRadius: 10,
-                fontWeight: 800,
-                fontSize: '0.92rem',
-              }}
-            >
-              ✓ Relato enviado com sucesso
-            </div>
+          <>
+            <section className="cidadao-card" aria-live="polite">
+              <span className="selo-status ok">✓ Recebemos sua foto</span>
 
-            <div>
-              <div className="meta-label" style={{ marginBottom: 6 }}>
-                Seu número de protocolo
+              <div>
+                <div className="meta-label" style={{ marginBottom: 6 }}>
+                  Seu número de protocolo
+                </div>
+                <div className="protocolo-destaque">{protocoloGerado}</div>
               </div>
-              <div className="protocolo-destaque">{protocoloGerado}</div>
+
+              <p className="texto-apoio">
+                Guarde este código para acompanhar a situação do relato. A foto
+                só fica visível ao público depois de aprovada pela equipe.
+              </p>
+
+              <button
+                type="button"
+                className="btn-secundario"
+                onClick={copiarProtocolo}
+              >
+                {copiado ? '✓ Protocolo copiado' : 'Copiar protocolo'}
+              </button>
+              <button
+                type="button"
+                className="btn-secundario"
+                onClick={reiniciar}
+              >
+                Enviar outro relato
+              </button>
+            </section>
+
+            <div className="barra-acao">
+              <Link
+                href={`/protocolo/${protocoloGerado}`}
+                className="btn-primario"
+              >
+                Acompanhar protocolo
+              </Link>
             </div>
-
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              Guarde este código para acompanhar a situação do seu relato. A
-              foto só fica visível ao público depois de aprovada pela equipe.
-            </p>
-
-            <button
-              type="button"
-              className="btn-secundario"
-              onClick={copiarProtocolo}
-            >
-              {copiado ? '✓ Protocolo copiado' : 'Copiar protocolo'}
-            </button>
-
-            <Link
-              href={`/protocolo/${protocoloGerado}`}
-              className="btn-primario"
-            >
-              Acompanhar situação do protocolo
-            </Link>
-
-            <button
-              type="button"
-              className="btn-secundario"
-              onClick={reiniciar}
-            >
-              Enviar outro relato
-            </button>
-          </section>
+          </>
         ) : (
           <>
             {/* Indicador dos 4 passos */}
-            <div className="passos-barra" aria-label="Progresso do relato">
+            <ol className="passos-barra" aria-label="Progresso do relato">
               {[
-                { num: 1, label: '1. Tipo' },
-                { num: 2, label: '2. Foto' },
-                { num: 3, label: '3. Local' },
-                { num: 4, label: '4. Estado' },
+                { num: 1, label: 'Tipo' },
+                { num: 2, label: 'Foto' },
+                { num: 3, label: 'Local' },
+                { num: 4, label: 'Estado' },
               ].map((p) => (
-                <div
+                <li
                   key={p.num}
+                  aria-current={passo === p.num ? 'step' : undefined}
                   className={`passo-pill${
                     passo === p.num
                       ? ' ativo'
@@ -471,497 +453,337 @@ export default function RelatarPage() {
                         : ''
                   }`}
                 >
+                  {passo > p.num ? '✓ ' : `${p.num}. `}
                   {p.label}
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
 
             {/* PASSO 1: TIPO (Toque 1 → avança direto para foto) */}
             {passo === 1 && (
               <section className="cidadao-card">
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
-                  O que você quer relatar?
-                </h2>
+                <h2>O que você quer relatar?</h2>
 
-                <button
-                  type="button"
-                  className={`opcao-grande${
-                    tipo === 'boca' ? ' selecionada' : ''
-                  }`}
-                  onClick={() => {
-                    setTipo('boca');
-                    setNivelAgua(null);
-                    setPasso(2);
-                  }}
-                >
-                  <span className="opcao-icone" aria-hidden="true">
-                    🕳️
-                  </span>
-                  <div>
-                    <div style={{ fontWeight: 900, fontSize: '1rem' }}>
-                      Boca de lobo
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '0.84rem',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      Entupida, com lixo, areia/entulho ou grade quebrada
-                    </div>
-                  </div>
-                </button>
+                <div className="lista-opcoes">
+                  <button
+                    type="button"
+                    className={`opcao-grande${
+                      tipo === 'boca' ? ' selecionada' : ''
+                    }`}
+                    onClick={() => {
+                      setTipo('boca');
+                      setNivelAgua(null);
+                      setPasso(2);
+                    }}
+                  >
+                    <span className="opcao-icone">
+                      <IconeBoca />
+                    </span>
+                    <span className="opcao-texto">
+                      <span className="opcao-titulo">Boca de lobo</span>
+                      <span className="opcao-desc">
+                        Entupida, com lixo, areia ou entulho, ou grade quebrada
+                      </span>
+                    </span>
+                    <IconeSeta />
+                  </button>
 
-                <button
-                  type="button"
-                  className={`opcao-grande${
-                    tipo === 'rua' ? ' selecionada' : ''
-                  }`}
-                  onClick={() => {
-                    setTipo('rua');
-                    setCondicao(null);
-                    setPontoSugerido(null);
-                    setPontoConfirmado(false);
-                    setPasso(2);
-                  }}
-                >
-                  <span className="opcao-icone" aria-hidden="true">
-                    💧
-                  </span>
-                  <div>
-                    <div style={{ fontWeight: 900, fontSize: '1rem' }}>
-                      Rua alagada
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '0.84rem',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      Marca bocas de lobo num raio de 100 m para verificação
-                    </div>
-                  </div>
-                </button>
+                  <button
+                    type="button"
+                    className={`opcao-grande${
+                      tipo === 'rua' ? ' selecionada' : ''
+                    }`}
+                    onClick={() => {
+                      setTipo('rua');
+                      setCondicao(null);
+                      setPontoSugerido(null);
+                      setPontoConfirmado(false);
+                      setPasso(2);
+                    }}
+                  >
+                    <span className="opcao-icone">
+                      <IconeRua />
+                    </span>
+                    <span className="opcao-texto">
+                      <span className="opcao-titulo">Rua alagada</span>
+                      <span className="opcao-desc">
+                        As bocas de lobo a até 100 m entram para verificação
+                      </span>
+                    </span>
+                    <IconeSeta />
+                  </button>
+                </div>
               </section>
             )}
 
             {/* PASSO 2: FOTO (Foto selecionada → avança automaticamente para o local) */}
             {passo === 2 && (
-              <section className="cidadao-card">
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
-                  Tire uma foto de um local seguro
-                </h2>
+              <>
+                <section className="cidadao-card">
+                  <h2>Tire a foto de um lugar seguro</h2>
 
-                <CapturaFoto
-                  foto={foto}
-                  onChange={(novaFoto) => {
-                    setFoto(novaFoto);
-                    if (novaFoto) {
-                      setPasso(3);
-                    }
-                  }}
-                />
+                  <CapturaFoto
+                    foto={foto}
+                    onChange={(novaFoto) => {
+                      setFoto(novaFoto);
+                      if (novaFoto) {
+                        setPasso(3);
+                      }
+                    }}
+                  />
+                </section>
 
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div className="barra-acao">
                   <button
                     type="button"
                     className="btn-secundario"
                     onClick={() => setPasso(1)}
-                    style={{ flex: 1 }}
                   >
-                    ← Voltar
+                    Voltar
                   </button>
                   {foto && (
                     <button
                       type="button"
                       className="btn-primario"
                       onClick={() => setPasso(3)}
-                      style={{ flex: 2 }}
                     >
-                      Continuar para local →
+                      Continuar
                     </button>
                   )}
                 </div>
-              </section>
+              </>
             )}
 
             {/* PASSO 3: LOCAL (Toque 2 → tocar no ponto da Calçada seleciona ponto_id direto) */}
             {passo === 3 && (
-              <section className="cidadao-card">
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 8,
-                  }}
-                >
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
-                    Onde fica o problema?
-                  </h2>
-                  <button
-                    type="button"
-                    className="btn-atalho"
-                    onClick={pedirGps}
-                    disabled={buscandoGps}
-                    style={{
-                      padding: '6px 10px',
-                      fontSize: '0.78rem',
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {buscandoGps ? 'Buscando GPS...' : '📍 Tentar GPS'}
-                  </button>
-                </div>
-
-                {avisoGps && (
-                  <div
-                    role="alert"
-                    style={{
-                      background: '#ffedd5',
-                      border: '2px solid #f97316',
-                      color: '#9a3412',
-                      borderRadius: 10,
-                      padding: '10px 12px',
-                      fontSize: '0.88rem',
-                      fontWeight: 800,
-                    }}
-                  >
-                    {avisoGps}
-                  </div>
-                )}
-
-                {mostrarMapa && (
-                  <div>
-                    <p
-                      style={{
-                        fontSize: '0.84rem',
-                        color: 'var(--text-secondary)',
-                        marginBottom: 8,
-                        fontWeight: 700,
-                      }}
+              <>
+                <section className="cidadao-card">
+                  <div className="linha-titulo">
+                    <h2>Onde fica o problema?</h2>
+                    <button
+                      type="button"
+                      className="btn-gps"
+                      onClick={pedirGps}
+                      disabled={buscandoGps}
                     >
-                      {tipo === 'boca'
-                        ? 'Toque em um ponto numerado da Calçada para selecioná-lo direto (ou toque no mapa):'
-                        : 'Toque no mapa da Calçada onde a rua está alagada:'}
-                    </p>
-                    <MapaSeletorLocal
-                      local={local}
-                      pontos={pontosCalcada}
-                      pontoSelecionadoId={
-                        pontoSugerido && pontoConfirmado
-                          ? pontoSugerido.id
-                          : null
-                      }
-                      modoBoca={tipo === 'boca'}
-                      onSelecionar={selecionarLocalMapa}
-                      onSelecionarPonto={selecionarPontoDireto}
-                    />
+                      <IconeGps />
+                      {buscandoGps ? 'Buscando…' : 'Usar GPS'}
+                    </button>
                   </div>
-                )}
 
-                {local ? (
-                  <div
-                    style={{
-                      background: '#dcfce7',
-                      border: '1.5px solid #22c55e',
-                      color: '#166534',
-                      borderRadius: 10,
-                      padding: '10px 12px',
-                      fontSize: '0.86rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    ✓ Local selecionado:{' '}
-                    {pontoSugerido && pontoConfirmado
-                      ? `${pontoSugerido.nome} (${pontoSugerido.rua})`
-                      : `${local.lat.toFixed(5)}, ${local.lng.toFixed(5)}`}
-                  </div>
-                ) : (
-                  <div
-                    style={{
-                      background: '#f1f5f9',
-                      border: '1.5px dashed #94a3b8',
-                      color: '#475569',
-                      borderRadius: 10,
-                      padding: '10px 12px',
-                      fontSize: '0.84rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {buscandoGps
-                      ? 'Verificando localização por GPS... Você também já pode tocar direto no mapa.'
-                      : 'Toque no mapa da Calçada para marcar o local e habilitar o envio.'}
-                  </div>
-                )}
-
-                {/* Sugestão de ponto próximo (<= 30 m) quando veio via GPS ou clique livre */}
-                {tipo === 'boca' && buscandoPerto && (
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                    Verificando se há boca de lobo cadastrada a até 30 m...
-                  </p>
-                )}
-
-                {tipo === 'boca' &&
-                  pontoSugerido &&
-                  !pontoConfirmado &&
-                  !buscandoPerto && (
-                    <div
-                      style={{
-                        background: '#eff6ff',
-                        border: '2px solid #2563eb',
-                        borderRadius: 12,
-                        padding: 14,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 10,
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: '0.82rem',
-                          fontWeight: 800,
-                          textTransform: 'uppercase',
-                          color: '#1e3a8a',
-                        }}
-                      >
-                        Ponto encontrado a até 30 m — É este ponto?
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: 900, fontSize: '1rem' }}>
-                          {pontoSugerido.nome}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '0.85rem',
-                            color: 'var(--text-secondary)',
-                          }}
-                        >
-                          {pontoSugerido.rua}
-                          {typeof pontoSugerido.distanciaM === 'number'
-                            ? ` · a ${pontoSugerido.distanciaM} m`
-                            : ''}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button
-                          type="button"
-                          className="btn-primario"
-                          onClick={() => {
-                            setPontoConfirmado(true);
-                            setPasso(4);
-                          }}
-                          style={{ padding: '10px 12px', fontSize: '0.88rem' }}
-                        >
-                          Sim, é este ponto
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-secundario"
-                          onClick={() => {
-                            setPontoConfirmado(false);
-                            setPontoSugerido(null);
-                          }}
-                          style={{ padding: '10px 12px', fontSize: '0.88rem' }}
-                        >
-                          Não é este
-                        </button>
-                      </div>
+                  {avisoGps && (
+                    <div role="alert" className="alerta alerta-aviso">
+                      {avisoGps}
                     </div>
                   )}
 
-                <div style={{ display: 'flex', gap: 10 }}>
+                  {mostrarMapa && (
+                    <div>
+                      <p className="texto-apoio" style={{ marginBottom: 8 }}>
+                        {tipo === 'boca'
+                          ? 'Toque no número da boca de lobo no mapa. Se não achar, toque no lugar exato.'
+                          : 'Toque no mapa da Calçada onde a rua está alagada.'}
+                      </p>
+                      <MapaSeletorLocal
+                        local={local}
+                        pontos={pontosCalcada}
+                        pontoSelecionadoId={
+                          pontoSugerido && pontoConfirmado
+                            ? pontoSugerido.id
+                            : null
+                        }
+                        modoBoca={tipo === 'boca'}
+                        onSelecionar={selecionarLocalMapa}
+                        onSelecionarPonto={selecionarPontoDireto}
+                      />
+                    </div>
+                  )}
+
+                  {local ? (
+                    <div className="alerta alerta-ok" aria-live="polite">
+                      ✓ {nomeLocal}
+                    </div>
+                  ) : (
+                    <div className="alerta alerta-neutro" aria-live="polite">
+                      {buscandoGps
+                        ? 'Buscando sua localização… Você já pode tocar no mapa.'
+                        : 'Marque o local no mapa para continuar.'}
+                    </div>
+                  )}
+
+                  {/* Sugestão de ponto próximo (<= 30 m) quando veio via GPS ou clique livre */}
+                  {tipo === 'boca' && buscandoPerto && (
+                    <p className="texto-apoio">
+                      Procurando boca de lobo cadastrada a até 30 m…
+                    </p>
+                  )}
+
+                  {tipo === 'boca' &&
+                    pontoSugerido &&
+                    !pontoConfirmado &&
+                    !buscandoPerto && (
+                      <div className="sugestao-ponto">
+                        <div className="rotulo">
+                          Achamos uma boca de lobo a até 30 m. É esta?
+                        </div>
+                        <div>
+                          <div className="opcao-titulo">
+                            {pontoSugerido.nome}
+                          </div>
+                          <div className="opcao-desc">
+                            {pontoSugerido.rua}
+                            {typeof pontoSugerido.distanciaM === 'number'
+                              ? `, a ${pontoSugerido.distanciaM} m`
+                              : ''}
+                          </div>
+                        </div>
+                        <div className="acoes">
+                          <button
+                            type="button"
+                            className="btn-primario"
+                            onClick={() => {
+                              setPontoConfirmado(true);
+                              setPasso(4);
+                            }}
+                          >
+                            Sim, é esta
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-secundario"
+                            onClick={() => {
+                              setPontoConfirmado(false);
+                              setPontoSugerido(null);
+                            }}
+                          >
+                            Não é
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                </section>
+
+                <div className="barra-acao">
                   <button
                     type="button"
                     className="btn-secundario"
                     onClick={() => setPasso(2)}
-                    style={{ flex: 1 }}
                   >
-                    ← Foto
+                    Voltar
                   </button>
                   <button
                     type="button"
                     className="btn-primario"
                     disabled={!local}
                     onClick={() => setPasso(4)}
-                    style={{ flex: 2 }}
                   >
-                    Continuar →
+                    Continuar
                   </button>
                 </div>
-              </section>
+              </>
             )}
 
             {/* PASSO 4: CONDIÇÃO OU NÍVEL DA ÁGUA (Toque 3) + ENVIAR (Toque 4) */}
             {passo === 4 && (
-              <section className="cidadao-card">
-                {/* Resumo compacto do local e foto para conferência rápida */}
-                {local && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                      background: '#eff6ff',
-                      border: '1.5px solid #93c5fd',
-                      borderRadius: 10,
-                      padding: '8px 12px',
-                      fontSize: '0.84rem',
-                      fontWeight: 700,
-                      color: '#1e3a8a',
-                    }}
-                  >
-                    <span>
-                      📍{' '}
-                      {pontoSugerido && pontoConfirmado
-                        ? `${pontoSugerido.nome} — ${pontoSugerido.rua}`
-                        : `Local na Calçada (${local.lat.toFixed(4)}, ${local.lng.toFixed(4)})`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setPasso(3)}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#1d4ed8',
-                        fontWeight: 800,
-                        textDecoration: 'underline',
-                        fontSize: '0.8rem',
-                        flexShrink: 0,
-                      }}
-                    >
-                      Trocar
-                    </button>
-                  </div>
-                )}
-
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 900 }}>
-                  {tipo === 'boca'
-                    ? 'Qual é a condição da boca de lobo?'
-                    : 'Qual é o nível da água na rua?'}
-                </h2>
-
-                {tipo === 'boca' ? (
-                  <div
-                    style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-                  >
-                    {OPCOES_CONDICAO.map((op) => (
+              <>
+                <section className="cidadao-card">
+                  {/* Resumo compacto do local para conferência rápida */}
+                  {local && (
+                    <div className="local-resumo">
+                      <span>{nomeLocal}</span>
                       <button
-                        key={op.valor}
                         type="button"
-                        className={`opcao-grande${
-                          condicao === op.valor ? ' selecionada' : ''
-                        }`}
-                        onClick={() => setCondicao(op.valor)}
-                        style={{ padding: 14 }}
+                        className="btn-texto"
+                        onClick={() => setPasso(3)}
                       >
-                        <div>
-                          <div style={{ fontWeight: 900, fontSize: '0.98rem' }}>
-                            {op.titulo}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: '0.82rem',
-                              color: 'var(--text-secondary)',
-                            }}
-                          >
-                            {op.desc}
-                          </div>
-                        </div>
+                        Trocar
                       </button>
-                    ))}
-                  </div>
-                ) : (
+                    </div>
+                  )}
+
+                  <h2 id="pergunta-estado">
+                    {tipo === 'boca'
+                      ? 'Como está a boca de lobo?'
+                      : 'Até onde a água chegou?'}
+                  </h2>
+
                   <div
-                    style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                    className="lista-opcoes"
+                    role="group"
+                    aria-labelledby="pergunta-estado"
                   >
-                    {OPCOES_NIVEL.map((op) => (
-                      <button
-                        key={op.valor}
-                        type="button"
-                        className={`opcao-grande${
-                          nivelAgua === op.valor ? ' selecionada' : ''
-                        }`}
-                        onClick={() => setNivelAgua(op.valor)}
-                        style={{ padding: 14 }}
-                      >
-                        <div>
-                          <div style={{ fontWeight: 900, fontSize: '0.98rem' }}>
-                            {op.titulo}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: '0.82rem',
-                              color: 'var(--text-secondary)',
-                            }}
+                    {(tipo === 'boca' ? OPCOES_CONDICAO : OPCOES_NIVEL).map(
+                      (op) => {
+                        const marcado =
+                          tipo === 'boca'
+                            ? condicao === op.valor
+                            : nivelAgua === op.valor;
+                        return (
+                          <button
+                            key={op.valor}
+                            type="button"
+                            aria-pressed={marcado}
+                            className={`opcao-grande${
+                              marcado ? ' selecionada' : ''
+                            }`}
+                            onClick={() =>
+                              tipo === 'boca'
+                                ? setCondicao(op.valor as Condicao)
+                                : setNivelAgua(op.valor as NivelAgua)
+                            }
                           >
-                            {op.desc}
-                          </div>
-                        </div>
-                      </button>
-                    ))}
+                            <span className="opcao-texto">
+                              <span className="opcao-titulo">{op.titulo}</span>
+                              <span className="opcao-desc">{op.desc}</span>
+                            </span>
+                            <span className="opcao-radio" aria-hidden="true" />
+                          </button>
+                        );
+                      }
+                    )}
                   </div>
-                )}
 
-                {!local && (
-                  <div
-                    role="alert"
-                    style={{
-                      background: '#fee2e2',
-                      border: '1.5px solid #ef4444',
-                      color: '#991b1b',
-                      borderRadius: 10,
-                      padding: '10px 12px',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    Falta definir o local. Volte ao passo 3 para enviar.
-                  </div>
-                )}
+                  {!local && (
+                    <div role="alert" className="alerta alerta-erro">
+                      Falta marcar o local. Volte ao passo 3 para enviar.
+                    </div>
+                  )}
 
-                {erroEnvio && (
-                  <div
-                    role="alert"
-                    style={{
-                      background: '#fee2e2',
-                      border: '1.5px solid #ef4444',
-                      color: '#991b1b',
-                      borderRadius: 10,
-                      padding: '10px 12px',
-                      fontSize: '0.86rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {erroEnvio}
-                  </div>
-                )}
+                  {erroEnvio && (
+                    <div role="alert" className="alerta alerta-erro">
+                      {erroEnvio}
+                    </div>
+                  )}
+                </section>
 
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div className="barra-acao">
                   <button
                     type="button"
                     className="btn-secundario"
                     onClick={() => setPasso(3)}
                     disabled={enviando}
-                    style={{ flex: 1 }}
                   >
-                    ← Local
+                    Voltar
                   </button>
                   <button
                     type="button"
                     className="btn-primario"
                     disabled={!podeEnviar}
                     onClick={handleEnviar}
-                    style={{ flex: 2 }}
                   >
-                    {enviando ? 'Enviando relato...' : 'Enviar relato'}
+                    {enviando ? 'Enviando…' : 'Enviar relato'}
                   </button>
                 </div>
-              </section>
+              </>
             )}
           </>
+        )}
+
+        {passo === 1 && !protocoloGerado && (
+          <footer className="cidadao-rodape">
+            <span>Piloto Calçada, Salvador</span>
+            <Link href="/">Ver mapa da Calçada</Link>
+          </footer>
         )}
       </main>
     </div>

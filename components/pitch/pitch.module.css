@@ -52,15 +52,15 @@
 .brandMark {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 0.92rem;
-  color: #ffffff;
-  letter-spacing: -0.02em;
+  display: block;
+  flex-shrink: 0;
+}
+
+.fechoLogo {
+  width: clamp(220px, 28vw, 380px);
+  height: auto;
+  margin: 0 auto 8px;
+  display: block;
 }
 
 .brandText {
