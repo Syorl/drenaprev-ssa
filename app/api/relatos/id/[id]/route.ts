@@ -1,12 +1,10 @@
 import { unstable_rethrow } from 'next/navigation';
-import type { NextRequest } from 'next/server';
-import { atualizarRelato, type StatusRelato } from '@/lib/db';
 import { ehGestor } from '@/lib/auth';
+import { atualizarRelato, type StatusRelato } from '@/lib/db';
 
 const STATUS: readonly StatusRelato[] = ['valido', 'invalidado'];
 
-
-export async function PATCH(request: NextRequest, contexto: { params: Promise<{ id: string }> }) {
+export async function PATCH(request: Request, contexto: { params: Promise<{ id: string }> }) {
   if (!(await ehGestor())) return Response.json({ erro: 'Acesso só para o gestor.' }, { status: 401 });
   const { id: idTxt } = await contexto.params;
   const id = Number(idTxt);
