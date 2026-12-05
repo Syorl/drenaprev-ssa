@@ -1,6 +1,7 @@
 # DrenaPrev SSA — Roteiro do Pitch (3 minutos)
 
-- **Rota da apresentação:** `/pitch` (no próprio app Next.js)
+- **URL de produção:** `https://drenaprev-ssa.vercel.app`
+- **Rota da apresentação:** `https://drenaprev-ssa.vercel.app/pitch`
 - **Atalhos no teclado:**
   - `→` / `Espaço` / `PageDown`: próximo slide (ou deslizar para a esquerda no toque)
   - `←` / `PageUp`: slide anterior (ou deslizar para a direita no toque)
@@ -9,6 +10,16 @@
   - `T`: exibir/pausar cronômetro regressivo discreto de 3 minutos (duplo clique zera)
   - `Q`: abrir/fechar o **slide extra escondido** com respostas às perguntas duras da banca (`Esc` também volta)
 - **Regra de ouro:** falar com transparência que os 40 pontos na Calçada são dados simulados (faixa amarela sempre visível) e que a previsão de chuva é real (Open-Meteo). Não fazer nenhuma afirmação fora do escopo do piloto.
+
+---
+
+## Checklist — 10 minutos antes de subir ao palco
+
+1. **Conferir o link e o projetor em tela cheia (`F`):** abrir `https://drenaprev-ssa.vercel.app/pitch` no navegador do notebook da apresentação, colocar em tela cheia (`F`) e passar pelos 7 slides para confirmar que nada corta na resolução do projetor (testado em 1280×720, 1366×768 e 1920×1080).
+2. **Testar o QR Code do Slide 3 a 3 metros:** apontar a câmera de um celular a ~3 m da tela/projetor no Slide 3 e verificar se abre `https://drenaprev-ssa.vercel.app/relatar` sem travar.
+3. **Deixar o mapa (`/`) pré-aberto e com o estado limpo da demo:** abrir `/` em uma segunda aba, conferir se `0 mm` mostra `0` críticos e `40 mm + 1 equipe` mostra `18` críticos, `12` cobertos e `6` descobertos, e verificar se o **Ponto 17** está em atenção (nota `60`, sem relato prévio).
+4. **Fazer login do gestor com antecedência (se for mostrar `/campo` ou validação):** autenticar em `/login` com `GESTOR_SENHA` na mesma janela do navegador — necessário para aprovar relatos em `/gestor/relatos` e obrigatório para fechar ponto em `/campo` estando longe da Calçada (>50 m do ponto, exigindo também justificativa).
+5. **Combinar a participação do jurado e silenciar notificações:** ativar modo *Não Perturbe* no notebook, manter a aba `/pitch` no Slide 1 com o timer pronto (`T`), e alinhar a instrução exata para o jurado no Slide 3: tocar no **Ponto 17** no mapa e escolher **Lixo ou folhas**.
 
 ---
 
@@ -49,18 +60,20 @@
 
 ### Slide 3 — Demo ao vivo (`0:45 – 1:45` · 60 s)
 
-**Na tela:** QR Code apontando para `/relatar`, link direto para abrir o mapa (`/`) em nova aba e os 4 passos da demo.
+**Na tela:** QR Code grande apontando para `/relatar`, link direto para abrir o mapa (`/`) em nova aba e os 4 passos da demo.
 
 > **Fala na transição (`0:45 – 0:55`, 10 s):**
-> "Em vez de ficar só no slide, vamos ver funcionando. Quem estiver na banca pode apontar a câmera para este QR code e mandar um relato sem login — enquanto eu abro o mapa do gestor."
+> "Em vez de ficar só no slide, vamos ver funcionando. Quem estiver na banca pode apontar a câmera para este QR code — sem login. Como estamos fora da Calçada, o app avisa que você está fora da área do piloto e deixa tocar direto no mapa: **toque no Ponto 17, tire qualquer foto e escolha 'Lixo ou folhas'** — enquanto eu abro o mapa do gestor."
 >
 > *(Clicar em **Abrir mapa do gestor (/) ↗** — abre em nova aba para manter `/pitch` pronto no `Ctrl+Tab`.)*
 
 > **Roteiro no mapa ao vivo (`0:55 – 1:45`, 50 s):**
-> 1. **Abertura (10 s):** "Aqui estão 40 pontos simulados na Calçada — sempre sinalizados na faixa amarela. O simulador já nasce com a previsão real de hoje via Open-Meteo. Sem chuva, 0 mm, nenhum ponto fica vermelho."
-> 2. **40 mm + 1 equipe (15 s):** "Quando colocamos 40 mm em 24 horas, sobem **18 pontos críticos**. Com **1 equipe** — capacidade de 12 pontos no turno — o mapa traça a rota dos 12 mais urgentes e deixa **6 descobertos** pulsando em vermelho. O que fica de fora não some."
-> 3. **Relato no Ponto 17 (15 s):** "Agora entra o relato do cidadão pelo celular: foto de lixo no **Ponto 17**, que estava em atenção com nota 60. Ele sobe para **75**, vira crítico, e os descobertos sobem para **7**."
+> 1. **Abertura (10 s):** "Aqui estão 40 pontos simulados na Calçada — sempre sinalizados na faixa amarela. O simulador já abre com a previsão real de hoje via Open-Meteo. Com 0 mm, nenhum ponto fica vermelho."
+> 2. **40 mm + 1 equipe (15 s):** "Quando simulamos 40 mm em 24 horas, sobem **18 pontos críticos**. Com **1 equipe** — capacidade de 12 pontos no turno — o mapa traça a rota dos 12 mais urgentes e deixa **6 descobertos** pulsando em vermelho. O que fica de fora não some."
+> 3. **Relato do jurado no Ponto 17 (15 s):** "Assim que chega o relato de **lixo no Ponto 17** — que o jurado marcou tocando no mapa em `/relatar` — ele sai de atenção (nota **60**) para crítico (nota **75**), e os descobertos sobem para **7**."
 > 4. **+1 equipe (10 s):** "E aqui está a decisão para o gestor: no bloco **+1 equipe**, passar de 1 para 2 equipes cobre todos os **19 críticos** e zera os descobertos antes da chuva cair."
+>
+> *(Opcional, só se a banca pedir para ver fechamento em `/campo` durante o Q&A: lembrar que, estando fora do raio de 50 m do ponto, a tela `/campo` exige o **gestor logado** e uma **justificativa** escrita junto com a foto do depois — justamente para impedir fechamento falso à distância.)*
 >
 > *(Voltar para a aba `/pitch` e apertar `→` para o Slide 4.)*
 
@@ -109,12 +122,14 @@
 1. **Isso substitui a Seman, Limpurb ou Codesal?**
    Não. Ordena a rotina preventiva antes da chuva, usando as equipes existentes e deixando visível o limite de capacidade.
 2. **Sem login no relato do cidadão, não vira spam ou foto falsa?**
-   Um dispositivo confirma cada ponto no máximo 1 vez por dia (cookie); relatos a ≤30 m sugerem o ponto existente; o gestor valida/invalida com senha e nenhuma foto vai a público antes de aprovada.
+   Um dispositivo confirma cada ponto no máximo 1 vez por dia (cookie); relatos a ≤30 m sugerem o ponto existente (e quem está fora da área do piloto seleciona o ponto tocando no mapa); o gestor valida/invalida com senha e nenhuma foto vai a público antes de aprovada.
 3. **Os dados mostrados são reais?**
    Os 40 pontos e o histórico na Calçada são dados simulados (sempre sinalizados na faixa da tela). A previsão de chuva (maior acumulado em 24h nas próximas 48h) é real via Open-Meteo.
 4. **De onde vieram os pesos 35 / 30 / 25 / 10?**
    São hipóteses iniciais transparentes em `lib/indice.ts`, ajustáveis pelo gestor conforme o piloto gera dados reais. Cada ponto mostra o cálculo linha a linha.
 5. **E foto de rua alagada ou grade quebrada?**
    Rua alagada marca bocas de lobo a até 100 m como *"para verificação"* (com aviso fixo para não entrar na água). Grade quebrada vai para a fila separada de reparo estrutural, fora da rota de limpeza.
-6. **Precisa de sensores IoT ou infraestrutura pesada?**
+6. **Como evitar fechamento falso em campo sem estar no ponto?**
+   Na tela `/campo`, o fechamento com foto do depois só libera direto quando a equipe está a até **50 m** do ponto. **Longe do local**, o sistema bloqueia o envio comum e exige **gestor logado** (`GESTOR_SENHA`) **e justificativa registrada**.
+7. **Precisa de sensores IoT ou infraestrutura pesada?**
    Não. Roda em navegador e celular (foto redimensionada em canvas para até 1280 px JPEG, removendo EXIF/GPS). O piloto testa o fluxo na Calçada com 3 indicadores antes de escalar.
