@@ -18,10 +18,10 @@ import styles from './MapaSeletorLocal.module.css';
 const CENTRO_CALCADA: [number, number] = [CENTRO_MAPA.lat, CENTRO_MAPA.lng];
 
 const COR_HEX: Record<Cor, string> = {
-  critico: '#d93025',
-  atencao: '#e37400',
-  controlado: '#188038',
-  reparo: '#9334e6',
+  critico: 'var(--cor-critico)',
+  atencao: 'var(--cor-atencao)',
+  controlado: 'var(--cor-controlado)',
+  reparo: 'var(--cor-reparo)',
 };
 
 export interface PontoMapaSeletor {
@@ -44,7 +44,7 @@ export interface MapaSeletorLocalProps {
 
 // Pino do local marcado: cor da marca (água) com anel branco.
 const iconePino = L.divIcon({
-  html: `<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;"><div style="width:18px;height:18px;border-radius:50%;background:#0b57d0;border:2px solid #ffffff;box-shadow:0 0 0 1px #0b57d0;"></div></div>`,
+  html: `<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;"><div style="width:18px;height:18px;border-radius:50%;background:var(--marca-agua);border:2px solid var(--bg-surface);outline:1px solid var(--marca-agua);"></div></div>`,
   className: '',
   iconSize: [48, 48],
   iconAnchor: [24, 24],
@@ -58,16 +58,14 @@ function criarIconePontoSeletor(
   cor: Cor | undefined,
   selecionado: boolean
 ): L.DivIcon {
-  const bg = selecionado ? '#0b57d0' : cor ? COR_HEX[cor] : '#041e49';
+  const bg = selecionado ? 'var(--marca-agua)' : cor ? COR_HEX[cor] : 'var(--text-primary)';
   const tamanho = selecionado ? 32 : 28;
-  const borda = '2px solid #ffffff';
-  const sombra = selecionado
-    ? '0 0 0 2px #0b57d0'
-    : '0 1px 2px rgba(60, 64, 67, 0.06)';
+  const borda = '2px solid var(--bg-surface)';
+  const contorno = selecionado ? 'outline:2px solid var(--marca-agua);' : '';
 
   const area = Math.max(AREA_TOQUE, tamanho);
   return L.divIcon({
-    html: `<div style="width:${area}px;height:${area}px;display:flex;align-items:center;justify-content:center;"><div style="width:${tamanho}px;height:${tamanho}px;border-radius:50%;background:${bg};border:${borda};box-shadow:${sombra};color:#ffffff;font-weight:500;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-numero),monospace;">${id}</div></div>`,
+    html: `<div style="width:${area}px;height:${area}px;display:flex;align-items:center;justify-content:center;"><div style="width:${tamanho}px;height:${tamanho}px;border-radius:50%;background:${bg};border:${borda};${contorno}color:var(--bg-surface);font-weight:500;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-numero),monospace;">${id}</div></div>`,
     className: '',
     iconSize: [area, area],
     iconAnchor: [area / 2, area / 2],
@@ -142,8 +140,9 @@ export default function MapaSeletorLocalLeaflet({
         style={{ width: '100%', height: '100%' }}
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
         />
         <OuvinteClique onSelecionar={onSelecionar} />
         <CentralizarSeMudar local={local} pontos={pontos} />

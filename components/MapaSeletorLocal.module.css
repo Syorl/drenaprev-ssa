@@ -2,17 +2,17 @@
   width: 100%;
   height: min(46dvh, 380px);
   min-height: 240px;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
-  border: 1px solid #e0e3e7;
-  background: #f6f8fc;
-  color: #444746;
+  border: 1px solid var(--border-color);
+  background: var(--bg-app);
+  color: var(--text-secondary);
   font-weight: 500;
   isolation: isolate;
 }
 
 .esqueleto {
-  background: #e8eaed;
+  background: var(--border-color);
 }
 
 .mapa :global(.leaflet-container) {
@@ -30,7 +30,7 @@
 }
 
 .mapa :global(.leaflet-control-zoom) {
-  border: 1px solid #e0e3e7;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   overflow: hidden;
 }
