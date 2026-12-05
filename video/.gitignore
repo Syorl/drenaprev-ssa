@@ -1,0 +1,3 @@
+# video/out e video/node_modules — o mp4 e as dependências ficam fora do git
+out/
+node_modules/
