@@ -98,7 +98,7 @@ export function FechamentoCampo() {
   const idValido = Number.isInteger(pontoId) && pontoId > 0;
 
   const [ponto, setPonto] = useState<PontoAvaliado | null>(null);
-  const [carregando, setCarregando] = useState(true);
+  const [carregando, setCarregando] = useState(idValido);
   const [usandoMockPonto, setUsandoMockPonto] = useState(false);
 
   const [foto, setFoto] = useState<FotoProcessada | null>(null);
@@ -166,15 +166,11 @@ export function FechamentoCampo() {
   }, []);
 
   useEffect(() => {
-    if (!idValido) {
-      setCarregando(false);
-      return;
-    }
+    if (!idValido) return;
 
     let ativo = true;
 
     async function carregarPonto() {
-      setCarregando(true);
       try {
         const res = await fetch('/api/pontos?chuva=40&mare=0', {
           cache: 'no-store',
@@ -213,11 +209,33 @@ export function FechamentoCampo() {
     };
   }, [idValido, pontoId]);
 
-  // Tenta capturar GPS automaticamente ao abrir no celular
+  // Tenta capturar GPS automaticamente ao abrir no celular (callbacks assíncronos)
   useEffect(() => {
     if (!idValido) return;
-    capturarGps();
-  }, [idValido, capturarGps]);
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+
+    let ativo = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (!ativo) return;
+        setGps({
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+          precisaoM: Number.isFinite(pos.coords.accuracy)
+            ? Math.round(pos.coords.accuracy)
+            : undefined,
+        });
+      },
+      () => {
+        // Sem erro bloqueante na tentativa automática; usuário pode acionar o botão
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+    );
+
+    return () => {
+      ativo = false;
+    };
+  }, [idValido]);
 
   const distanciaCalculadaM =
     ponto && gps ? Math.round(distanciaM(gps, ponto)) : null;
