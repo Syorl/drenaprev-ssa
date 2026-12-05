@@ -1,0 +1,162 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import QRCode from 'qrcode';
+import styles from './pitch.module.css';
+
+interface SlideQrDemoProps {
+  criticosBase: number;
+  cobertos1Equipe: number;
+  descobertos1Equipe: number;
+  descobertosComRelato: number;
+  criticosComRelato: number;
+}
+
+export function SlideQrDemo({
+  criticosBase,
+  cobertos1Equipe,
+  descobertos1Equipe,
+  descobertosComRelato,
+  criticosComRelato,
+}: SlideQrDemoProps) {
+  const [urlRelatar, setUrlRelatar] = useState<string>('');
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+    const destino = `${window.location.origin}/relatar`;
+
+    QRCode.toDataURL(destino, {
+      width: 320,
+      margin: 2,
+      color: {
+        dark: '#0f172a',
+        light: '#ffffff',
+      },
+      errorCorrectionLevel: 'M',
+    })
+      .then((dataUrl) => {
+        if (!ativo) return;
+        setUrlRelatar(destino);
+        setQrDataUrl(dataUrl);
+      })
+      .catch(() => {
+        if (!ativo) return;
+        setUrlRelatar(destino);
+        setErro('Não foi possível gerar o QR Code.');
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  return (
+    <div className={styles.slideInner}>
+      <div>
+        <div className={styles.kicker}>03 · Demo ao vivo</div>
+        <h1 className={`${styles.headline} ${styles.headlineWide}`}>
+          Veja no mapa — e envie um relato agora.
+        </h1>
+      </div>
+
+      <div className={styles.demoLayout}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <ol className={styles.stepList}>
+            <li className={styles.stepItem}>
+              <span className={styles.stepBadge}>1</span>
+              <span>
+                <strong>Previsão real (Open-Meteo)</strong> na abertura e simulação de{' '}
+                <strong>40 mm/24h</strong>: <strong>{criticosBase} críticos</strong> na
+                Calçada (com 0 mm, nenhum vermelho).
+              </span>
+            </li>
+            <li className={styles.stepItem}>
+              <span className={styles.stepBadge}>2</span>
+              <span>
+                Com <strong>1 equipe</strong> (capacidade 12):{' '}
+                <strong>{cobertos1Equipe} cobertos</strong> na rota e{' '}
+                <strong className={styles.accentRed}>
+                  {descobertos1Equipe} descobertos
+                </strong>{' '}
+                em destaque no mapa.
+              </span>
+            </li>
+            <li className={styles.stepItem}>
+              <span className={styles.stepBadge}>3</span>
+              <span>
+                <strong>Foto de lixo no Ponto 17</strong> via celular: nota sobe de{' '}
+                <strong>60 → 75</strong> e descobertos passam para{' '}
+                <strong className={styles.accentRed}>{descobertosComRelato}</strong>.
+              </span>
+            </li>
+            <li className={styles.stepItem}>
+              <span className={styles.stepBadge}>4</span>
+              <span>
+                Simulação de <strong>+1 equipe (2 equipes)</strong>: todos os{' '}
+                <strong className={styles.accentGreen}>
+                  {criticosComRelato} críticos cobertos
+                </strong>
+                , 0 descobertos.
+              </span>
+            </li>
+          </ol>
+
+          <div className={styles.actionRow}>
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.btnPrimary}
+            >
+              Abrir mapa do gestor (/) ↗
+            </Link>
+            <Link
+              href="/qr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.btnSecondary}
+            >
+              QR em tela cheia (/qr) ↗
+            </Link>
+          </div>
+        </div>
+
+        <div className={styles.qrPanel}>
+          <div className={styles.qrTitle}>Aponte a câmera para relatar</div>
+          {qrDataUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qrDataUrl}
+              alt="QR Code para abrir /relatar no celular"
+              width={260}
+              height={260}
+              className={styles.qrImage}
+            />
+          ) : erro ? (
+            <p style={{ color: '#991b1b', fontWeight: 700 }}>{erro}</p>
+          ) : (
+            <div className={styles.qrPlaceholder}>Gerando QR...</div>
+          )}
+
+          {urlRelatar && (
+            <Link
+              href="/relatar"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.qrUrl}
+            >
+              {urlRelatar}
+            </Link>
+          )}
+
+          <div className={styles.qrWarning}>
+            Sem login · protocolo imediato · Não entre na água nem se arrisque pela foto.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
