@@ -1311,6 +1311,28 @@ button {
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 374px) {
+  .cidadao-topo {
+    gap: 8px;
+  }
+
+  .marca-lockup {
+    font-size: 1.0625rem;
+    gap: 6px;
+  }
+
+  .marca-lockup img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .selo-simulado {
+    font-size: 0.75rem;
+    padding: 5px 8px;
+  }
 }
 
 .selo-simulado::before {
