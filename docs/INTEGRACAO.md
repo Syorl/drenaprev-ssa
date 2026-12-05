@@ -4,7 +4,7 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 
 ## Branches a integrar (origin)
 
-`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`, `Syorl/video-grok`.
+`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`, `Syorl/video-grok`, `Syorl/qa-grok`.
 
 ## Ciclo (a cada ~5 min, até 03h30)
 
@@ -27,6 +27,7 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 | back-grok-campo | app/api/execucoes, app/api/indicadores, db/execucoes.sql, README.md |
 | design-opus | app/globals.css, app/layout.tsx, app/manifest.ts, public/, app/relatar, app/protocolo, app/qr, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, app/pitch e components/pitch (logo), scripts/ (ícones), service worker. Também o visual do painel do gestor: app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto, Contadores. No package.json e no package-lock.json, só pode acrescentar `motion` e `lucide-react` |
 | video-grok | só `video/` (projeto Remotion separado, com package.json próprio). Não altera o app |
+| qa-grok | só `docs/QA.md`. Pode juntar sempre, inclusive depois das 03h30 |
 
 Conflito entre design-opus e outro agente em arquivo visual: prefira a versão do design-opus para CSS e a do outro agente para lógica; se não der para separar, BLOQUEIO.
 
@@ -34,18 +35,21 @@ Exceção no painel do gestor: em conflito com `front-antigravity` em app/page.t
 
 `video-grok` só entra se não mexer fora de `video/` e se `npm run build` do app continuar passando. Fora de `video/`, ou se o build do app falhar: não junte (ou desfaça o merge local) e registre BLOQUEIO.
 
+`qa-grok` só mexe em `docs/QA.md` e pode ser juntada sempre, inclusive depois das 03h30. Se mexer em outro arquivo, NÃO junte e registre BLOQUEIO.
+
 ## Regras duras
 
 - Nunca rode `npm run seed` antes das 04h30. Nunca crie relatos no banco (é o de produção).
 - Nunca use `git push --force`, nunca reescreva o histórico do master.
-- Depois das 03h30: só junte correção de bug (commits `fix:`), nada de funcionalidade nova.
+- Depois das 03h30: só junte correção de bug (commits `fix:`), nada de funcionalidade nova. Exceção: `qa-grok`, só `docs/QA.md`, entra sempre.
 
 ## 04h30 — preparação final
 
 1. `npm run seed` (deve imprimir "40 pontos").
 2. `npm run checar-demo -- https://drenaprev-ssa.vercel.app`: 7 OK.
 3. Abra no navegador `/`, `/relatar`, `/pitch`, `/relatorio` e confirme que carregam.
-4. Escreva `PRONTO` na primeira linha de `docs/STATUS.md`, commit e push.
+4. Leia `docs/QA.md`. Se houver linha `CRITICO:`, confira se o dono citado já corrigiu e se essa correção já está no master. Se ainda estiver aberto, não escreva `PRONTO`.
+5. Escreva `PRONTO` na primeira linha de `docs/STATUS.md`, commit e push.
 
 ## Como chamar o coordenador
 
