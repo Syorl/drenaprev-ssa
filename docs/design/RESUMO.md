@@ -38,6 +38,21 @@ Atkinson Hyperlegible Mono só nos protocolos (zero cortado, não confunde com O
 - Verificado no Edge (CDP): `installabilityErrors: []`, SW ativo e controlando a página,
   e com o servidor derrubado a navegação mostra `offline.html`.
 
+## Painel do gestor (/) — tema escuro com vidro
+- Só dentro de `.gestor-shell` (telas do cidadão seguem claras). Fundo azul-petróleo em
+  gradiente, cartões translúcidos com blur, cantos de 20–24 px, botões em pílula, ícones lucide.
+- `components/painel/NumeroAnimado.tsx` (motion): contagem animada quando o número muda
+  (0 → 18 críticos, 6 → 7 descobertos) e pulso no cartão de descobertos. O valor final fica em
+  `data-valor` e `aria-label`; os `data-testid` continuam nos mesmos contadores.
+- Painel do ponto entra deslizando (AnimatePresence); cartões sobem 3 px no hover; botões
+  encolhem 3% no toque. `MotionConfig reducedMotion="user"` + CSS desligam tudo com
+  "reduzir movimento".
+- Só os tiles do mapa ganham filtro (`saturate .7, brightness .86`); os pontos ficam nítidos.
+- Celular (<= 760 px): mapa ocupa a tela, simulador vira folha inferior (alça com
+  "Simulador · 40 mm · 1 equipe"), cabeçalho só com ícones, contadores em 3 colunas.
+- Conferido depois de cada build: 40 mm + 1 equipe = 18/12/6 (e 2 equipes = 18/18/0).
+- Prints: `docs/design/prints/painel/desktop-*.png` e `celular-*.png`.
+
 ## Prints
 - Antes (produção): `docs/design/prints/antes/`
 - Depois 390 px: `docs/design/prints/depois/depois-*.png`
