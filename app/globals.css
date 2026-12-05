@@ -1338,14 +1338,16 @@ button {
 }
 
 .cidadao-topo {
-  background: var(--marca-baia);
-  color: #ffffff;
-  padding: calc(10px + var(--safe-top)) calc(16px + var(--safe-right)) 10px
+  background: #ffffff;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  padding: calc(8px + var(--safe-top)) calc(16px + var(--safe-right)) 8px
     calc(16px + var(--safe-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 64px;
 }
 
 .marca-lockup {
@@ -1367,7 +1369,7 @@ button {
 }
 
 .marca-lockup b {
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .marca-lockup span {
@@ -1378,12 +1380,12 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--sinal-simulado);
-  color: #422006;
+  background: #fef7e0;
+  color: #5f4b00;
   border-radius: 999px;
   padding: 5px 10px;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
@@ -1420,8 +1422,8 @@ button {
 }
 
 .aviso-seguranca {
-  background: #b42318;
-  color: #ffffff;
+  background: #fce8e6;
+  color: #d93025;
   padding: 9px calc(16px + var(--safe-right)) 9px calc(16px + var(--safe-left));
   font-size: 0.9375rem;
   font-weight: 700;
@@ -1454,8 +1456,8 @@ button {
 }
 
 .cidadao-cabecalho h1 {
-  font-size: 1.625rem;
-  font-weight: 800;
+  font-size: 1.375rem;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.015em;
   color: var(--marca-baia);
@@ -1482,8 +1484,8 @@ button {
 }
 
 .cidadao-card h2 {
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: 1.125rem;
+  font-weight: 500;
   line-height: 1.25;
   color: var(--marca-baia);
 }
@@ -1517,9 +1519,9 @@ button {
 }
 
 .passo-pill.ativo {
-  border-top-color: var(--marca-baia);
-  color: var(--marca-baia);
-  font-weight: 800;
+  border-top-color: var(--marca-agua);
+  color: var(--nav-ativa-texto);
+  font-weight: 500;
 }
 
 /* Opções grandes (tipo, condição, nível da água) */
@@ -1528,8 +1530,8 @@ button {
   min-height: 72px;
   text-align: left;
   padding: 14px 16px;
-  border-radius: 14px;
-  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
   background: #ffffff;
   color: var(--text-primary);
   display: flex;
@@ -1548,8 +1550,9 @@ button {
 }
 
 .opcao-grande.selecionada {
-  border-color: var(--marca-agua);
-  background: #e6f2f8;
+  border-color: transparent;
+  background: var(--nav-ativa-bg);
+  color: var(--nav-ativa-texto);
 }
 
 .opcao-texto {
@@ -1561,8 +1564,8 @@ button {
 }
 
 .opcao-titulo {
-  font-size: 1.0625rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -1633,9 +1636,9 @@ button {
   width: 100%;
   min-height: 52px;
   padding: 12px 18px;
-  border-radius: var(--radius-md);
-  font-size: 1.0625rem;
-  font-weight: 800;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
   line-height: 1.2;
   display: inline-flex;
   align-items: center;
@@ -1645,7 +1648,7 @@ button {
 }
 
 .btn-primario {
-  border: 2px solid var(--marca-agua);
+  border: none;
   background: var(--marca-agua);
   color: #ffffff;
 }
@@ -1663,9 +1666,9 @@ button {
 }
 
 .btn-secundario {
-  border: 2px solid var(--border-color);
+  border: 1px solid var(--border-color);
   background: #ffffff;
-  color: var(--marca-baia);
+  color: var(--text-primary);
 }
 
 .btn-secundario:hover:not(:disabled) {
@@ -1741,9 +1744,7 @@ button {
   padding: 12px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom))
     calc(16px + var(--safe-left));
   margin-top: auto;
-  background: rgba(238, 243, 246, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: #ffffff;
   border-top: 1px solid var(--border-color);
   display: flex;
   gap: 10px;
@@ -2315,6 +2316,280 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .icone-girando {
     animation: none;
+  }
+
+  .folha-simulador {
+    transition: none;
+  }
+}
+
+/* Botão flutuante só no celular. No desktop o "Enviar relato" fica na coluna. */
+.btn-relatar-fab {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .gestor-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .gestor-shell .faixa-simulado {
+    padding: 6px 12px;
+  }
+
+  .gestor-shell .faixa-simulado-sub {
+    display: none;
+  }
+
+  .gestor-shell .gestor-header {
+    min-height: 56px;
+    padding: 4px 8px 4px 12px;
+    flex-wrap: nowrap;
+  }
+
+  .gestor-shell .gestor-brand p,
+  .gestor-shell .rotulo-nav,
+  .gestor-shell .btn-nav-so-desktop,
+  .gestor-shell .btn-escrever {
+    display: none;
+  }
+
+  .gestor-shell .folha-simulador.aberta .btn-escrever {
+    display: inline-flex;
+    margin: 4px 12px 8px;
+  }
+
+  .gestor-shell:has(.folha-simulador.aberta) .btn-relatar-fab {
+    display: none;
+  }
+
+  .gestor-shell .gestor-brand h1 {
+    font-size: 1.125rem;
+  }
+
+  .gestor-shell .gestor-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .gestor-shell .gestor-nav {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .gestor-shell .btn-nav {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .gestor-shell .contadores-bar {
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .gestor-shell .contadores-principais {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .gestor-shell .contador-card {
+    min-height: 40px;
+    padding: 4px 10px;
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .gestor-shell .contador-icone,
+  .gestor-shell .contador-sub {
+    display: none;
+  }
+
+  .gestor-shell .contador-valor {
+    font-size: 1.125rem;
+  }
+
+  .gestor-shell .contadores-secundarios {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+
+  .gestor-shell .pill-status {
+    min-height: 32px;
+    justify-content: center;
+    padding: 0 6px;
+    min-width: 0;
+  }
+
+  .gestor-shell .gestor-main {
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .gestor-shell .gestor-leitura-corpo {
+    padding: 0;
+    gap: 0;
+  }
+
+  .gestor-shell .mapa-container-wrap {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  .folha-simulador {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 650;
+    width: auto;
+    max-width: none;
+    height: min(78dvh, 640px);
+    border-radius: 16px 16px 0 0;
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    background: #ffffff;
+    box-shadow: 0 -1px 3px rgba(60, 64, 67, 0.07);
+    transform: translateY(calc(100% - 64px - var(--safe-bottom)));
+    transition: transform 0.2s ease;
+  }
+
+  .folha-simulador.aberta {
+    transform: translateY(0);
+  }
+
+  .folha-alca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 64px;
+    padding: 8px 16px calc(8px + var(--safe-bottom));
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .folha-alca-barra {
+    width: 32px;
+    height: 4px;
+    border-radius: 999px;
+    background: #c4c7c5;
+  }
+
+  .folha-alca-linha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .folha-alca-linha > span {
+    flex: 1;
+    text-align: left;
+  }
+
+  .folha-alca-linha svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .folha-alca-seta {
+    transition: transform 0.2s ease;
+  }
+
+  .folha-simulador.aberta .folha-alca-seta {
+    transform: rotate(180deg);
+  }
+
+  .folha-simulador.aberta .folha-alca {
+    padding-bottom: 8px;
+  }
+
+  .gestor-shell .simulador-sidebar {
+    padding: 0 12px calc(16px + var(--safe-bottom));
+    border-top: none;
+  }
+
+  .gestor-shell .btn-atalho,
+  .gestor-shell .btn-equipe,
+  .gestor-shell .btn-previsao,
+  .gestor-shell .btn-mais-equipe,
+  .gestor-shell .curva-linha,
+  .gestor-shell .item-ponto-btn,
+  .gestor-shell .toggle-mare,
+  .gestor-shell .btn-fechar {
+    min-height: 48px;
+  }
+
+  .gestor-shell .painel-ponto {
+    position: fixed;
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(72px + var(--safe-bottom));
+    width: auto;
+    max-width: none;
+    max-height: 68dvh;
+    z-index: 700;
+  }
+
+  .btn-relatar-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    right: calc(16px + var(--safe-right));
+    bottom: calc(80px + var(--safe-bottom));
+    z-index: 660;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--compose-bg);
+    color: var(--nav-ativa-texto);
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-relatar-fab svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mapa-legenda,
+  .mapa-legenda.com-painel-aberto {
+    left: 8px;
+    right: 132px;
+    bottom: 76px;
+    max-width: none;
+  }
+
+  .gestor-shell .leaflet-control-zoom a,
+  .gestor-shell .leaflet-touch .leaflet-control-zoom a {
+    width: 48px;
+    height: 48px;
+    line-height: 48px;
+    font-size: 22px;
   }
 }
 

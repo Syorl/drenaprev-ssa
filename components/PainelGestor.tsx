@@ -388,6 +388,11 @@ export function PainelGestor() {
           </div>
         </div>
       </main>
+
+      <Link href="/relatar" className="btn-relatar-fab">
+        <Camera aria-hidden="true" />
+        Relatar
+      </Link>
     </div>
     </MotionConfig>
   );
