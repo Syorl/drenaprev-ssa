@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direção 2 — Editorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Public+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#fbfbfa;--texto:#1a1a1a;--texto-2:#62615d;--linha:#dcdad5;--acao:#0b57d0;
+--critico:#d93025;--atencao:#e37400;--controlado:#188038;--reparo:#9334e6}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.55 "Public Sans",system-ui,sans-serif;color:var(--texto);background:var(--fundo)}
+.wrap{display:grid;grid-template-columns:minmax(360px,440px) 1fr;height:100vh}
+.texto{padding:40px 40px 24px;display:flex;flex-direction:column;gap:24px;overflow:auto}
+.marca{font-size:14px;color:var(--texto-2)}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:40px;line-height:1.15;letter-spacing:-.01em}
+h1 .n{color:var(--critico)}
+.lead{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.6;color:var(--texto-2);max-width:34ch}
+.cen{border-top:1px solid var(--linha);padding-top:16px;display:grid;gap:12px;font-size:15px}
+.cen div{display:flex;justify-content:space-between;align-items:baseline}
+.cen b{font-weight:500}
+input[type=range]{width:100%;accent-color:var(--acao)}
+a.acao{color:var(--acao);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.mapa{position:relative;border-left:1px solid var(--linha)}
+.legenda{position:absolute;right:16px;bottom:16px;background:var(--fundo);padding:8px 12px;font-size:14px;display:flex;gap:16px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+small{font-size:12px;color:var(--texto-2);margin-top:auto}
+@media (max-width:600px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 50vh;height:auto}.texto{padding:24px 16px}h1{font-size:30px}.mapa{border:0;border-top:1px solid var(--linha);order:-1;height:50vh}.legenda{left:8px;right:8px;font-size:12px;gap:10px}}
+</style></head><body><div class="wrap">
+<section class="texto">
+<p class="marca">DrenaPrev SSA, Calçada</p>
+<h1>Com 40 mm de chuva, <span class="n">18 bocas de lobo</span> precisam de limpeza antes.</h1>
+<p class="lead">Uma equipe cobre 12 delas hoje. Faltam 6. Com mais uma equipe, nenhuma fica de fora.</p>
+<div class="cen">
+<div><span>Chuva prevista em 24 h</span><b>40 mm</b></div><input type="range" value="40" max="60">
+<div><span>Equipes em campo</span><b>1</b></div>
+<div><span>Maré alta</span><b>Não</b></div>
+</div>
+<a class="acao" href="#">Enviar relato de boca de lobo</a>
+<small>Dados simulados, piloto Calçada</small>
+</section>
+<div class="mapa"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#eef0f2"/>
+<path d="M0 420 C120 380 160 300 140 0 L0 0Z" fill="#dbe4ea"/>
+<g stroke="#ffffff" stroke-width="10" fill="none"><path d="M160 600 L420 120 L800 60"/><path d="M300 0 L520 600"/><path d="M0 260 L800 380"/><path d="M600 0 L700 600"/></g>
+<polyline points="250,330 300,300 360,340 430,410 520,430 610,380 640,300 600,220" fill="none" stroke="#0b57d0" stroke-width="3"/>
+<g stroke="#fff" stroke-width="2.5">
+<circle cx="250" cy="330" r="10" fill="#d93025"/><circle cx="300" cy="300" r="10" fill="#d93025"/><circle cx="360" cy="340" r="10" fill="#d93025"/><circle cx="430" cy="410" r="10" fill="#d93025"/><circle cx="520" cy="430" r="10" fill="#d93025"/><circle cx="610" cy="380" r="10" fill="#d93025"/><circle cx="640" cy="300" r="10" fill="#d93025"/><circle cx="600" cy="220" r="10" fill="#d93025"/>
+<circle cx="480" cy="180" r="8" fill="#e37400"/><circle cx="330" cy="200" r="8" fill="#e37400"/><circle cx="380" cy="260" r="8" fill="#e37400"/><circle cx="560" cy="300" r="8" fill="#e37400"/><circle cx="700" cy="460" r="8" fill="#e37400"/>
+<circle cx="220" cy="420" r="7" fill="#188038"/><circle cx="460" cy="500" r="7" fill="#188038"/><circle cx="720" cy="200" r="7" fill="#188038"/><circle cx="400" cy="140" r="7" fill="#188038"/><circle cx="660" cy="520" r="7" fill="#188038"/>
+<circle cx="540" cy="160" r="7" fill="#9334e6"/>
+<circle cx="520" cy="290" r="13" fill="#e37400" stroke="#1f1f1f" stroke-width="3"/>
+</g></svg>
+
+<div class="legenda"><span><i style="background:var(--critico)"></i>Crítico</span><span><i style="background:var(--atencao)"></i>Atenção</span><span><i style="background:var(--controlado)"></i>Controlado</span><span><i style="background:var(--reparo)"></i>Reparo</span></div>
+</div></div></body></html>

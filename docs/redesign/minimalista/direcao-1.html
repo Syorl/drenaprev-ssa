@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direção 1 — O mapa é a tela</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#fff;--texto:#1b1f24;--texto-2:#5b6470;--linha:#e4e7eb;--acao:#0b57d0;
+--critico:#d93025;--atencao:#e37400;--controlado:#188038;--reparo:#9334e6}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 "Public Sans",system-ui,sans-serif;color:var(--texto);background:var(--fundo);height:100vh;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;align-items:baseline;gap:32px;padding:16px 24px;border-bottom:1px solid var(--linha)}
+header h1{font-size:18px;font-weight:600}
+.kpi{display:flex;gap:32px;margin-left:auto;align-items:baseline}
+.kpi b{font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--texto-2);margin-left:6px}
+.c{color:var(--critico)}
+header a{font-size:14px;color:var(--texto-2);text-decoration:none}
+main{display:grid;grid-template-columns:280px 1fr;min-height:0}
+aside{order:-1;padding:24px;border-right:1px solid var(--linha);display:flex;flex-direction:column;gap:32px;overflow:auto}
+.rot{font-size:14px;color:var(--texto-2);display:flex;justify-content:space-between}
+.rot strong{color:var(--texto);font-weight:600;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--acao);margin-top:8px}
+.seg{display:flex;border:1px solid var(--linha);border-radius:6px;margin-top:8px}
+.seg button{flex:1;padding:8px 0;border:0;background:none;font:inherit;font-size:14px;color:var(--texto-2)}
+.seg button[aria-pressed=true]{background:var(--texto);color:#fff;border-radius:5px}
+.btn{display:block;text-align:center;padding:12px;border-radius:6px;background:var(--acao);color:#fff;font-weight:500;text-decoration:none}
+.rodape{margin-top:auto;font-size:12px;color:var(--texto-2)}
+.mapa{position:relative;min-height:0}
+.legenda{position:absolute;left:16px;bottom:16px;background:#fff;padding:8px 12px;border-radius:6px;display:flex;gap:16px;font-size:14px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.painel{position:absolute;right:16px;top:16px;width:300px;background:#fff;border:1px solid var(--linha);border-radius:8px;padding:20px}
+.painel h2{font-size:20px;font-weight:600;line-height:1.2}
+.painel p{font-size:14px;color:var(--texto-2)}
+.nota{font-size:48px;font-weight:600;color:var(--atencao);line-height:1;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+.painel dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin-top:16px;font-size:14px;border-top:1px solid var(--linha);padding-top:16px}
+.painel dd{font-weight:500}
+@media (max-width:600px){main{grid-template-columns:1fr;grid-template-rows:1fr auto}aside{border:0;border-top:1px solid var(--linha);order:2;padding:16px;gap:16px}.kpi{gap:16px}.kpi b{font-size:22px}header{flex-wrap:wrap;gap:8px 16px;padding:12px 16px}.painel{display:none}.legenda{gap:10px;font-size:12px;left:8px;right:8px;bottom:8px}header a{display:none}.rodape{display:none}}
+</style></head><body>
+<header><h1>DrenaPrev SSA</h1>
+<div class="kpi"><div><b class="c">18</b><span>críticos</span></div><div><b>12</b><span>na rota</span></div><div><b class="c">6</b><span>descobertos</span></div></div>
+<a href="#">Entrar</a></header>
+<main>
+<div class="mapa"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#eef0f2"/>
+<path d="M0 420 C120 380 160 300 140 0 L0 0Z" fill="#dbe4ea"/>
+<g stroke="#ffffff" stroke-width="10" fill="none"><path d="M160 600 L420 120 L800 60"/><path d="M300 0 L520 600"/><path d="M0 260 L800 380"/><path d="M600 0 L700 600"/></g>
+<polyline points="250,330 300,300 360,340 430,410 520,430 610,380 640,300 600,220" fill="none" stroke="#0b57d0" stroke-width="3"/>
+<g stroke="#fff" stroke-width="2.5">
+<circle cx="250" cy="330" r="10" fill="#d93025"/><circle cx="300" cy="300" r="10" fill="#d93025"/><circle cx="360" cy="340" r="10" fill="#d93025"/><circle cx="430" cy="410" r="10" fill="#d93025"/><circle cx="520" cy="430" r="10" fill="#d93025"/><circle cx="610" cy="380" r="10" fill="#d93025"/><circle cx="640" cy="300" r="10" fill="#d93025"/><circle cx="600" cy="220" r="10" fill="#d93025"/>
+<circle cx="480" cy="180" r="8" fill="#e37400"/><circle cx="330" cy="200" r="8" fill="#e37400"/><circle cx="380" cy="260" r="8" fill="#e37400"/><circle cx="560" cy="300" r="8" fill="#e37400"/><circle cx="700" cy="460" r="8" fill="#e37400"/>
+<circle cx="220" cy="420" r="7" fill="#188038"/><circle cx="460" cy="500" r="7" fill="#188038"/><circle cx="720" cy="200" r="7" fill="#188038"/><circle cx="400" cy="140" r="7" fill="#188038"/><circle cx="660" cy="520" r="7" fill="#188038"/>
+<circle cx="540" cy="160" r="7" fill="#9334e6"/>
+<circle cx="520" cy="290" r="13" fill="#e37400" stroke="#1f1f1f" stroke-width="3"/>
+</g></svg>
+
+<div class="legenda"><span><i style="background:var(--critico)"></i>Crítico</span><span><i style="background:var(--atencao)"></i>Atenção</span><span><i style="background:var(--controlado)"></i>Controlado</span><span><i style="background:var(--reparo)"></i>Reparo</span></div>
+<div class="painel"><p>Rua Luiz Maria</p><h2>Ponto 17</h2><div class="nota">60</div><p>Atenção. Urgência de 0 a 100.</p>
+<dl><dt>Chuva prevista</dt><dd>+35</dd><dt>Histórico de alagamento</dt><dd>+20</dd><dt>Estado atual</dt><dd>+0</dd><dt>Tempo sem limpeza</dt><dd>+5</dd></dl></div>
+</div>
+<aside>
+<div><div class="rot">Chuva prevista em 24 h <strong>40 mm</strong></div><input type="range" value="40" max="60"></div>
+<div><div class="rot">Equipes</div><div class="seg"><button aria-pressed="true">1</button><button>2</button><button>3</button></div></div>
+<label class="rot">Maré alta <input type="checkbox"></label>
+<a class="btn" href="#">Enviar relato</a>
+<p class="rodape">Dados simulados, piloto Calçada</p>
+</aside></main></body></html>
