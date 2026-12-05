@@ -1,7 +1,7 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import {
   MapContainer,
@@ -86,10 +86,32 @@ function OuvinteClique({
 
 function CentralizarSeMudar({
   local,
+  pontos,
 }: {
   local: { lat: number; lng: number } | null;
+  pontos: PontoMapaSeletor[];
 }) {
   const map = useMap();
+  const enquadrouRef = useRef(false);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
+  useEffect(() => {
+    if (enquadrouRef.current || local || pontos.length === 0) return;
+    enquadrouRef.current = true;
+    const bounds = L.latLngBounds(
+      pontos.map((p) => [p.lat, p.lng] as [number, number])
+    );
+    map.fitBounds(bounds, { padding: [24, 24], maxZoom: 16 });
+  }, [map, local, pontos]);
+
   useEffect(() => {
     if (local) {
       map.setView([local.lat, local.lng], Math.max(map.getZoom(), 16));
@@ -126,7 +148,7 @@ export default function MapaSeletorLocalLeaflet({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <OuvinteClique onSelecionar={onSelecionar} />
-        <CentralizarSeMudar local={local} />
+        <CentralizarSeMudar local={local} pontos={pontos} />
 
         {/* Pontos da Calçada visíveis e tocáveis */}
         {pontos.map((p) => {

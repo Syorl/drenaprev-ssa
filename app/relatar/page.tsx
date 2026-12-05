@@ -604,7 +604,12 @@ export default function RelatarPage() {
                     className="btn-atalho"
                     onClick={pedirGps}
                     disabled={buscandoGps}
-                    style={{ padding: '6px 10px', fontSize: '0.78rem' }}
+                    style={{
+                      padding: '6px 10px',
+                      fontSize: '0.78rem',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                    }}
                   >
                     {buscandoGps ? 'Buscando GPS...' : '📍 Tentar GPS'}
                   </button>
