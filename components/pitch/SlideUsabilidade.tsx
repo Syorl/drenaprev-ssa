@@ -13,7 +13,6 @@ export function SlideUsabilidade({ linhas }: SlideUsabilidadeProps) {
   return (
     <div className={styles.slideInner}>
       <div>
-        <div className={styles.kicker}>07 · Heurísticas de Nielsen</div>
         <h1 className={`${styles.headline} ${styles.headlineWide}`}>
           Como avaliamos a usabilidade
         </h1>

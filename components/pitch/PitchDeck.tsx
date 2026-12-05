@@ -6,7 +6,7 @@ import { BASE, PONTO_DEMO_JURADO, pontosDemo, relatosDemo } from '@/lib/demo';
 import { avaliarPonto } from '@/lib/indice';
 import { gerarRota } from '@/lib/rota';
 import type { PontoAvaliado, RelatoBoca, ResultadoRota } from '@/lib/tipos';
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause } from 'lucide-react';
+import { Pause } from 'lucide-react';
 import { SlideBanca } from './SlideBanca';
 import { SlideDiferencial } from './SlideDiferencial';
 import { SlideNota } from './SlideNota';
@@ -18,17 +18,6 @@ import styles from './pitch.module.css';
 const TOTAL_SLIDES = 8;
 const DEMO_AGORA = '2026-12-05T01:00:00-03:00';
 const DURACAO_PITCH_SEG = 180;
-
-const TITULOS_SLIDES = [
-  'O problema',
-  'Por onde começar',
-  'Demo ao vivo',
-  'Como a nota funciona',
-  'O diferencial',
-  'Piloto e indicadores',
-  'Usabilidade',
-  'Fecho',
-];
 
 function calcularCenarioDemo(): {
   criticosBase: number;
@@ -88,7 +77,6 @@ interface PitchDeckProps {
 export function PitchDeck({ placar }: PitchDeckProps) {
   const [slide, setSlide] = useState(0);
   const [mostrandoBanca, setMostrandoBanca] = useState(false);
-  const [emTelaCheia, setEmTelaCheia] = useState(false);
   const [timerVisivel, setTimerVisivel] = useState(false);
   const [timerRodando, setTimerRodando] = useState(false);
   const [segundosPassados, setSegundosPassados] = useState(0);
@@ -154,13 +142,6 @@ export function PitchDeck({ placar }: PitchDeckProps) {
       window.history.replaceState(null, '', destino);
     }
   }, [slide, mostrandoBanca]);
-
-  // Monitora estado de tela cheia
-  useEffect(() => {
-    const onFsChange = () => setEmTelaCheia(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
 
   // Cronômetro discreto opcional (atalho T)
   useEffect(() => {
@@ -290,10 +271,7 @@ export function PitchDeck({ placar }: PitchDeckProps) {
             height={34}
           />
           <span className={styles.brandText}>DrenaPrev SSA</span>
-          <span className={styles.simBadge}>
-            <span className={styles.simDot} />
-            Dados simulados — piloto Calçada
-          </span>
+          <span className={styles.simBadge}>Dados simulados — piloto Calçada</span>
         </div>
 
         <div className={styles.topRight}>
@@ -334,43 +312,40 @@ export function PitchDeck({ placar }: PitchDeckProps) {
         ) : slide === 0 ? (
           /* Slide 1: O problema na rua */
           <div className={styles.slideInner}>
-            <div>
-              <div className={`${styles.kicker} ${styles.kickerAlerta}`}>
-                01 · O problema na rua
-              </div>
-              <h1 className={styles.headline}>
-                A rua alaga e a água para na porta do comércio.
-              </h1>
-            </div>
+            <h1 className={styles.headline}>
+              A rua alaga e a água para na porta do comércio.
+            </h1>
 
             <p className={styles.lead}>
               Na Calçada, bocas de lobo cheias de <strong>terra, entulho e lixo</strong>{' '}
               travam o escoamento antes mesmo da chuva atingir o pico.
             </p>
 
-            <div className={styles.grid3}>
-              <div className={`${styles.card} ${styles.cardCritico}`}>
-                <span className={styles.cardTag}>Na calçada</span>
-                <div className={styles.cardTitle}>Bocas de lobo obstruídas</div>
-                <p className={styles.cardText}>
+            <div className={styles.colunas}>
+              <div className={styles.coluna}>
+                <p className={styles.colunaRotulo}>Na calçada</p>
+                <h2 className={`${styles.colunaTitulo} ${styles.colunaTituloCritico}`}>
+                  Bocas de lobo obstruídas
+                </h2>
+                <p className={styles.colunaTexto}>
                   Areia, entulho e resíduos acumulados reduzem a vazão ou fecham a
                   passagem da água nos pontos mais sensíveis.
                 </p>
               </div>
 
-              <div className={styles.card}>
-                <span className={styles.cardTag}>Na hora da chuva</span>
-                <div className={styles.cardTitle}>Água na porta de lojas e casas</div>
-                <p className={styles.cardText}>
+              <div className={styles.coluna}>
+                <p className={styles.colunaRotulo}>Na hora da chuva</p>
+                <h2 className={styles.colunaTitulo}>Água na porta de lojas e casas</h2>
+                <p className={styles.colunaTexto}>
                   Sem escoamento local, o alagamento trava a circulação, afeta o comércio
                   e expõe quem precisa passar pela via.
                 </p>
               </div>
 
-              <div className={styles.card}>
-                <span className={styles.cardTag}>Hoje</span>
-                <div className={styles.cardTitle}>Reação depois do alagamento</div>
-                <p className={styles.cardText}>
+              <div className={styles.coluna}>
+                <p className={styles.colunaRotulo}>Hoje</p>
+                <h2 className={styles.colunaTitulo}>Reação depois do alagamento</h2>
+                <p className={styles.colunaTexto}>
                   O alerta costuma chegar quando a rua já está cheia de água — tarde
                   demais para agir preventivamente.
                 </p>
@@ -380,13 +355,10 @@ export function PitchDeck({ placar }: PitchDeckProps) {
         ) : slide === 1 ? (
           /* Slide 2: Prefeitura já limpa — por onde começar e o que fica de fora */
           <div className={styles.slideInner}>
-            <div>
-              <div className={styles.kicker}>02 · Ordenar a rotina</div>
-              <h1 className={`${styles.headline} ${styles.headlineWide}`}>
+            <h1 className={`${styles.headline} ${styles.headlineWide}`}>
                 A prefeitura já limpa. A pergunta é por onde começar — e o que fica de
                 fora.
               </h1>
-            </div>
 
             <div className={styles.orgRow} aria-label="Órgãos que já atuam em Salvador">
               <div className={styles.orgChip}>
@@ -450,12 +422,9 @@ export function PitchDeck({ placar }: PitchDeckProps) {
         ) : slide === 5 ? (
           /* Slide 6: Piloto na Calçada, sem sensores, 3 indicadores */
           <div className={styles.slideInner}>
-            <div>
-              <div className={styles.kicker}>06 · Piloto na Calçada</div>
-              <h1 className={`${styles.headline} ${styles.headlineWide}`}>
-                Começa na Calçada, sem sensores, medindo 3 indicadores.
-              </h1>
-            </div>
+            <h1 className={`${styles.headline} ${styles.headlineWide}`}>
+              Começa na Calçada, sem sensores, medindo 3 indicadores.
+            </h1>
 
             <div className={styles.grid2}>
               <div className={styles.card}>
@@ -478,29 +447,29 @@ export function PitchDeck({ placar }: PitchDeckProps) {
               </div>
             </div>
 
-            <div className={styles.grid3}>
-              <div className={`${styles.card} ${styles.cardVerde}`}>
-                <span className={styles.kpiNum}>INDICADOR 01</span>
-                <div className={styles.cardTitle}>Críticos limpos antes da chuva</div>
-                <p className={styles.cardText}>
+            <div className={styles.colunas}>
+              <div className={styles.coluna}>
+                <p className={styles.colunaRotulo}>INDICADOR 01</p>
+                <h2 className={styles.colunaTitulo}>Críticos limpos antes da chuva</h2>
+                <p className={styles.colunaTexto}>
                   Quantos dos pontos críticos previstos foram atendidos antes da chuva
                   cair.
                 </p>
               </div>
 
-              <div className={`${styles.card} ${styles.cardDestaque}`}>
-                <span className={styles.kpiNum}>INDICADOR 02</span>
-                <div className={styles.cardTitle}>Reincidência</div>
-                <p className={styles.cardText}>
+              <div className={styles.coluna}>
+                <p className={styles.colunaRotulo}>INDICADOR 02</p>
+                <h2 className={styles.colunaTitulo}>Reincidência</h2>
+                <p className={styles.colunaTexto}>
                   Pontos que voltam a apresentar obstrução ou alagamento após a limpeza
                   preventiva.
                 </p>
               </div>
 
-              <div className={styles.card}>
-                <span className={styles.kpiNum}>INDICADOR 03</span>
-                <div className={styles.cardTitle}>Tempo até a limpeza</div>
-                <p className={styles.cardText}>
+              <div className={styles.coluna}>
+                <p className={styles.colunaRotulo}>INDICADOR 03</p>
+                <h2 className={styles.colunaTitulo}>Tempo até a limpeza</h2>
+                <p className={styles.colunaTexto}>
                   Intervalo entre o alerta crítico ou relato validado e a execução em
                   campo.
                 </p>
@@ -543,75 +512,27 @@ export function PitchDeck({ placar }: PitchDeckProps) {
       </main>
 
       <footer className={styles.bottomBar}>
-        <div className={styles.dots} role="tablist" aria-label="Slides da apresentação">
-          {TITULOS_SLIDES.map((titulo, idx) => (
-            <button
-              key={titulo}
-              type="button"
-              role="tab"
-              aria-selected={!mostrandoBanca && slide === idx}
-              aria-label={`Slide ${idx + 1}: ${titulo}`}
-              title={`${idx + 1}. ${titulo}`}
-              className={`${styles.dotBtn} ${
-                !mostrandoBanca && slide === idx ? styles.dotBtnAtivo : ''
-              }`}
-              onClick={() => irPara(idx)}
-            />
-          ))}
-        </div>
-
-        <div className={styles.controls}>
-          <span className={styles.counter}>
-            {mostrandoBanca ? 'Banca' : `${slide + 1} / ${TOTAL_SLIDES}`}
-          </span>
-
-          <button
-            type="button"
-            className={styles.ctrlBtn}
-            onClick={anterior}
-            disabled={!mostrandoBanca && slide === 0}
-            aria-label="Slide anterior"
-          >
-            <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-            Anterior
-          </button>
-
-          <button
-            type="button"
-            className={styles.ctrlBtn}
-            onClick={proximo}
-            disabled={mostrandoBanca || slide === TOTAL_SLIDES - 1}
-            aria-label="Próximo slide"
-          >
-            Próximo
-            <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className={styles.ctrlBtn}
-            onClick={() => void alternarTelaCheia()}
-            title="Alternar tela cheia (tecla F)"
-          >
-            {emTelaCheia ? (
-              <Minimize2 size={18} strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={18} strokeWidth={1.75} aria-hidden="true" />
-            )}
-            {emTelaCheia ? 'Sair tela cheia (F)' : 'Tela cheia (F)'}
-          </button>
-
-          <button
-            type="button"
-            className={`${styles.ctrlBtn} ${
-              mostrandoBanca ? styles.ctrlBtnBancaAtivo : styles.ctrlBtnBanca
-            }`}
-            onClick={() => setMostrandoBanca((v) => !v)}
-            title="Slide extra com respostas às perguntas duras da banca (tecla Q)"
-          >
-            Banca (Q)
-          </button>
-        </div>
+        <span className={styles.counter}>
+          {mostrandoBanca ? 'Banca' : `${slide + 1} / ${TOTAL_SLIDES}`}
+        </span>
+        <button
+          type="button"
+          className={styles.ctrlBtn}
+          onClick={anterior}
+          disabled={!mostrandoBanca && slide === 0}
+          aria-label="Slide anterior"
+        >
+          Anterior
+        </button>
+        <button
+          type="button"
+          className={styles.ctrlBtn}
+          onClick={proximo}
+          disabled={mostrandoBanca || slide === TOTAL_SLIDES - 1}
+          aria-label="Próximo slide"
+        >
+          Próximo
+        </button>
       </footer>
     </div>
   );
