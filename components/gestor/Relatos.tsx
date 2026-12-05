@@ -46,7 +46,7 @@ function extrairLista(raw: unknown): RelatoListaGestor[] | null {
   return null;
 }
 
-export function RelatosGestor({ emDialogo = false }: { emDialogo?: boolean }) {
+export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
   const router = useRouter();
   const [autorizado, setAutorizado] = useState<boolean | null>(null);
   const [relatos, setRelatos] = useState<RelatoListaGestor[]>([]);

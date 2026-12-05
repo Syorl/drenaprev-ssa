@@ -1,5 +1,5 @@
-import { RelatosGestor } from '@/components/gestor/RelatosGestor';
+import { Relatos } from '@/components/gestor/Relatos';
 
 export default function GestorRelatosPage() {
-  return <RelatosGestor />;
+  return <Relatos />;
 }
