@@ -4,7 +4,7 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 
 ## Branches a integrar (origin)
 
-`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`, `Syorl/video-grok`, `Syorl/qa-grok`.
+`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`, `Syorl/design-gmail`, `Syorl/video-grok`, `Syorl/qa-grok`.
 
 ## Ciclo (a cada ~5 min, até 03h30)
 
@@ -26,12 +26,15 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 | back-grok | app/api (exceto previsao, login), lib/db.ts, db/, scripts/ |
 | back-grok-campo | app/api/execucoes, app/api/indicadores, db/execucoes.sql, README.md |
 | design-opus | app/globals.css, app/layout.tsx, app/manifest.ts, public/, app/relatar, app/protocolo, app/qr, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, app/pitch e components/pitch (logo), scripts/ (ícones), service worker. Também o visual do painel do gestor: app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto, Contadores. No package.json e no package-lock.json, só pode acrescentar `motion` e `lucide-react` |
+| design-gmail | Só o visual, no padrão claro do Gmail: app/globals.css, app/layout.tsx, páginas e componentes de /, /relatar, /protocolo, /qr, /login, /gestor, /campo, /relatorio e /pitch, public/brand e docs/redesign/. Não muda lógica. Proibido: lib/tipos.ts, lib/indice.ts, lib/rota.ts, lib/demo.ts, app/api, db/, tests/ e video/ |
 | video-grok | só `video/` (projeto Remotion separado, com package.json próprio). Não altera o app |
 | qa-grok | só `docs/QA.md`. Pode juntar sempre, inclusive depois das 03h30 |
 
-Conflito entre design-opus e outro agente em arquivo visual: prefira a versão do design-opus para CSS e a do outro agente para lógica; se não der para separar, BLOQUEIO.
+Conflito entre design-opus e outro agente em arquivo visual: prefira a versão do design-opus para CSS e a do outro agente para lógica; se não der para separar, BLOQUEIO. Exceção: `design-gmail` tem prioridade sobre `design-opus` em qualquer conflito visual.
 
-Exceção no painel do gestor: em conflito com `front-antigravity` em app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto ou Contadores, prefira a versão do design-opus. Se o package.json da raiz mudou, rode `npm i` antes de tsc, teste e build. Depois do deploy, `checar-demo` tem de continuar 7 OK. Se quebrar a demo, desfaça o merge já publicado com `git revert -m 1` (sem force-push) e registre BLOQUEIO.
+`design-gmail` é o redesign claro no padrão Gmail. Pode mexer no visual de `app/globals.css`, `app/layout.tsx`, nas páginas e componentes de `/`, `/relatar`, `/protocolo`, `/qr`, `/login`, `/gestor`, `/campo`, `/relatorio` e `/pitch`, em `public/brand` e em `docs/redesign/`. Não muda lógica. Se o diff tocar em `lib/tipos.ts`, `lib/indice.ts`, `lib/rota.ts`, `lib/demo.ts`, `app/api`, `db/`, `tests/` ou `video/`, ou se mudar lógica dentro dos arquivos visuais, NÃO junte e registre BLOQUEIO. Depois de cada merge dela, além de tsc, teste e build: faça push, espere a Vercel e rode `npm run checar-demo -- https://drenaprev-ssa.vercel.app` (tem de dar 7 OK). Abra `/` em 1366x768 e 390x844. Se a demo sair de 7 OK ou `/` quebrar, desfaça: merge ainda local com `git reset --hard ORIG_HEAD`; merge já publicado com `git revert -m 1` (sem force-push). Registre BLOQUEIO.
+
+Exceção no painel do gestor: em conflito com `front-antigravity` em app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto ou Contadores, prefira a versão do design-opus. Se `design-gmail` também tocou o arquivo, vale a versão do design-gmail. Se o package.json da raiz mudou, rode `npm i` antes de tsc, teste e build. Depois do deploy, `checar-demo` tem de continuar 7 OK. Se quebrar a demo, desfaça o merge já publicado com `git revert -m 1` (sem force-push) e registre BLOQUEIO.
 
 `video-grok` só entra se não mexer fora de `video/` e se `npm run build` do app continuar passando. Fora de `video/`, ou se o build do app falhar: não junte (ou desfaça o merge local) e registre BLOQUEIO.
 
