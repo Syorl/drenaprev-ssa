@@ -1,0 +1,47 @@
+# Integração — instruções do agente integrador (Grok)
+
+Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou a você a integração até a apresentação (05h de 2026-12-05). Português do Brasil.
+
+## Branches a integrar (origin)
+
+`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`.
+
+## Ciclo (a cada ~5 min, até 03h30)
+
+1. `git fetch -q` e, para cada branch com commits novos (`git log --oneline master..origin/<branch>`):
+   - `git diff --stat master...origin/<branch>`: confira que só mexe nas pastas do agente (ver tabela abaixo). Se mexer em `lib/tipos.ts`, `lib/indice.ts`, `lib/rota.ts`, `lib/demo.ts` ou `tests/`, NÃO junte: registre BLOQUEIO.
+   - `git merge --no-ff origin/<branch> -m "merge: <branch>"` com a linha final `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` no corpo.
+   - Conflito: resolva só se for óbvio (mesma correção dos dois lados); senão `git merge --abort` e registre BLOQUEIO.
+2. Verifique: `npx tsc --noEmit`, `npm test`, `npm run build`. Segurança: `grep -rn "cookies.get('dp_gestor')" app lib` tem de vir vazio (use `ehGestor()` de `lib/auth.ts`). Qualquer falha: `git reset --hard ORIG_HEAD` (desfaz só o merge local que você acabou de fazer), avise o agente dono pelo terminal dele e registre.
+3. Tudo verde: `git push`. A Vercel publica sozinha em ~1 min. Depois: `npm run checar-demo -- https://drenaprev-ssa.vercel.app` tem de dar 7 OK.
+4. Atualize `docs/STATUS.md` (só a seção do ciclo) e faça commit/push junto.
+
+## Pastas de cada agente
+
+| Branch | Pode mexer em |
+|---|---|
+| front-antigravity | app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto, Contadores, app/gestor, lib/mock.ts |
+| front-agy-campo | app/campo, app/relatorio, app/login, components/campo, lib/mock-campo.ts |
+| pitch-agy | app/pitch, components/pitch, docs/pitch-roteiro.md |
+| back-grok | app/api (exceto previsao, login), lib/db.ts, db/, scripts/ |
+| back-grok-campo | app/api/execucoes, app/api/indicadores, db/execucoes.sql, README.md |
+| design-opus | app/globals.css, app/layout.tsx, app/manifest.ts, public/, app/relatar, app/protocolo, app/qr, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, app/pitch e components/pitch (logo), scripts/ (ícones), service worker |
+
+Conflito entre design-opus e outro agente em arquivo visual: prefira a versão do design-opus para CSS e a do outro agente para lógica; se não der para separar, BLOQUEIO.
+
+## Regras duras
+
+- Nunca rode `npm run seed` antes das 04h30. Nunca crie relatos no banco (é o de produção).
+- Nunca use `git push --force`, nunca reescreva o histórico do master.
+- Depois das 03h30: só junte correção de bug (commits `fix:`), nada de funcionalidade nova.
+
+## 04h30 — preparação final
+
+1. `npm run seed` (deve imprimir "40 pontos").
+2. `npm run checar-demo -- https://drenaprev-ssa.vercel.app`: 7 OK.
+3. Abra no navegador `/`, `/relatar`, `/pitch`, `/relatorio` e confirme que carregam.
+4. Escreva `PRONTO` na primeira linha de `docs/STATUS.md`, commit e push.
+
+## Como chamar o coordenador
+
+Escreva `BLOQUEIO: <motivo curto>` na primeira linha de `docs/STATUS.md`, commit e push. O coordenador vigia essa linha.
