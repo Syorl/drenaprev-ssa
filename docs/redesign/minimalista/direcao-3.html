@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direção 3 — Ferramenta de operação</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#f7f7f8;--sup:#fff;--texto:#16181d;--texto-2:#5d6470;--linha:#e2e4e8;--acao:#0b57d0;
+--critico:#d93025;--atencao:#e37400;--controlado:#188038;--reparo:#9334e6}
+*{box-sizing:border-box;margin:0}
+body{font:400 14px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--texto);background:var(--fundo);height:100vh;display:grid;grid-template-rows:48px 1fr}
+header{display:flex;align-items:center;gap:24px;padding:0 16px;background:var(--sup);border-bottom:1px solid var(--linha)}
+header h1{font-size:16px;font-weight:600}
+.ctl{display:flex;gap:16px;align-items:center;color:var(--texto-2)}
+.ctl b{color:var(--texto);font-weight:500}
+.ctl input{accent-color:var(--acao);width:120px}
+header .dir{margin-left:auto;display:flex;gap:16px;align-items:center}
+.btn{padding:6px 12px;border-radius:4px;background:var(--acao);color:#fff;text-decoration:none;font-weight:500}
+main{display:grid;grid-template-columns:360px 1fr;min-height:0}
+.lista{background:var(--sup);border-right:1px solid var(--linha);overflow:auto}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--linha)}
+.resumo div{padding:12px 16px}.resumo div+div{border-left:1px solid var(--linha)}
+.resumo b{display:block;font-size:24px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.resumo span{color:var(--texto-2);font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--texto-2);font-size:12px;padding:8px 16px;border-bottom:1px solid var(--linha)}
+td{padding:10px 16px;border-bottom:1px solid var(--linha)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+td i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+tr.sel td{background:#eef3fd}
+.c{color:var(--critico)}
+.mapa{position:relative}
+@media (max-width:600px){header{gap:12px}.ctl span.e,.dir a.l{display:none}.ctl input{width:80px}main{grid-template-columns:1fr;grid-template-rows:45vh 1fr}.lista{order:2;border:0}.resumo b{font-size:20px}}
+</style></head><body>
+<header><h1>DrenaPrev SSA</h1>
+<div class="ctl"><span>Chuva <b>40 mm</b></span><input type="range" value="40" max="60"><span class="e">Equipes <b>1</b></span></div>
+<div class="dir"><a class="l" href="#" style="color:var(--texto-2)">Relatório</a><a class="btn" href="#">Relatar</a></div></header>
+<main>
+<section class="lista">
+<div class="resumo"><div><b class="c">18</b><span>Críticos</span></div><div><b>12</b><span>Na rota</span></div><div><b class="c">6</b><span>Descobertos</span></div></div>
+<table><thead><tr><th>Ordem</th><th>Ponto</th><th style="text-align:right">Nota</th></tr></thead><tbody>
+<tr><td>1</td><td><i style="background:var(--critico)"></i>Ponto 12, R. Pe. Antônio de Sá</td><td class="n">60</td></tr>
+<tr><td>2</td><td><i style="background:var(--critico)"></i>Ponto 11, R. Barão de Cotegipe</td><td class="n">60</td></tr>
+<tr><td>3</td><td><i style="background:var(--critico)"></i>Ponto 15, Via sem nome</td><td class="n">60</td></tr>
+<tr><td>4</td><td><i style="background:var(--critico)"></i>Ponto 3, Terminal da Calçada</td><td class="n">55</td></tr>
+<tr class="sel"><td>–</td><td><i style="background:var(--atencao)"></i>Ponto 17, R. Luiz Maria</td><td class="n">60</td></tr>
+<tr><td>5</td><td><i style="background:var(--critico)"></i>Ponto 16, Tv. Cabo Bartholomeu</td><td class="n">55</td></tr>
+</tbody></table>
+</section>
+<div class="mapa"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#eef0f2"/>
+<path d="M0 420 C120 380 160 300 140 0 L0 0Z" fill="#dbe4ea"/>
+<g stroke="#ffffff" stroke-width="10" fill="none"><path d="M160 600 L420 120 L800 60"/><path d="M300 0 L520 600"/><path d="M0 260 L800 380"/><path d="M600 0 L700 600"/></g>
+<polyline points="250,330 300,300 360,340 430,410 520,430 610,380 640,300 600,220" fill="none" stroke="#0b57d0" stroke-width="3"/>
+<g stroke="#fff" stroke-width="2.5">
+<circle cx="250" cy="330" r="10" fill="#d93025"/><circle cx="300" cy="300" r="10" fill="#d93025"/><circle cx="360" cy="340" r="10" fill="#d93025"/><circle cx="430" cy="410" r="10" fill="#d93025"/><circle cx="520" cy="430" r="10" fill="#d93025"/><circle cx="610" cy="380" r="10" fill="#d93025"/><circle cx="640" cy="300" r="10" fill="#d93025"/><circle cx="600" cy="220" r="10" fill="#d93025"/>
+<circle cx="480" cy="180" r="8" fill="#e37400"/><circle cx="330" cy="200" r="8" fill="#e37400"/><circle cx="380" cy="260" r="8" fill="#e37400"/><circle cx="560" cy="300" r="8" fill="#e37400"/><circle cx="700" cy="460" r="8" fill="#e37400"/>
+<circle cx="220" cy="420" r="7" fill="#188038"/><circle cx="460" cy="500" r="7" fill="#188038"/><circle cx="720" cy="200" r="7" fill="#188038"/><circle cx="400" cy="140" r="7" fill="#188038"/><circle cx="660" cy="520" r="7" fill="#188038"/>
+<circle cx="540" cy="160" r="7" fill="#9334e6"/>
+<circle cx="520" cy="290" r="13" fill="#e37400" stroke="#1f1f1f" stroke-width="3"/>
+</g></svg>
+</div>
+</main></body></html>
