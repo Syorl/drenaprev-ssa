@@ -1,13 +1,13 @@
 /*
- * Pitch no padrão claro: fundo #f6f8fc, superfície branca, borda #e0e3e7.
- * Azul #0b57d0 só em ação, link, foco e progresso.
- * Sem blur, gradiente ou brilho. Valores alinhados aos tokens do design-gmail.
+ * Pitch no padrão claro. Cores só por token (paleta da seção 0).
+ * Azul de ação: var(--marca-agua). Status: var(--cor-*).
+ * Sem blur, gradiente ou brilho. Laranja só no filete, e o pitch não tem filete.
  */
 
 .pagina {
   min-height: 100dvh;
-  background: #f6f8fc;
-  color: #1f1f1f;
+  background: var(--bg-app);
+  color: var(--text-primary);
 }
 
 .deckRoot {
@@ -15,8 +15,8 @@
   width: 100%;
   height: 100dvh;
   min-height: 100vh;
-  background: #f6f8fc;
-  color: #1f1f1f;
+  background: var(--bg-app);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -25,25 +25,25 @@
 }
 
 .deckRoot :where(a, button):focus-visible {
-  outline: 2px solid #0b57d0;
+  outline: 2px solid var(--marca-agua);
   outline-offset: 2px;
 }
 
 .progressTrack {
   width: 100%;
   height: 3px;
-  background: #e0e3e7;
+  background: var(--border-color);
   flex-shrink: 0;
 }
 
 .progressFill {
   height: 100%;
-  background: #0b57d0;
+  background: var(--marca-agua);
   transition: width 180ms ease;
 }
 
 .progressFillBanca {
-  background: #e37400;
+  background: var(--cor-atencao);
 }
 
 .topBar {
@@ -80,14 +80,14 @@
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .simBadge {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .topRight {
@@ -104,9 +104,9 @@
   min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid #e0e3e7;
-  background: #ffffff;
-  color: #1f1f1f;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -122,15 +122,15 @@
 }
 
 .timerPillAlerta {
-  border-color: #f5d3b0;
-  color: #8a4b00;
-  background: #fef1e4;
+  border-color: var(--cor-atencao-border);
+  color: var(--cor-atencao-texto);
+  background: var(--cor-atencao-bg);
 }
 
 .timerPillEstourado {
-  border-color: #f6c4c0;
-  color: #d93025;
-  background: #fce8e6;
+  border-color: var(--cor-critico-border);
+  color: var(--cor-critico-texto);
+  background: var(--cor-critico-bg);
 }
 
 .stage {
@@ -162,16 +162,16 @@
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: #5f6368;
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 
 .kickerAlerta {
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .kickerBanca {
-  color: #8a4b00;
+  color: var(--cor-atencao-texto);
 }
 
 .headline {
@@ -179,7 +179,7 @@
   font-weight: 500;
   line-height: 1.16;
   letter-spacing: -0.02em;
-  color: #1f1f1f;
+  color: var(--text-primary);
   max-width: 22ch;
 }
 
@@ -192,7 +192,7 @@
   font-weight: 500;
   line-height: 1.18;
   letter-spacing: -0.02em;
-  color: #1f1f1f;
+  color: var(--text-primary);
   max-width: 34ch;
 }
 
@@ -201,31 +201,31 @@
   font-weight: 500;
   line-height: 1.16;
   letter-spacing: -0.02em;
-  color: #1f1f1f;
+  color: var(--text-primary);
   max-width: 18ch;
 }
 
 .accentBlue {
-  color: #0b57d0;
+  color: var(--marca-agua);
 }
 
 .accentRed {
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .accentAmber {
-  color: #8a4b00;
+  color: var(--cor-atencao-texto);
 }
 
 .accentGreen {
-  color: #188038;
+  color: var(--cor-controlado-texto);
 }
 
 .lead {
   font-size: clamp(1rem, 1.35vw, 1.25rem);
   line-height: 1.4;
   font-weight: 400;
-  color: #444746;
+  color: var(--text-secondary);
   max-width: 62ch;
 }
 
@@ -249,8 +249,8 @@
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: clamp(10px, 1.4vh, 16px) clamp(12px, 1.4vw, 16px);
   display: flex;
@@ -260,34 +260,34 @@
 }
 
 .cardDestaque {
-  border-left: 3px solid #0b57d0;
+  border-left: 3px solid var(--marca-agua);
 }
 
 .cardCritico {
-  border-left: 3px solid #d93025;
+  border-left: 3px solid var(--cor-critico);
 }
 
 .cardVerde {
-  border-left: 3px solid #188038;
+  border-left: 3px solid var(--cor-controlado);
 }
 
 .cardTitle {
   font-size: clamp(0.98rem, 1.15vw, 1.12rem);
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text-primary);
   line-height: 1.3;
 }
 
 .cardText {
   font-size: clamp(0.86rem, 1vw, 0.98rem);
   line-height: 1.35;
-  color: #444746;
+  color: var(--text-secondary);
 }
 
 .cardTag {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #5f6368;
+  color: var(--text-muted);
 }
 
 .orgRow {
@@ -302,27 +302,27 @@
   gap: 8px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   font-size: clamp(0.9rem, 1.05vw, 1rem);
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .orgChipSub {
   font-weight: 400;
-  color: #5f6368;
+  color: var(--text-muted);
 }
 
 .questionNum {
   font-size: clamp(1.15rem, 1.6vw, 1.4rem);
   font-weight: 500;
-  color: #0b57d0;
+  color: var(--marca-agua);
   line-height: 1;
 }
 
 .questionNumRed {
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .demoLayout {
@@ -346,19 +346,19 @@
   gap: 12px;
   padding: 8px 12px;
   border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   font-size: clamp(0.88rem, 1.02vw, 1rem);
   line-height: 1.35;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .stepBadge {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #d3e3fd;
-  color: #041e49;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
   font-size: 0.8rem;
   font-weight: 500;
   display: inline-flex;
@@ -391,31 +391,31 @@
 }
 
 .btnPrimary {
-  background: #0b57d0;
-  border: 1px solid #0b57d0;
-  color: #ffffff;
+  background: var(--marca-agua);
+  border: 1px solid var(--marca-agua);
+  color: var(--bg-surface);
 }
 
 .btnPrimary:hover {
-  background: #0842a0;
-  border-color: #0842a0;
+  background: var(--marca-agua-escura);
+  border-color: var(--marca-agua-escura);
 }
 
 .btnSecondary {
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
-  color: #1f1f1f;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
 }
 
 .btnSecondary:hover {
-  background: #f6f8fc;
-  border-color: #c4c7c5;
+  background: var(--bg-app);
+  border-color: var(--border-color);
 }
 
 .qrPanel {
-  background: #ffffff;
-  color: #1f1f1f;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
@@ -437,26 +437,26 @@
   height: clamp(260px, 36vh, 400px);
   max-width: 100%;
   border-radius: 8px;
-  background: #f6f8fc;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 500;
-  color: #5f6368;
+  color: var(--text-muted);
 }
 
 .qrTitle {
   font-size: clamp(1rem, 1.2vw, 1.15rem);
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .qrInstrucao {
   font-size: clamp(1.35rem, 3.6vh, 2rem);
   font-weight: 600;
   line-height: 1.15;
-  color: #1f1f1f;
+  color: var(--text-primary);
   max-width: 16ch;
 }
 
@@ -466,7 +466,7 @@
   margin: 0;
   padding: 0;
   background: none;
-  color: #1b1f24;
+  color: var(--text-primary);
   font-size: clamp(1.2rem, 3vh, 1.5rem);
   font-weight: 600;
   line-height: 1.2;
@@ -476,7 +476,7 @@
   font-family: var(--font-codigo), ui-monospace, monospace;
   font-size: clamp(0.78rem, 0.95vw, 0.92rem);
   font-weight: 500;
-  color: #0b57d0;
+  color: var(--marca-agua);
   text-decoration: underline;
   text-underline-offset: 2px;
   word-break: break-all;
@@ -485,16 +485,16 @@
 .qrWarning {
   font-size: clamp(0.75rem, 0.85vw, 0.86rem);
   font-weight: 500;
-  color: #d93025;
-  background: #fce8e6;
-  border: 1px solid #f6c4c0;
+  color: var(--cor-critico-texto);
+  background: var(--cor-critico-bg);
+  border: 1px solid var(--cor-critico-border);
   padding: 6px 10px;
   border-radius: 8px;
   width: 100%;
 }
 
 .erroQr {
-  color: #d93025;
+  color: var(--cor-critico-texto);
   font-weight: 500;
 }
 
@@ -504,7 +504,7 @@
   height: 32px;
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid #e0e3e7;
+  border: 1px solid var(--border-color);
   font-size: 0.8rem;
   font-weight: 500;
 }
@@ -519,26 +519,26 @@
 
 .segChuva {
   width: 35%;
-  background: #0b57d0;
-  color: #ffffff;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
 }
 
 .segHistorico {
   width: 30%;
-  background: #e37400;
-  color: #1f1f1f;
+  background: var(--cor-atencao);
+  color: var(--cor-atencao-texto);
 }
 
 .segEstado {
   width: 25%;
-  background: #d93025;
-  color: #ffffff;
+  background: var(--cor-critico);
+  color: var(--bg-surface);
 }
 
 .segTempo {
   width: 10%;
-  background: #188038;
-  color: #ffffff;
+  background: var(--cor-controlado);
+  color: var(--bg-surface);
 }
 
 .scorePoints {
@@ -557,8 +557,8 @@
 .rulePill {
   border-radius: 12px;
   padding: 10px 12px;
-  border: 1px solid #e0e3e7;
-  background: #ffffff;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -571,7 +571,7 @@
   gap: 8px;
   font-size: clamp(0.86rem, 1vw, 0.98rem);
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .dot {
@@ -582,31 +582,31 @@
 }
 
 .dotReparo {
-  background: #9334e6;
+  background: var(--cor-reparo);
 }
 
 .dotControlado {
-  background: #188038;
+  background: var(--cor-controlado);
 }
 
 .dotCritico {
-  background: #d93025;
+  background: var(--cor-critico);
 }
 
 .dotAtencao {
-  background: #e37400;
+  background: var(--cor-atencao);
 }
 
 .ruleDesc {
   font-size: clamp(0.8rem, 0.92vw, 0.92rem);
   line-height: 1.35;
-  color: #444746;
+  color: var(--text-secondary);
 }
 
 .toggleGroup {
   display: inline-flex;
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 999px;
   padding: 4px;
   gap: 4px;
@@ -617,7 +617,7 @@
 .toggleBtn {
   border: none;
   background: transparent;
-  color: #444746;
+  color: var(--text-secondary);
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
@@ -627,8 +627,8 @@
 }
 
 .toggleBtnAtivo {
-  background: #d3e3fd;
-  color: #041e49;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
 }
 
 .curveBars {
@@ -638,8 +638,8 @@
 }
 
 .curveRow {
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 8px 14px;
   display: flex;
@@ -658,12 +658,12 @@
 .curveLabel {
   font-size: clamp(0.95rem, 1.1vw, 1.05rem);
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .curveCap {
   font-size: 0.8rem;
-  color: #5f6368;
+  color: var(--text-muted);
   margin-left: 8px;
   font-weight: 400;
 }
@@ -677,23 +677,23 @@
 }
 
 .badgeCoberto {
-  color: #0b57d0;
+  color: var(--marca-agua);
 }
 
 .badgeDescoberto {
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .badgeZero {
-  color: #188038;
+  color: var(--cor-controlado-texto);
 }
 
 .barTrack {
   width: 100%;
   height: 10px;
   border-radius: 999px;
-  background: #f6f8fc;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
   overflow: hidden;
   display: flex;
 }
@@ -705,17 +705,17 @@
 }
 
 .barCoberto {
-  background: #0b57d0;
+  background: var(--marca-agua);
 }
 
 .barDescoberto {
-  background: #d93025;
+  background: var(--cor-critico);
 }
 
 .kpiNum {
   font-size: 14px;
   font-weight: 500;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .colunas {
@@ -738,7 +738,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .colunaTitulo {
@@ -746,11 +746,11 @@
   font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
-  color: #1b1f24;
+  color: var(--text-primary);
 }
 
 .colunaTituloCritico {
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .colunaTexto {
@@ -758,14 +758,14 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
-  color: #1b1f24;
+  color: var(--text-primary);
 }
 
 .fechoDivider {
   width: 48px;
   height: 3px;
   border-radius: 999px;
-  background: #0b57d0;
+  background: var(--marca-agua);
 }
 
 .fechoPills {
@@ -779,14 +779,14 @@
   padding: 0;
   border: none;
   background: none;
-  color: #444746;
+  color: var(--text-secondary);
   font-size: clamp(0.9rem, 1.05vw, 1rem);
   font-weight: 400;
 }
 
 .tabelaMoldura {
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   overflow: hidden;
   min-height: 0;
@@ -800,20 +800,20 @@
 .tabela th,
 .tabela td {
   padding: 6px 14px;
-  border-bottom: 1px solid #e0e3e7;
+  border-bottom: 1px solid var(--border-color);
   text-align: left;
   font-weight: 400;
   font-size: clamp(0.86rem, 1.05vw, 1.02rem);
   line-height: 1.3;
-  color: #1f1f1f;
+  color: var(--text-primary);
   vertical-align: middle;
 }
 
 .tabela thead th {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #5f6368;
-  background: #f6f8fc;
+  color: var(--text-muted);
+  background: var(--bg-app);
 }
 
 .tabela tr:last-child th,
@@ -829,7 +829,7 @@
   display: inline-block;
   min-width: 1.5rem;
   margin-right: 8px;
-  color: #5f6368;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -842,12 +842,12 @@
 .notaValor {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #1f1f1f;
+  color: var(--text-primary);
 }
 
 .pendente {
   font-weight: 400;
-  color: #5f6368;
+  color: var(--text-muted);
 }
 
 .srOnly {
@@ -869,8 +869,8 @@
 }
 
 .qaCard {
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 8px 12px;
   display: flex;
@@ -886,14 +886,14 @@
 .qaQuestion {
   font-size: clamp(0.86rem, 1vw, 0.98rem);
   font-weight: 500;
-  color: #1f1f1f;
+  color: var(--text-primary);
   line-height: 1.3;
 }
 
 .qaAnswer {
   font-size: clamp(0.78rem, 0.9vw, 0.9rem);
   line-height: 1.35;
-  color: #444746;
+  color: var(--text-secondary);
 }
 
 .bottomBar {
@@ -902,8 +902,8 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 8px clamp(20px, 3vw, 48px);
-  border-top: 1px solid #e4e7eb;
-  background: #ffffff;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-surface);
   flex-shrink: 0;
 }
 
@@ -918,14 +918,14 @@
   height: 8px;
   border-radius: 999px;
   border: none;
-  background: #c4c7c5;
+  background: var(--border-color);
   padding: 0;
   transition: width 180ms ease, background-color 180ms ease;
 }
 
 .dotBtnAtivo {
   width: 22px;
-  background: #0b57d0;
+  background: var(--marca-agua);
 }
 
 .controls {
@@ -939,20 +939,20 @@
 .counter {
   font-size: 14px;
   font-weight: 500;
-  color: #5b6470;
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
   margin-right: 8px;
 }
 
 .ctrlBtn {
-  background: #ffffff;
-  color: #1f1f1f;
-  border: 1px solid #e0e3e7;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
 }
 
 .ctrlBtn:hover:not(:disabled) {
-  background: #f6f8fc;
-  border-color: #c4c7c5;
+  background: var(--bg-app);
+  border-color: var(--border-color);
 }
 
 .ctrlBtn:disabled {
@@ -961,15 +961,15 @@
 }
 
 .ctrlBtnBanca {
-  background: #ffffff;
-  color: #5f6368;
-  border-color: #e0e3e7;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border-color: var(--border-color);
 }
 
 .ctrlBtnBancaAtivo {
-  background: #fef1e4;
-  color: #8a4b00;
-  border-color: #f5d3b0;
+  background: var(--cor-atencao-bg);
+  color: var(--cor-atencao-texto);
+  border-color: var(--cor-atencao-border);
 }
 
 .cabecalhoSlide {
