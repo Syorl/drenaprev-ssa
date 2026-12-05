@@ -54,7 +54,10 @@ export default function GestorRelatosPage() {
   const [fonte, setFonte] = useState<'api' | 'mock'>('api');
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [salvandoId, setSalvandoId] = useState<number | null>(null);
-  const [mensagem, setMensagem] = useState<string | null>(null);
+  const [mensagem, setMensagem] = useState<{
+    tipo: 'ok' | 'erro';
+    texto: string;
+  } | null>(null);
   const [fotosComErro, setFotosComErro] = useState<Record<number, boolean>>({});
   const [reloadTick, setReloadTick] = useState(0);
 
@@ -139,9 +142,11 @@ export default function GestorRelatosPage() {
             : r
         )
       );
-      setMensagem(
-        'Alteração aplicada na lista simulada (aguardando GET /api/relatos?lista=1).'
-      );
+      setMensagem({
+        tipo: 'ok',
+        texto:
+          'Alteração aplicada na lista simulada (aguardando GET /api/relatos?lista=1).',
+      });
       setSalvandoId(null);
       return;
     }
@@ -184,13 +189,15 @@ export default function GestorRelatosPage() {
             : r
         )
       );
-      setMensagem('Alteração salva no servidor.');
+      setMensagem({ tipo: 'ok', texto: 'Alteração salva no servidor.' });
     } catch (err) {
-      setMensagem(
-        err instanceof Error
-          ? `Erro: ${err.message}`
-          : 'Não foi possível salvar a alteração no servidor.'
-      );
+      setMensagem({
+        tipo: 'erro',
+        texto:
+          err instanceof Error
+            ? `Erro: ${err.message}`
+            : 'Não foi possível salvar a alteração no servidor.',
+      });
     } finally {
       setSalvandoId(null);
     }
@@ -205,7 +212,7 @@ export default function GestorRelatosPage() {
   const filtrados = relatos.filter((r) => {
     if (filtro === 'validos') return r.status === 'valido';
     if (filtro === 'invalidados') return r.status === 'invalidado';
-    if (filtro === 'pendentes_foto') return !r.fotoAprovada;
+    if (filtro === 'pendentes_foto') return Boolean(r.fotoId) && !r.fotoAprovada;
     return true;
   });
 
@@ -213,7 +220,9 @@ export default function GestorRelatosPage() {
   const totalInvalidados = relatos.filter(
     (r) => r.status === 'invalidado'
   ).length;
-  const totalFotosPendentes = relatos.filter((r) => !r.fotoAprovada).length;
+  const totalFotosPendentes = relatos.filter(
+    (r) => Boolean(r.fotoId) && !r.fotoAprovada
+  ).length;
 
   return (
     <div className="cidadao-page">
@@ -321,8 +330,15 @@ export default function GestorRelatosPage() {
             </div>
 
             {mensagem && (
-              <div className="alerta-box alerta-coberto" role="status">
-                {mensagem}
+              <div
+                className={
+                  mensagem.tipo === 'erro'
+                    ? 'alerta-box alerta-descoberto'
+                    : 'alerta-box alerta-coberto'
+                }
+                role={mensagem.tipo === 'erro' ? 'alert' : 'status'}
+              >
+                {mensagem.texto}
               </div>
             )}
 
@@ -379,19 +395,23 @@ export default function GestorRelatosPage() {
                             <span>
                               {r.fotoId
                                 ? `Foto #${r.fotoId} indisponível`
-                                : 'Foto simulada (mock)'}
+                                : fonte === 'mock'
+                                  ? 'Foto simulada (mock)'
+                                  : 'Sem foto anexada'}
                             </span>
                           </div>
                         )}
 
                         <span
                           className={`triagem-foto-badge${
-                            r.fotoAprovada ? ' aprovada' : ''
+                            r.fotoId && r.fotoAprovada ? ' aprovada' : ''
                           }`}
                         >
-                          {r.fotoAprovada
-                            ? '✓ Foto pública'
-                            : '🔒 Oculta ao público'}
+                          {!r.fotoId
+                            ? 'Sem foto'
+                            : r.fotoAprovada
+                              ? '✓ Foto pública'
+                              : '🔒 Oculta ao público'}
                         </span>
                       </div>
 
@@ -480,18 +500,22 @@ export default function GestorRelatosPage() {
                           <button
                             type="button"
                             className={`btn-acao ${
-                              r.fotoAprovada
+                              !r.fotoId || r.fotoAprovada
                                 ? 'btn-acao-neutra'
                                 : 'btn-acao-aprovar'
                             }`}
-                            disabled={ocupado}
+                            disabled={ocupado || !r.fotoId}
                             onClick={() =>
                               atualizarRelato(r.id, {
                                 aprovarFoto: !r.fotoAprovada,
                               })
                             }
                           >
-                            {r.fotoAprovada ? 'Ocultar foto' : 'Aprovar foto'}
+                            {!r.fotoId
+                              ? 'Sem foto anexada'
+                              : r.fotoAprovada
+                                ? 'Ocultar foto'
+                                : 'Aprovar foto'}
                           </button>
                         </div>
                       </div>
