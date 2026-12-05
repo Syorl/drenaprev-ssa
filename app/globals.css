@@ -2919,16 +2919,76 @@ button {
     font-size: 1.9rem;
   }
 
+  /* 3 pílulas sempre dentro da tela (nada passa da borda em 360–430 px) */
   .gestor-shell .contadores-secundarios {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
   }
 
   .gestor-shell .pill-status {
-    padding: 5px 10px;
-    font-size: 0.78rem;
+    min-width: 0;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 6px;
+    font-size: 0.75rem;
+  }
+
+  .gestor-shell .pill-status > span:not(.pill-dot):not(.pill-valor) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gestor-shell .pill-status .pill-valor {
     flex-shrink: 0;
+  }
+
+  .gestor-shell .pill-status .pill-dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  /* Alvos de toque >= 44 px no painel do celular */
+  .gestor-shell .btn-atalho,
+  .gestor-shell .curva-linha,
+  .gestor-shell .item-ponto-btn,
+  .gestor-shell .btn-previsao,
+  .gestor-shell .btn-mais-equipe,
+  .gestor-shell .btn-equipe,
+  .gestor-shell .toggle-mare {
+    min-height: 44px;
+  }
+
+  .gestor-shell .btn-fechar {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Slider: a faixa visível continua fina, a área de toque tem 44 px */
+  .gestor-shell .slider-chuva {
+    height: 44px;
+    margin: -12px 0;
+  }
+
+  .gestor-shell .toggle-mare input {
+    width: 26px;
+    height: 26px;
+  }
+
+  .gestor-shell .leaflet-control-zoom a,
+  .gestor-shell .leaflet-touch .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 22px;
+  }
+
+  .gestor-shell .mapa-legenda,
+  .gestor-shell .mapa-legenda.com-painel-aberto {
+    left: 64px;
   }
 
   .gestor-shell .gestor-main {
@@ -3058,5 +3118,28 @@ button {
 
   .icone-girando {
     animation: none;
+  }
+}
+
+@media (max-width: 374px) {
+  /* "Controlados" é o rótulo mais longo: coluna do meio um pouco maior */
+  .gestor-shell .contadores-secundarios {
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .gestor-shell .pill-status .pill-valor {
+    font-size: 0.95rem;
+  }
+
+  .gestor-shell .pill-status {
+    gap: 4px;
+    padding: 6px 4px;
+    font-size: 0.72rem;
+  }
+
+  .gestor-shell .pill-status .pill-dot {
+    width: 8px;
+    height: 8px;
   }
 }
