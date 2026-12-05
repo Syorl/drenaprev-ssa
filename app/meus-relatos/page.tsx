@@ -1,5 +1,5 @@
-import { ConteudoMeusRelatos } from '@/components/auth/ConteudoMeusRelatos';
+import { MeusRelatos } from '@/components/auth/MeusRelatos';
 
 export default function MeusRelatosPage() {
-  return <ConteudoMeusRelatos />;
+  return <MeusRelatos />;
 }

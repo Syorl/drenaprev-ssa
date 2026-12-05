@@ -1,13 +1,5 @@
-import { Suspense } from 'react';
-import {
-  ConteudoCadastro,
-  EsqueletoCadastro,
-} from '@/components/auth/ConteudoCadastro';
+import { Cadastro } from '@/components/auth/Cadastro';
 
 export default function CadastroPage() {
-  return (
-    <Suspense fallback={<EsqueletoCadastro />}>
-      <ConteudoCadastro />
-    </Suspense>
-  );
+  return <Cadastro />;
 }
