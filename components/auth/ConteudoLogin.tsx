@@ -3,14 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Camera,
-  Eye,
-  EyeOff,
-  MapPin,
-  ShieldCheck,
-  Wrench,
-} from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import type { Sessao } from '@/lib/tipos';
 import {
   CPF_DEMO_GESTOR,
@@ -63,20 +56,7 @@ export function EsqueletoLogin({ emDialogo = false }: { emDialogo?: boolean }) {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <div className={styles.shellCard}>
-          <div className={styles.colContexto}>
-            <div className={`${styles.esqueletoLinha} ${styles.esqueletoLabel}`} />
-            <div
-              className={styles.esqueletoLinha}
-              style={{ width: '76%', height: 28 }}
-            />
-            <div
-              className={styles.esqueletoLinha}
-              style={{ width: '92%', height: 18 }}
-            />
-          </div>
-          <div className={styles.colForm}>{campos}</div>
-        </div>
+        <div className={styles.formShell}>{campos}</div>
       </main>
     </div>
   );
@@ -232,16 +212,6 @@ export function ConteudoLogin({
     }
   }
 
-  const blocoLgpd = (
-    <div className={styles.lgpdBox}>
-      <ShieldCheck size={18} className={styles.lgpdIcon} aria-hidden="true" />
-      <p>
-        <strong>Privacidade (LGPD):</strong> seu CPF é guardado só como código
-        protegido e nunca aparece no mapa nem em relatórios.
-      </p>
-    </div>
-  );
-
   const mioloFormulario = verificandoSessao ? (
     <div
       className={styles.esqueletoGrupo}
@@ -278,22 +248,22 @@ export function ConteudoLogin({
         href={destinoPosLogin(sessaoAtiva.papel, nextParam)}
         className={styles.btnPrimary}
       >
-        Continuar para o sistema
+        Continuar
       </Link>
 
       {sessaoAtiva.papel === 'cidadao' && (
-        <Link href="/meus-relatos" className={styles.btnTonal}>
-          Ver meus relatos
+        <Link href="/meus-relatos" className={styles.btnSecundario}>
+          Meus relatos
         </Link>
       )}
 
       <button
         type="button"
-        className={styles.btnOutline}
+        className={styles.btnTexto}
         onClick={handleSair}
         disabled={carregando}
       >
-        Trocar de conta (Sair)
+        Sair da conta
       </button>
     </div>
   ) : (
@@ -359,10 +329,9 @@ export function ConteudoLogin({
         </div>
 
         {dicaGestor && (
-          <div className={styles.avisoInfo} role="status">
-            CPF de demonstração do gestor preenchido. Digite a senha para
-            entrar.
-          </div>
+          <p className={styles.avisoInfo} role="status">
+            CPF do gestor preenchido. Digite a senha para entrar.
+          </p>
         )}
 
         {erro && (
@@ -381,12 +350,12 @@ export function ConteudoLogin({
       </form>
 
       {demoMode && (
-        <>
-          <div className={styles.divisor}>Demonstração da banca</div>
+        <div className={styles.demoSecao}>
+          <span className={styles.demoTitulo}>Demonstração</span>
           <div className={styles.demoGrupo}>
             <button
               type="button"
-              className={styles.btnTonal}
+              className={styles.btnSecundario}
               onClick={handleDemoJurado}
               disabled={carregando}
             >
@@ -394,17 +363,20 @@ export function ConteudoLogin({
             </button>
             <button
               type="button"
-              className={styles.btnOutline}
+              className={styles.btnTexto}
               onClick={handleDemoGestor}
               disabled={carregando}
             >
               Entrar como gestor (demonstração)
             </button>
           </div>
-        </>
+        </div>
       )}
 
-      {emDialogo && blocoLgpd}
+      <p className={styles.lgpdTexto}>
+        LGPD: seu CPF é guardado só como código protegido e nunca aparece no
+        mapa nem em relatórios.
+      </p>
 
       <div className={styles.cardFooter}>
         <span>Ainda não tem conta?</span>
@@ -419,20 +391,9 @@ export function ConteudoLogin({
     return (
       <div className={styles.dialogoRoot}>
         <div className={styles.dialogoHeader}>
-          <span className={styles.marcaMini}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/drenaprev-simbolo.svg"
-              alt=""
-              width={28}
-              height={28}
-            />
-            Acesso com CPF
-          </span>
-          <h2 className={styles.dialogoTitle}>Entrar no DrenaPrev SSA</h2>
+          <h2 className={styles.dialogoTitle}>Entrar</h2>
           <p className={styles.dialogoSub}>
-            Identifique-se com seu CPF para relatar, acompanhar protocolos ou
-            operar o painel da Calçada.
+            Use seu CPF para acessar o DrenaPrev SSA.
           </p>
         </div>
         {mioloFormulario}
@@ -444,88 +405,25 @@ export function ConteudoLogin({
   return (
     <div className={styles.page}>
       <header className={styles.topbar}>
-        <Link href="/login" className={styles.brand} aria-label="DrenaPrev SSA">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/drenaprev-simbolo.svg"
-            alt=""
-            width={32}
-            height={32}
-          />
-          <span>
-            <strong>DrenaPrev</strong> SSA
-          </span>
+        <Link href="/login" className={styles.brand}>
+          DrenaPrev SSA
         </Link>
-        <span className={styles.simuladoNota}>
-          <span className={styles.simuladoDot} aria-hidden="true" />
-          Piloto Calçada · dados simulados
-        </span>
       </header>
 
       <main className={styles.main}>
-        <section className={styles.shellCard}>
-          <div className={styles.colContexto}>
-            <span className={styles.marcaMini}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/drenaprev-simbolo.svg"
-                alt=""
-                width={32}
-                height={32}
-              />
-              Acesso exclusivo com CPF
-            </span>
-            <h1 className={styles.title}>Entrar no DrenaPrev SSA</h1>
+        <section className={styles.formShell}>
+          <div className={styles.header}>
+            <h1 className={styles.title}>Entrar</h1>
             <p className={styles.subtitle}>
-              Priorização preventiva de bocas de lobo antes da chuva em
-              Salvador. Escolha sua credencial para continuar.
+              Use seu CPF para acessar o DrenaPrev SSA.
             </p>
-
-            <ul className={styles.perfisLista}>
-              <li className={styles.perfilItem}>
-                <Camera
-                  size={17}
-                  className={styles.perfilIcon}
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong>Cidadão:</strong> envia fotos de bocas de lobo ou
-                  ruas alagadas e acompanha cada protocolo.
-                </span>
-              </li>
-              <li className={styles.perfilItem}>
-                <MapPin
-                  size={17}
-                  className={styles.perfilIcon}
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong>Gestor:</strong> simula chuva, modera fotos e gera
-                  rotas com pontos cobertos e descobertos.
-                </span>
-              </li>
-              <li className={styles.perfilItem}>
-                <Wrench
-                  size={17}
-                  className={styles.perfilIcon}
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong>Equipe de campo:</strong> segue a rota ordenada e
-                  registra o fechamento com foto do depois.
-                </span>
-              </li>
-            </ul>
-
-            {blocoLgpd}
           </div>
 
-          <div className={styles.colForm}>{mioloFormulario}</div>
+          {mioloFormulario}
         </section>
 
         <footer className={styles.rodapePagina}>
-          <span>Prefeitura Municipal do Salvador · Piloto simulado na Calçada</span>
-          <span>Acesso protegido · RNF02 / LGPD</span>
+          Dados simulados, piloto Calçada
         </footer>
       </main>
 

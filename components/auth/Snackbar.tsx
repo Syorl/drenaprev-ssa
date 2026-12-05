@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import styles from './auth.module.css';
 
 interface SnackbarProps {
@@ -26,11 +26,6 @@ export function Snackbar({
   return (
     <div className={styles.snackbarWrap} role="status" aria-live="polite">
       <div className={styles.snackbar}>
-        <CheckCircle2
-          size={18}
-          className={styles.snackbarIcon}
-          aria-hidden="true"
-        />
         <span className={styles.snackbarTexto}>{mensagem}</span>
         <button
           type="button"
