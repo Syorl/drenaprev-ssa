@@ -28,13 +28,16 @@ export function SlideQrDemo({
   useEffect(() => {
     let ativo = true;
     const destino = `${window.location.origin}/relatar`;
+    const estilo = getComputedStyle(document.documentElement);
+    const escuro = estilo.getPropertyValue('--text-primary').trim() || 'black';
+    const claro = estilo.getPropertyValue('--bg-surface').trim() || 'white';
 
     QRCode.toDataURL(destino, {
       width: 520,
       margin: 2,
       color: {
-        dark: '#1f1f1f',
-        light: '#ffffff',
+        dark: escuro,
+        light: claro,
       },
       errorCorrectionLevel: 'M',
     })
