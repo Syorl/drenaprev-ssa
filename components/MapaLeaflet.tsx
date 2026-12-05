@@ -158,9 +158,9 @@ export default function MapaLeaflet({
         className="mapa-leaflet-root"
       >
         <TileLayer
-          attribution="&copy; OpenStreetMap &copy; CARTO"
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
+          attribution="&copy; OpenStreetMap"
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          subdomains="abc"
         />
 
         <ControladorMapa pontos={pontos} pontoSelecionado={pontoSelecionado} />
