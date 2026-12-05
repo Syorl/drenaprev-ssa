@@ -75,6 +75,9 @@ html {
   --font-geist-mono: var(--font-numero);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Foco nunca escondido pelo aviso fixo (topo) nem pela barra de ação (rodapé) */
+  scroll-padding-top: 56px;
+  scroll-padding-bottom: calc(96px + var(--safe-bottom));
 }
 
 * {
