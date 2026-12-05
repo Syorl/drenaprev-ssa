@@ -647,6 +647,38 @@
   cursor: not-allowed;
 }
 
+.esqueletoTitulo {
+  height: 28px;
+  width: 55%;
+  background: #e8eaed;
+  border-radius: 8px;
+}
+
+.esqueletoLinha {
+  height: 14px;
+  background: #e8eaed;
+  border-radius: 8px;
+}
+
+.esqueletoBloco {
+  height: 96px;
+  background: #e8eaed;
+  border-radius: 12px;
+}
+
+.paginaDialogo {
+  min-height: 0;
+  background: transparent;
+  color: #1f1f1f;
+  display: flex;
+  flex-direction: column;
+}
+
+.paginaDialogo .container {
+  max-width: none;
+  padding-top: 8px;
+}
+
 .snackbar {
   position: sticky;
   bottom: calc(12px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));

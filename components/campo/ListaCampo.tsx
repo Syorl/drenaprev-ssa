@@ -20,7 +20,7 @@ const LABEL_COR: Record<Cor, string> = {
   reparo: 'Reparo',
 };
 
-export function ListaCampo() {
+export function ListaCampo({ emDialogo = false }: { emDialogo?: boolean }) {
   const [pontos, setPontos] = useState<PontoAvaliado[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
@@ -79,15 +79,18 @@ export function ListaCampo() {
   });
 
   return (
-    <div className={styles.page}>
-      <div className="faixa-simulado">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <span className="faixa-simulado-sub">Equipe de campo</span>
-      </div>
+    <div className={emDialogo ? styles.paginaDialogo : styles.page}>
+      {!emDialogo && (
+        <div className="faixa-simulado">
+          <span className="faixa-simulado-tag">
+            <span className="faixa-simulado-dot" />
+            Dados simulados — piloto Calçada
+          </span>
+          <span className="faixa-simulado-sub">Equipe de campo</span>
+        </div>
+      )}
 
+      {!emDialogo && (
       <header className={styles.topbar}>
         <Link href="/" className={styles.voltar} aria-label="Voltar ao mapa">
           <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -107,6 +110,7 @@ export function ListaCampo() {
           </Link>
         </nav>
       </header>
+      )}
 
       <main className={styles.container}>
         <div className={styles.headerBlock}>
@@ -118,7 +122,16 @@ export function ListaCampo() {
         </div>
 
         {carregando ? (
-          <p className={styles.carregando}>Carregando lista de pontos...</p>
+          <div
+            className={styles.lista}
+            aria-busy="true"
+            aria-label="Carregando lista de pontos"
+          >
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoLinha} />
+          </div>
         ) : erroCarga ? (
           <div role="alert" className={styles.alerta}>
             <span>{erroCarga}</span>
@@ -132,6 +145,20 @@ export function ListaCampo() {
               }}
             >
               Tentar novamente
+            </button>
+          </div>
+        ) : ordenados.length === 0 ? (
+          <div className={styles.vazio}>
+            <p>Nenhum ponto apareceu na lista da Calçada.</p>
+            <button
+              type="button"
+              className={styles.btnSecundario}
+              onClick={() => {
+                setCarregando(true);
+                setReloadTick((n) => n + 1);
+              }}
+            >
+              Tentar de novo
             </button>
           </div>
         ) : (

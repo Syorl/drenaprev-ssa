@@ -221,9 +221,36 @@
   color: #9334e6;
 }
 
-.carregando {
-  color: #5f6368;
-  font-weight: 500;
+.esqueletoLinha {
+  height: 72px;
+  background: #e8eaed;
+  border-bottom: 1px solid #e0e3e7;
+}
+
+.esqueletoLinha:last-child {
+  border-bottom: none;
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #444746;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.paginaDialogo {
+  min-height: 0;
+  background: transparent;
+  color: #1f1f1f;
+  display: flex;
+  flex-direction: column;
+}
+
+.paginaDialogo .container {
+  max-width: none;
+  padding-top: 8px;
 }
 
 .alerta {

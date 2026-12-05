@@ -131,7 +131,11 @@ function marcarPontoComoFechado(
   };
 }
 
-export function FechamentoCampo() {
+export function FechamentoCampo({
+  emDialogo = false,
+}: {
+  emDialogo?: boolean;
+}) {
   const params = useParams<{ pontoId: string }>();
   const pontoIdParam = decodeURIComponent(params?.pontoId ?? '');
   const pontoId = Number(pontoIdParam);
@@ -473,17 +477,20 @@ export function FechamentoCampo() {
   );
 
   return (
-    <div className={styles.page}>
-      <div className="faixa-simulado">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <span className="faixa-simulado-sub">
-          Apoio à equipe de campo · ordenação da rotina
-        </span>
-      </div>
+    <div className={emDialogo ? styles.paginaDialogo : styles.page}>
+      {!emDialogo && (
+        <div className="faixa-simulado">
+          <span className="faixa-simulado-tag">
+            <span className="faixa-simulado-dot" />
+            Dados simulados — piloto Calçada
+          </span>
+          <span className="faixa-simulado-sub">
+            Apoio à equipe de campo · ordenação da rotina
+          </span>
+        </div>
+      )}
 
+      {!emDialogo && (
       <header className={styles.topbar}>
         <Link href="/campo" className={styles.voltar} aria-label="Voltar aos pontos">
           <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -508,13 +515,18 @@ export function FechamentoCampo() {
           </Link>
         </nav>
       </header>
+      )}
 
       <main className={styles.container}>
         {carregando ? (
-          <section className={styles.card}>
-            <p style={{ textAlign: 'center', fontWeight: 700, padding: 16 }}>
-              Carregando informações do ponto...
-            </p>
+          <section
+            className={styles.card}
+            aria-busy="true"
+            aria-label="Carregando informações do ponto"
+          >
+            <div className={styles.esqueletoTitulo} />
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoBloco} />
           </section>
         ) : erroCargaPonto ? (
           <section className={styles.card}>

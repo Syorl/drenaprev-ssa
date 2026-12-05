@@ -13,3 +13,13 @@ Conferido no celular 390×844, sem rolagem horizontal e com alvos de 48 px:
 Prints: `relatar-passo-1.png` a `relatar-passo-4.png`, `protocolo.png`, `campo.png`, `campo-17.png`, `qr-1280x720.png`.
 
 A ref `origin/Syorl/design-gmail` não foi publicada. Os tokens entraram por `origin/design-gmail`: Roboto e as variáveis em `app/globals.css`. O visual do cidadão e do campo desta branch foi mantido no conflito.
+
+Para o popup sobre o mapa, o conteúdo sai com `emDialogo` (esconde faixa e cabeçalho da página):
+
+- `components/relatar/Relatar.tsx`
+- `components/protocolo/Protocolo.tsx`
+- `components/qr/QrProjetor.tsx`
+- `components/campo/ListaCampo.tsx`
+- `components/campo/FechamentoCampo.tsx`
+
+Carregando usa esqueleto. Erro traz “Tentar de novo”. Sucesso do relato e do fechamento continua no snackbar. Os links internos usam `next/link`.

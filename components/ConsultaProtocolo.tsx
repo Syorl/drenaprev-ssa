@@ -28,7 +28,11 @@ function formatarDataHora(iso: string): string {
   }
 }
 
-export function ConsultaProtocolo() {
+export function ConsultaProtocolo({
+  emDialogo = false,
+}: {
+  emDialogo?: boolean;
+}) {
   const params = useParams<{ codigo: string }>();
   const codigo = decodeURIComponent(params?.codigo ?? '');
 
@@ -36,9 +40,13 @@ export function ConsultaProtocolo() {
   const [carregando, setCarregando] = useState(true);
   const [naoEncontrado, setNaoEncontrado] = useState(false);
   const [erroRede, setErroRede] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
-    if (!codigo) return;
+    if (!codigo) {
+      setCarregando(false);
+      return;
+    }
     let ativo = true;
 
     async function buscar() {
@@ -69,16 +77,18 @@ export function ConsultaProtocolo() {
     return () => {
       ativo = false;
     };
-  }, [codigo]);
+  }, [codigo, tentativa]);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.topbar}>
-        <Link href="/relatar" className={styles.voltar} aria-label="Voltar">
-          <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
-        </Link>
-        <h1 className={styles.tituloBarra}>Situação do protocolo</h1>
-      </header>
+    <div className={emDialogo ? styles.paginaDialogo : styles.page}>
+      {!emDialogo && (
+        <header className={styles.topbar}>
+          <Link href="/relatar" className={styles.voltar} aria-label="Voltar">
+            <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+          <h1 className={styles.tituloBarra}>Situação do protocolo</h1>
+        </header>
+      )}
 
       <main className={styles.conteudo}>
         <p className={styles.intro}>Consulta pública, sem login.</p>
@@ -87,19 +97,46 @@ export function ConsultaProtocolo() {
           <div className={styles.protocolo}>{codigo || '—'}</div>
 
           {carregando ? (
-            <p className={styles.texto} style={{ textAlign: 'center', padding: '12px 0' }}>
-              Consultando o protocolo…
-            </p>
+            <div aria-busy="true" aria-label="Consultando o protocolo">
+              <div className={styles.esqueletoLinha} />
+              <div className={styles.esqueletoLinhaCurta} style={{ marginTop: 10 }} />
+              <div className={styles.esqueletoBloco} style={{ marginTop: 16 }} />
+            </div>
+          ) : !codigo ? (
+            <div className={styles.vazio}>
+              <p>Informe um protocolo para consultar a situação do relato.</p>
+              <Link href="/relatar" className={styles.btnSecundario}>
+                Enviar relato
+              </Link>
+            </div>
           ) : erroRede ? (
             <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
-              Não foi possível consultar agora. Verifique a internet e recarregue
-              a página.
+              <p>
+                Não foi possível consultar agora. Verifique a internet e recarregue
+                a página.
+              </p>
+              <button
+                type="button"
+                className={styles.btnSecundario}
+                onClick={() => setTentativa((n) => n + 1)}
+              >
+                Tentar de novo
+              </button>
             </div>
           ) : naoEncontrado || !dados ? (
             <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
-              Protocolo não encontrado. Confira se o código está igual ao
-              recebido (ex.:{' '}
-              <span style={{ whiteSpace: 'nowrap' }}>DP-XXXXXX</span>).
+              <p>
+                Protocolo não encontrado. Confira se o código está igual ao
+                recebido (ex.:{' '}
+                <span style={{ whiteSpace: 'nowrap' }}>DP-XXXXXX</span>).
+              </p>
+              <button
+                type="button"
+                className={styles.btnSecundario}
+                onClick={() => setTentativa((n) => n + 1)}
+              >
+                Tentar de novo
+              </button>
             </div>
           ) : (
             <>

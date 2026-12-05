@@ -12,9 +12,11 @@ export type { PontoMapaSeletor };
 const MapaDinamico = dynamic(() => import('./MapaSeletorLocalLeaflet'), {
   ssr: false,
   loading: () => (
-    <div className={`${styles.mapa} ${styles.carregando}`}>
-      Carregando mapa da Calçada...
-    </div>
+    <div
+      className={`${styles.mapa} ${styles.esqueleto}`}
+      role="status"
+      aria-label="Carregando mapa da Calçada..."
+    />
   ),
 });
 

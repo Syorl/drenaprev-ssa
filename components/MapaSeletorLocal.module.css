@@ -11,12 +11,8 @@
   isolation: isolate;
 }
 
-.carregando {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 16px;
+.esqueleto {
+  background: #e8eaed;
 }
 
 .mapa :global(.leaflet-container) {
