@@ -4,8 +4,70 @@ Diretor de design: Claude (Opus). Base: produção em https://drenaprev-ssa.verc
 Prints de antes em `antes/`, mocks em `direcao-N.html` e `direcao-N-{1366,390}.png`.
 Skills usadas: anti-slop (visual-taste e vectorlab), frontend-design, spacing, typography.
 
-**Intocável:** números, regras de negócio, textos da demo e as 4 cores de status
-(crítico `#d93025`, atenção `#e37400` / texto `#8a4b00`, controlado `#188038`, reparo `#9334e6`).
+**Intocável:** números, regras de negócio e textos da demo.
+
+> **ATUALIZAÇÃO 02h (pedido do usuário):** as cores passam a ser a paleta Codesal da seção 0 abaixo,
+> **inclusive as 4 de status**. A seção 0 manda sobre qualquer hex citado nas seções 2 a 5.
+> As regras minimalistas (sem sombra, raio ≤ 8, sem ícone decorativo, pesos 400/500/600) continuam.
+
+## 0. Paleta Codesal (P1, prazo 02h50)
+
+**Só cores.** Nada de brasão, logotipo, nome ou selo da Prefeitura ou da Codesal. É uma proposta nossa e não pode parecer site oficial.
+
+### Tokens (`app/globals.css`, dono: design-gmail)
+```css
+:root {
+  /* superfície */
+  --bg-app: #F4F6F8;  --bg-surface: #FFFFFF;  --bg-subtle: #F4F6F8;  --bg-header: #FFFFFF;
+  --text-primary: #1F2937;  --text-secondary: #526071;  --text-muted: #6E757C;
+  --border-color: #D8E0EA;
+  /* ação */
+  --marca-agua: #0B5FA8;  --marca-agua-escura: #084B85;  --foco: #0B5FA8;
+  --marca-ciano: #008CC9;             /* secundária: borda, área alagada, ícone. NÃO como texto pequeno (3,6:1) */
+  --nav-ativa-bg: #0B5FA8;  --nav-ativa-texto: #FFFFFF;
+  /* laranja: SÓ filete e botão "Enviar relato" */
+  --marca-laranja: #F26522;
+  --compose-bg: #F26522;  --compose-texto: #1F2937;   /* branco sobre #F26522 dá 3:1 e reprova; #1F2937 dá ~4,8:1 */
+  /* barra institucional */
+  --barra-topo-bg: #0B5FA8;  --barra-topo-texto: #FFFFFF;  --filete: 3px solid #F26522;
+
+  /* STATUS (todo o app) */
+  --cor-critico: #C62828;    --cor-critico-bg: #FDECEA;    --cor-critico-border: #F3C1BD;    --cor-critico-texto: #C62828;
+  --cor-atencao: #D97706;    --cor-atencao-bg: #FEF3E2;    --cor-atencao-border: #F8D9A8;    --cor-atencao-texto: #92400E; /* #D97706 como texto dá 3,2:1 */
+  --cor-controlado: #2E7D32; --cor-controlado-bg: #E8F3E9; --cor-controlado-border: #C3E0C5; --cor-controlado-texto: #2E7D32;
+  --cor-reparo: #6A1B9A;     --cor-reparo-bg: #F3E8F8;     --cor-reparo-border: #DCC2EA;     --cor-reparo-texto: #6A1B9A;
+  --cor-verificar: #008CC9;
+  --cor-equipe-1: #0B5FA8;  --cor-equipe-2: #2E7D32;  --cor-equipe-3: #6A1B9A;
+  --cor-descoberto-anel: #1F2937;
+}
+```
+Sombra, raio e pesos: os da seção 3. Fonte Public Sans continua.
+
+### Mapa (`components/MapaLeaflet.tsx`, dono: design-gmail)
+- Tiles CartoDB Positron: `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png`, `subdomains: 'abcd'`, atribuição `© OpenStreetMap © CARTO`.
+- Marcadores com borda branca 2 px nas 4 cores de status. Descoberto: anel externo tracejado `#1F2937` (some o "!" vermelho).
+- Rota `#0B5FA8`, 4 px. Rua alagada: preenchimento `rgba(0,140,201,.22)`, borda `#008CC9`.
+- Legenda: os 4 status + "Descoberto" com o anel tracejado. Uma linha, sem sombra.
+
+### Hex antigos a caçar (cada dono nos SEUS arquivos)
+`git grep -niE "d93025|e37400|8a4b00|188038|9334e6|0b57d0|0842a0|d3e3fd|c2e7ff|041e49|f6f8fc" -- app components`
+Trocar pelo token (`var(--cor-...)`), nunca por outro hex solto.
+
+### Limpeza de texto
+- Cabeçalho: "DrenaPrev SSA", "Piloto Calçada" e selo discreto "Dados simulados" (texto 12px `#526071`, borda 1px). Sem slogan, sem frase longa.
+- Sem "·", "—", "→" e parênteses em botões: "QR Code (Projetor)" vira "QR Code"; "Chuva prevista (24h)" vira "Chuva em 24h"; "+1 equipe (simular 2 equipes)" vira "Simular +1 equipe".
+- Monograma "DP" e gota atual dão lugar a um ícone SVG simples de gota/drenagem em `public/brand/` (traço `#0B5FA8`, sem texto).
+- Curva de equipes: tabela compacta `Equipes | Cobertos | Descobertos`, números alinhados à direita, linha 1px.
+- Enquanto calcula, mostrar "Calculando cobertura…" no lugar do número, nunca "0 descobertos" provisório.
+- Tirar botões redundantes (ex.: "Atualizar" duplicado, "+1 equipe" quando a tabela já permite clicar na linha).
+
+### Quem faz o quê (P1 até 02h50)
+| Dono | Itens |
+|---|---|
+| design-gmail | tokens acima em `app/globals.css`; barra azul + filete laranja + cabeçalho limpo (`app/page.tsx`, `Marca.tsx`); ícone SVG em `public/brand/`; `MapaLeaflet.tsx` (tiles, marcadores, rota, alagamento, legenda); `Simulador.tsx` curva em tabela + "Calculando cobertura…"; hex antigos no painel, Ponto, gestor e relatório |
+| gmail-cidadao | botão "Enviar relato" laranja (`var(--compose-bg)` / `var(--compose-texto)`) em /relatar e onde aparecer; cores de status no /campo (`ListaCampo`, `FechamentoCampo`) e /protocolo via tokens; caçar hex antigos |
+| gmail-pitch | cores de status e azul novos no /pitch (`components/pitch/*`), só por token; laranja só se for o filete |
+| modais, auth-front | herdam os tokens; só caçar hex antigos nos seus arquivos e confirmar que nada ficou azul Gmail |
 
 ## 1. Revisão: o que ainda soa "feito por IA"
 
