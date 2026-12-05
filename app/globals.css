@@ -218,8 +218,8 @@ button {
 }
 
 .gestor-brand h1 {
-  font-size: 1.375rem;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   letter-spacing: 0;
   line-height: 1.2;
   color: var(--text-primary);
@@ -578,6 +578,14 @@ button {
   overflow: hidden;
   background: #ffffff;
   border-right: 1px solid var(--border-color);
+}
+
+.aviso-simulado {
+  margin-top: auto;
+  padding: 16px 4px 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .btn-escrever {
