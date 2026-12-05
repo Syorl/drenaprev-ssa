@@ -1,13 +1,12 @@
 'use client';
 
-import { CloudRain, MapPinOff, Route, UserPlus, Users } from 'lucide-react';
 import type {
   PontoAvaliado,
   RespostaPrevisao,
   ResultadoRota,
 } from '@/lib/tipos';
 
-const CORES_EQUIPE = ['#2563eb', '#0d9488', '#4f46e5'];
+const CORES_EQUIPE = ['#0b57d0', '#188038', '#9334e6'];
 
 interface SimuladorProps {
   chuva: number;
@@ -75,10 +74,7 @@ export function Simulador({
       {/* Chuva + Previsão */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span className="secao-titulo-icone">
-            <CloudRain aria-hidden="true" />
-            Chuva prevista (24h)
-          </span>
+          <span>Chuva prevista (24h)</span>
           <span className="chuva-valor-grande">{chuva} mm</span>
         </div>
 
@@ -119,41 +115,34 @@ export function Simulador({
               : 'Previsão indisponível — ajuste o slider'}
         </button>
 
-        <label className={`toggle-mare${mareAlta ? ' ativo' : ''}`}>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>Maré alta</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Soma +5 pontos nas áreas baixas da Calçada
-            </div>
-          </div>
+        <label className="toggle-mare">
+          <span>Maré alta</span>
           <input
             type="checkbox"
             checked={mareAlta}
             onChange={(e) => onMareAltaChange(e.target.checked)}
           />
         </label>
+        <p className="mare-nota">Soma +5 pontos nas áreas baixas da Calçada</p>
       </div>
 
       {/* Equipes */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span className="secao-titulo-icone">
-            <Users aria-hidden="true" />
-            Equipes em campo
-          </span>
+          <span>Equipes</span>
           <span>Capacidade: {resultadoRota.capacidade} pts</span>
         </div>
 
-        <div className="equipes-selector">
+        <div className="equipes-selector" role="group" aria-label="Equipes em campo">
           {[1, 2, 3].map((n) => (
             <button
               key={n}
               type="button"
               className={`btn-equipe${equipes === n ? ' ativo' : ''}`}
+              aria-pressed={equipes === n}
               onClick={() => onEquipesChange(n)}
             >
-              {n} {n === 1 ? 'equipe' : 'equipes'}
-              <span>{n * 12} pontos</span>
+              {n}
             </button>
           ))}
         </div>
@@ -161,11 +150,8 @@ export function Simulador({
 
       {/* Bloco +1 equipe */}
       <div className="bloco-mais-equipe">
-        <div className="secao-titulo secao-titulo-destaque">
-          <span className="secao-titulo-icone">
-            <UserPlus aria-hidden="true" />
-            Impacto de reforço (+1 equipe)
-          </span>
+        <div className="secao-titulo">
+          <span>Impacto de reforço (+1 equipe)</span>
         </div>
 
         <div className="mais-equipe-destaque">
@@ -213,7 +199,7 @@ export function Simulador({
                 </span>
                 <span
                   className={
-                    item.descobertos > 0 ? 'curva-badge-desc' : 'curva-badge-ok'
+                    item.descobertos > 0 ? 'curva-num-desc' : 'curva-num-ok'
                   }
                 >
                   {item.descobertos > 0
@@ -229,13 +215,7 @@ export function Simulador({
       {/* Críticos descobertos */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span
-            className="secao-titulo-icone"
-            style={{ color: 'var(--cor-critico-texto)' }}
-          >
-            <MapPinOff aria-hidden="true" />
-            Críticos descobertos ({pontosDescobertos.length})
-          </span>
+          <span>Críticos descobertos ({pontosDescobertos.length})</span>
         </div>
 
         {pontosDescobertos.length === 0 ? (
@@ -286,7 +266,7 @@ export function Simulador({
                 </div>
                 <span
                   className="item-ponto-nota"
-                  style={{ background: '#dc2626', color: '#ffffff' }}
+                  style={{ color: 'var(--cor-critico)' }}
                 >
                   {p.avaliacao.nota}
                 </span>
@@ -299,10 +279,7 @@ export function Simulador({
       {/* Rotas por equipe */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span className="secao-titulo-icone">
-            <Route aria-hidden="true" />
-            Rota preventiva sugerida
-          </span>
+          <span>Rota preventiva sugerida</span>
           <button
             type="button"
             className="btn-atalho"

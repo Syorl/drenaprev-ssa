@@ -656,9 +656,9 @@ button {
 }
 
 .chuva-valor-grande {
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--marca-agua);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -676,73 +676,73 @@ button {
 }
 
 .btn-atalho {
-  padding: 0 8px;
+  padding: 8px 0;
   min-height: 40px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: none;
   background: transparent;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  transition: background-color 0.18s ease;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .btn-atalho:hover {
-  background: color-mix(in srgb, #1f1f1f 8%, transparent);
+  color: var(--text-primary);
 }
 
 .btn-atalho.ativo {
-  background: var(--nav-ativa-bg);
-  border-color: transparent;
-  color: var(--nav-ativa-texto);
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .btn-previsao {
-  width: 100%;
-  padding: 0 12px;
+  width: auto;
+  padding: 8px 0;
   min-height: 40px;
-  border-radius: 999px;
+  border-radius: 0;
   border: none;
-  background: var(--nav-ativa-bg);
-  color: var(--nav-ativa-texto);
-  font-size: 0.8125rem;
+  background: transparent;
+  color: var(--marca-agua);
+  font-size: 14px;
   font-weight: 500;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
-  transition: background-color 0.18s ease;
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .btn-previsao:hover:not(:disabled) {
-  background: color-mix(in srgb, #041e49 8%, var(--nav-ativa-bg));
+  background: transparent;
+  text-decoration: underline;
 }
 
 .btn-previsao:disabled {
-  opacity: 0.65;
+  opacity: 0.6;
   cursor: not-allowed;
-  border-color: #94a3b8;
-  background: #f1f5f9;
-  color: #475569;
+  background: transparent;
+  color: var(--text-muted);
 }
 
 .toggle-mare {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-color);
-  background: #ffffff;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
-.toggle-mare.ativo {
-  border-color: transparent;
-  background: var(--nav-ativa-bg);
-  color: var(--nav-ativa-texto);
+.mare-nota {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .toggle-mare input {
@@ -753,46 +753,33 @@ button {
 }
 
 .equipes-selector {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  display: flex;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
 }
 
 .btn-equipe {
-  padding: 8px 8px;
-  min-height: 48px;
-  border-radius: 999px;
+  flex: 1;
+  padding: 8px 0;
+  min-height: 40px;
+  border-radius: 0;
   border: none;
   background: transparent;
-  color: var(--text-primary);
-  font-weight: 500;
-  font-size: 0.875rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  transition: background-color 0.18s ease;
+  color: var(--text-secondary);
+  font-weight: 400;
+  font-size: 14px;
 }
 
 .btn-equipe:hover {
-  background: color-mix(in srgb, #1f1f1f 8%, transparent);
-}
-
-.btn-equipe span {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-primary);
 }
 
 .btn-equipe.ativo {
   background: var(--nav-ativa-bg);
-  border-color: transparent;
   color: var(--nav-ativa-texto);
-}
-
-.btn-equipe.ativo span {
-  color: var(--nav-ativa-texto);
+  border-radius: 5px;
+  font-weight: 500;
 }
 
 /* ==================== BLOCO +1 EQUIPE ==================== */
@@ -816,31 +803,28 @@ button {
 }
 
 .btn-mais-equipe {
-  width: 100%;
-  padding: 0 12px;
+  width: auto;
+  padding: 8px 0;
   min-height: 40px;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  background: #ffffff;
+  border-radius: 0;
+  border: none;
+  background: transparent;
   color: var(--marca-agua);
-  font-size: 0.8125rem;
+  font-size: 14px;
   font-weight: 500;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-shadow: none;
-  transition: background-color 0.18s ease;
+  justify-content: flex-start;
 }
 
 .btn-mais-equipe:hover {
-  background: color-mix(in srgb, #0b57d0 8%, #ffffff);
+  background: transparent;
+  text-decoration: underline;
 }
 
 .curva-lista {
   display: flex;
   flex-direction: column;
-  gap: 5px;
 }
 
 .curva-linha {
@@ -849,44 +833,37 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 12px;
+  padding: 8px 0;
   min-height: 40px;
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   border: none;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 14px;
+  font-weight: 400;
   color: var(--text-primary);
   text-align: left;
-  transition: background-color 0.18s ease;
 }
 
 .curva-linha:hover:not(.atual) {
-  background: color-mix(in srgb, #1f1f1f 8%, transparent);
+  background: transparent;
+  color: var(--text-primary);
 }
 
 .curva-linha.atual {
-  background: var(--nav-ativa-bg);
-  color: var(--nav-ativa-texto);
-  border-color: transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
-.curva-badge-desc {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  background: #fee2e2;
-  color: #991b1b;
+.curva-num-desc {
+  color: var(--cor-critico);
+  font-weight: 500;
 }
 
-.curva-badge-ok {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  background: #dcfce7;
-  color: #166534;
+.curva-num-ok {
+  color: var(--cor-controlado);
+  font-weight: 500;
 }
 
 /* ==================== LISTAS DE DESCOBERTOS E ROTAS ==================== */
