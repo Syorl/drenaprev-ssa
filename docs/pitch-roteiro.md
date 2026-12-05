@@ -16,10 +16,10 @@
 ## Checklist — 10 minutos antes de subir ao palco
 
 1. **Conferir o link e o projetor em tela cheia (`F`):** abrir `https://drenaprev-ssa.vercel.app/pitch` no navegador do notebook da apresentação, colocar em tela cheia (`F`) e passar pelos 8 slides para confirmar que nada corta na resolução do projetor (testado em 1280×720, 1366×768 e 1920×1080).
-2. **Testar o QR Code do Slide 3 a 3 metros:** apontar a câmera de um celular a ~3 m da tela/projetor no Slide 3 e verificar se abre `https://drenaprev-ssa.vercel.app/relatar` sem travar.
+2. **Testar o QR Code do Slide 3 a 3 metros:** apontar a câmera de um celular a ~3 m da tela/projetor no Slide 3 e verificar se abre `https://drenaprev-ssa.vercel.app/relatar`. Da cadeira, a frase «Entre com o CPF de demonstração» e o rótulo «Entrar como jurado (demonstração)» precisam ser legíveis. O número do CPF fica só em `docs/DEMO-CPF.md` — não digitar nem projetar.
 3. **Deixar o mapa (`/`) pré-aberto e com o estado limpo da demo:** abrir `/` em uma segunda aba, conferir se `0 mm` mostra `0` críticos e `40 mm + 1 equipe` mostra `18` críticos, `12` cobertos e `6` descobertos, e verificar se o **Ponto 17** está em atenção (nota `60`, sem relato prévio).
 4. **Fazer login do gestor com antecedência (se for mostrar `/campo` ou validação):** autenticar em `/login` com `GESTOR_SENHA` na mesma janela do navegador — necessário para aprovar relatos em `/gestor/relatos` e obrigatório para fechar ponto em `/campo` estando longe da Calçada (>50 m do ponto, exigindo também justificativa).
-5. **Combinar a participação do jurado e silenciar notificações:** ativar modo *Não Perturbe* no notebook, manter a aba `/pitch` no Slide 1 com o timer pronto (`T`), e alinhar a instrução exata para o jurado no Slide 3: tocar no **Ponto 17** no mapa e escolher **Lixo ou folhas**.
+5. **Combinar a participação do jurado e silenciar notificações:** ativar modo *Não Perturbe* no notebook, manter a aba `/pitch` no Slide 1 com o timer pronto (`T`), e alinhar a instrução exata para o jurado no Slide 3: tocar em **Entrar como jurado (demonstração)** e, em seguida, no **Ponto 17**, escolhendo **Lixo ou folhas**.
 
 ---
 
@@ -61,17 +61,17 @@
 
 ### Slide 3 — Demo ao vivo (`0:40 – 1:40` · 60 s)
 
-**Na tela:** QR Code grande apontando para `/relatar`, link direto para abrir o mapa (`/`) em nova aba e os 4 passos da demo.
+**Na tela:** QR Code grande apontando para `/relatar`, a frase «Entre com o CPF de demonstração», o rótulo do botão **Entrar como jurado (demonstração)** (sem o número do CPF), link direto para abrir o mapa (`/`) em nova aba e os 4 passos da demo.
 
 > **Fala na transição (`0:40 – 0:50`, 10 s):**
-> "Em vez de ficar só no slide, vamos ver funcionando. Quem estiver na banca pode apontar a câmera para este QR code — sem login. Como estamos fora da Calçada, o app avisa que você está fora da área do piloto e deixa tocar direto no mapa: **toque no Ponto 17, tire qualquer foto e escolha 'Lixo ou folhas'** — enquanto eu abro o mapa do gestor."
+> "Em vez de ficar só no slide, vamos ver funcionando. Aponte a câmera para o QR. Toque em **Entrar como jurado (demonstração)** — o CPF entra sozinho, sem digitar. Fora da Calçada, o app deixa tocar no mapa: **Ponto 17**, qualquer foto e **Lixo ou folhas** — enquanto eu abro o mapa do gestor."
 >
 > *(Clicar em **Abrir mapa do gestor (/) ↗** — abre em nova aba para manter `/pitch` pronto no `Ctrl+Tab`.)*
 
 > **Roteiro no mapa ao vivo (`0:50 – 1:40`, 50 s):**
 > 1. **Abertura (10 s):** "Aqui estão 40 pontos simulados na Calçada — sempre sinalizados na faixa amarela. O simulador já abre com a previsão real de hoje via Open-Meteo. Com 0 mm, nenhum ponto fica vermelho."
 > 2. **40 mm + 1 equipe (15 s):** "Quando simulamos 40 mm em 24 horas, sobem **18 pontos críticos**. Com **1 equipe** — capacidade de 12 pontos no turno — o mapa traça a rota dos 12 mais urgentes e deixa **6 descobertos** pulsando em vermelho. O que fica de fora não some."
-> 3. **Relato do jurado no Ponto 17 (15 s):** "Assim que chega o relato de **lixo no Ponto 17** — que o jurado marcou tocando no mapa em `/relatar` — ele sai de atenção (nota **60**) para crítico (nota **75**), e os descobertos sobem para **7**."
+> 3. **Relato do jurado no Ponto 17 (15 s):** "O jurado tocou em **Entrar como jurado (demonstração)** e seguiu para o **Ponto 17**. Assim que chega o relato de **lixo**, o ponto sai de atenção (nota **60**) para crítico (nota **75**), e os descobertos sobem para **7**."
 > 4. **+1 equipe (10 s):** "E aqui está a decisão para o gestor: no bloco **+1 equipe**, passar de 1 para 2 equipes cobre todos os **19 críticos** e zera os descobertos antes da chuva cair."
 >
 > *(Opcional, só se a banca pedir para ver fechamento em `/campo` durante o Q&A: lembrar que, estando fora do raio de 50 m do ponto, a tela `/campo` exige o **gestor logado** e uma **justificativa** escrita junto com a foto do depois — justamente para impedir fechamento falso à distância.)*
