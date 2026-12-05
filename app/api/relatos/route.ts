@@ -3,6 +3,7 @@ import { io } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { falhaInterna, idInteiro, jsonErro } from '@/app/api/_lib/http';
 import { ehGestor } from '@/lib/auth';
 import {
   criarRelato,
@@ -56,24 +57,28 @@ function responder(corpo: unknown, status: number, dispositivo: { id: string; no
 }
 
 export async function GET(request: NextRequest) {
-  if (request.nextUrl.searchParams.get('lista') === '1') {
-    if (!(await ehGestor())) return Response.json({ erro: 'Acesso só para o gestor.' }, { status: 401 });
-    return Response.json(await listarRelatosRecentes(50));
+  try {
+    if (request.nextUrl.searchParams.get('lista') === '1') {
+      if (!(await ehGestor())) return jsonErro('Acesso só para o gestor.', 401);
+      return Response.json(await listarRelatosRecentes(50));
+    }
+    const perto = request.nextUrl.searchParams.get('perto');
+    if (!perto) return jsonErro('Informe perto=lat,lng.', 400);
+    const [latTxt, lngTxt] = perto.split(',');
+    const lat = numero(latTxt?.trim() ?? '');
+    const lng = numero(lngTxt?.trim() ?? '');
+    if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      return jsonErro('Coordenadas inválidas.', 400);
+    }
+    await io();
+    const agora = new Date().toISOString();
+    const pontos = await listarPontos(agora);
+    const [ponto] = proximos({ lat, lng }, pontos, RAIO_PONTO_M);
+    if (!ponto) return Response.json({ ponto: null });
+    return Response.json({ ponto: { id: ponto.id, nome: ponto.nome, rua: ponto.rua, lat: ponto.lat, lng: ponto.lng } });
+  } catch (erro) {
+    return falhaInterna(erro);
   }
-  const perto = request.nextUrl.searchParams.get('perto');
-  if (!perto) return Response.json({ erro: 'Informe perto=lat,lng.' }, { status: 400 });
-  const [latTxt, lngTxt] = perto.split(',');
-  const lat = numero(latTxt?.trim() ?? '');
-  const lng = numero(lngTxt?.trim() ?? '');
-  if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-    return Response.json({ erro: 'Coordenadas inválidas.' }, { status: 400 });
-  }
-  await io();
-  const agora = new Date().toISOString();
-  const pontos = await listarPontos(agora);
-  const [ponto] = proximos({ lat, lng }, pontos, RAIO_PONTO_M);
-  if (!ponto) return Response.json({ ponto: null });
-  return Response.json({ ponto: { id: ponto.id, nome: ponto.nome, rua: ponto.rua, lat: ponto.lat, lng: ponto.lng } });
 }
 
 export async function POST(request: NextRequest) {
@@ -102,10 +107,8 @@ export async function POST(request: NextRequest) {
   const pontoTxt = texto(form, 'ponto_id');
   let pontoId: number | null = null;
   if (pontoTxt !== '') {
-    const id = numero(pontoTxt);
-    if (id == null || !Number.isInteger(id)) {
-      return responder({ erro: 'Ponto inválido.' }, 400, dispositivo);
-    }
+    const id = idInteiro(pontoTxt);
+    if (id == null) return responder({ erro: 'Ponto inválido.' }, 400, dispositivo);
     pontoId = id;
   }
 
@@ -134,33 +137,36 @@ export async function POST(request: NextRequest) {
   const mime = arquivo.type || 'image/jpeg';
   if (!mime.startsWith('image/')) return responder({ erro: 'A foto precisa ser uma imagem.' }, 400, dispositivo);
 
-  const pontos = await listarPontos(agora.toISOString());
-  if (pontoId != null && !pontos.some((p) => p.id === pontoId)) {
-    return responder({ erro: 'Ponto não encontrado.' }, 400, dispositivo);
-  }
-  if (tipo === 'boca' && pontoId != null) {
-    const repetido = await dispositivoJaConfirmou(dispositivo.id, pontoId, inicioDoDiaBahia(agora));
-    if (repetido) {
-      return responder({ erro: 'Este aparelho já confirmou este ponto hoje.' }, 409, dispositivo);
+  try {
+    const pontos = await listarPontos(agora.toISOString());
+    if (pontoId != null && !pontos.some((p) => p.id === pontoId)) {
+      return responder({ erro: 'Ponto não encontrado.' }, 400, dispositivo);
     }
+    if (tipo === 'boca' && pontoId != null) {
+      const repetido = await dispositivoJaConfirmou(dispositivo.id, pontoId, inicioDoDiaBahia(agora));
+      if (repetido) {
+        return responder({ erro: 'Este aparelho já confirmou este ponto hoje.' }, 409, dispositivo);
+      }
+    }
+
+    const perto = proximos({ lat, lng }, pontos, RAIO_PONTO_M)[0];
+    const gravado = await criarRelato({
+      tipo: tipo as TipoRelato,
+      lat,
+      lng,
+      pontoId,
+      condicao,
+      nivelAgua,
+      dispositivo: dispositivo.id,
+      criadoEm: agora.toISOString(),
+      foto: { mime, dados: Buffer.from(await arquivo.arrayBuffer()) },
+    });
+    return responder(
+      { protocolo: gravado.protocolo, ...(perto ? { pontoSugerido: perto.id } : {}) },
+      201,
+      dispositivo,
+    );
+  } catch (erro) {
+    return falhaInterna(erro, 'Não foi possível registrar o relato agora. Tente de novo.');
   }
-
-  const perto = proximos({ lat, lng }, pontos, RAIO_PONTO_M)[0];
-  const gravado = await criarRelato({
-    tipo: tipo as TipoRelato,
-    lat,
-    lng,
-    pontoId,
-    condicao,
-    nivelAgua,
-    dispositivo: dispositivo.id,
-    criadoEm: agora.toISOString(),
-    foto: { mime, dados: Buffer.from(await arquivo.arrayBuffer()) },
-  });
-
-  return responder(
-    { protocolo: gravado.protocolo, ...(perto ? { pontoSugerido: perto.id } : {}) },
-    201,
-    dispositivo,
-  );
 }

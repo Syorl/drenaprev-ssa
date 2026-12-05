@@ -1,4 +1,5 @@
 import { unstable_rethrow } from 'next/navigation';
+import { falhaInterna, jsonErro } from '@/app/api/_lib/http';
 import { BASE } from '@/lib/demo';
 import { gerarRota } from '@/lib/rota';
 import { montarPontos } from '@/app/api/_lib/pontos';
@@ -17,23 +18,27 @@ export async function POST(request: Request) {
     corpo = await request.json();
   } catch (erro) {
     unstable_rethrow(erro);
-    return Response.json({ erro: 'JSON inválido.' }, { status: 400 });
+    return jsonErro('JSON inválido.', 400);
   }
-  if (typeof corpo !== 'object' || corpo == null) {
-    return Response.json({ erro: 'JSON inválido.' }, { status: 400 });
+  if (typeof corpo !== 'object' || corpo == null || Array.isArray(corpo)) {
+    return jsonErro('JSON inválido.', 400);
   }
   const dados = corpo as { chuva?: unknown; mare?: unknown; equipes?: unknown };
   const chuva = typeof dados.chuva === 'number' ? dados.chuva : Number(dados.chuva);
   const equipes = typeof dados.equipes === 'number' ? dados.equipes : Number(dados.equipes);
   const mare = mareDe(dados.mare);
-  if (!Number.isFinite(chuva) || chuva < 0) {
-    return Response.json({ erro: 'Informe a chuva em milímetros.' }, { status: 400 });
+  if (!Number.isFinite(chuva) || chuva < 0 || chuva > 1000) {
+    return jsonErro('Informe a chuva em milímetros.', 400);
   }
-  if (!Number.isInteger(equipes) || equipes < 0) {
-    return Response.json({ erro: 'Informe o número de equipes.' }, { status: 400 });
+  if (dados.equipes == null || dados.equipes === '' || !Number.isInteger(equipes) || equipes < 0 || equipes > 20) {
+    return jsonErro('Informe o número de equipes.', 400);
   }
-  if (mare == null) return Response.json({ erro: 'Informe se a maré está alta.' }, { status: 400 });
+  if (mare == null) return jsonErro('Informe se a maré está alta.', 400);
 
-  const { pontos } = await montarPontos(chuva, mare);
-  return Response.json(gerarRota(pontos, equipes, BASE));
+  try {
+    const { pontos } = await montarPontos(chuva, mare);
+    return Response.json(gerarRota(pontos, equipes, BASE));
+  } catch (erro) {
+    return falhaInterna(erro);
+  }
 }
