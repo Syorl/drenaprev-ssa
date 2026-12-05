@@ -61,10 +61,14 @@
   background: #1e293b;
   color: #f8fafc;
   border: 1px solid #334155;
-  padding: 8px 12px;
+  padding: 10px 14px;
+  min-height: 44px;
   border-radius: 8px;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
 }
 
@@ -378,7 +382,7 @@
 
 .btnTeste {
   padding: 10px 12px;
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 8px;
   border: 1.5px solid var(--border-color);
   background: #f8fafc;
@@ -481,6 +485,7 @@
 .btnLoginGestor {
   width: 100%;
   padding: 12px 14px;
+  min-height: 44px;
   border-radius: 10px;
   border: none;
   background: #0f172a;
