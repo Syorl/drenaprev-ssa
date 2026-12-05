@@ -282,14 +282,14 @@ export default function MapaLeaflet({
             className="pill-dot"
             style={{ background: 'var(--cor-critico)' }}
           />
-          Descoberto (!)
+          ! descoberto
         </span>
         <span className="legenda-item">
           <span
             className="pill-dot"
             style={{ background: 'var(--cor-verificar)' }}
           />
-          Verificar (rua alagada ≤100m)
+          Verificar
         </span>
       </div>
     </div>
