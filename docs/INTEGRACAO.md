@@ -4,12 +4,12 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 
 ## Branches a integrar (origin)
 
-`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/design-opus`, `Syorl/design-gmail`, `Syorl/gmail-cidadao`, `Syorl/gmail-pitch`, `Syorl/video-grok`, `Syorl/qa-grok`.
+`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/pesos-grok`, `Syorl/auth-front`, `Syorl/design-opus`, `Syorl/design-gmail`, `Syorl/gmail-cidadao`, `Syorl/gmail-pitch`, `Syorl/video-grok`, `Syorl/qa-grok`.
 
 ## Ciclo (a cada ~5 min, até 03h30)
 
 1. `git fetch -q` e, para cada branch com commits novos (`git log --oneline master..origin/<branch>`):
-   - `git diff --stat master...origin/<branch>`: confira que só mexe nas pastas do agente (ver tabela abaixo). Se mexer em `lib/tipos.ts`, `lib/indice.ts`, `lib/rota.ts`, `lib/demo.ts` ou `tests/`, NÃO junte: registre BLOQUEIO.
+   - `git diff --stat master...origin/<branch>`: confira que só mexe nas pastas do agente (ver tabela abaixo). Se mexer em `lib/tipos.ts`, `lib/rota.ts` ou `lib/demo.ts`, NÃO junte: registre BLOQUEIO. `lib/indice.ts` e `tests/indice*.test.ts` só a `pesos-grok`. Qualquer outro `tests/` continua proibido.
    - `git merge --no-ff origin/<branch> -m "merge: <branch>"` com a linha final `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` no corpo.
    - Conflito: resolva só se for óbvio (mesma correção dos dois lados); senão `git merge --abort` e registre BLOQUEIO.
 2. Verifique: `npx tsc --noEmit`, `npm test`, `npm run build`. Segurança: `grep -rn "cookies.get('dp_gestor')" app lib` tem de vir vazio (use `ehGestor()` de `lib/auth.ts`). Qualquer falha: `git reset --hard ORIG_HEAD` (desfaz só o merge local que você acabou de fazer), avise o agente dono pelo terminal dele e registre.
@@ -23,8 +23,10 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 | front-antigravity | app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto, Contadores, app/gestor, lib/mock.ts |
 | front-agy-campo | app/campo, app/relatorio, app/login, components/campo, lib/mock-campo.ts |
 | pitch-agy | app/pitch, components/pitch, docs/pitch-roteiro.md |
-| back-grok | app/api (exceto previsao, login), lib/db.ts, db/, scripts/ |
-| back-grok-campo | app/api/execucoes, app/api/indicadores, db/execucoes.sql, README.md |
+| back-grok | app/api (exceto previsao), lib/auth.ts, lib/cpf.ts, lib/db.ts, app/api/auth/*, app/api/relatos/*, app/api/rotas, app/api/fotos, app/api/login, db/, db/usuarios*.sql, db/usuarios*.ts, scripts/, scripts/checar-demo.ts, docs/DEMO-CPF.md |
+| back-grok-campo | app/api/execucoes, app/api/indicadores, app/api/pontos, app/api/_lib/pontos.ts, lib/db-lacunas.ts, db/execucoes.sql, db/lacunas.sql, README.md |
+| pesos-grok | lib/indice.ts, tests/indice*.test.ts, components/PesosNota.tsx |
+| auth-front | app/login, app/cadastro, app/meus-relatos, proxy.ts, components/MenuUsuario.tsx |
 | design-opus | app/globals.css, app/layout.tsx, app/manifest.ts, public/, app/relatar, app/protocolo, app/qr, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, app/pitch e components/pitch (logo), scripts/ (ícones), service worker. Também o visual do painel do gestor: app/page.tsx, components/PainelGestor, Mapa*, Simulador, PainelPonto, Contadores. No package.json e no package-lock.json, só pode acrescentar `motion` e `lucide-react` |
 | design-gmail | Só o visual, no padrão claro do Gmail: app/globals.css, app/layout.tsx, páginas e componentes de /, /relatar, /protocolo, /qr, /login, /gestor, /campo, /relatorio e /pitch, public/brand e docs/redesign/. Não muda lógica. Proibido: lib/tipos.ts, lib/indice.ts, lib/rota.ts, lib/demo.ts, app/api, db/, tests/ e video/ |
 | gmail-cidadao | Parte de design-gmail. app/relatar, app/protocolo, app/qr, app/campo, app/login, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, components/campo, docs/redesign/. Sem lógica e sem os arquivos proibidos de design-gmail |
@@ -43,6 +45,14 @@ Exceção no painel do gestor: em conflito com `front-antigravity` em app/page.t
 `video-grok` só entra se não mexer fora de `video/` e se `npm run build` do app continuar passando. Fora de `video/`, ou se o build do app falhar: não junte (ou desfaça o merge local) e registre BLOQUEIO.
 
 `qa-grok` só mexe em `docs/QA.md` e pode ser juntada sempre, inclusive depois das 03h30. Se mexer em outro arquivo, NÃO junte e registre BLOQUEIO.
+
+O contrato `lib/tipos.ts` do login por CPF e das lacunas é o commit `1fc5fe4`, do coordenador, já no master. Agente nenhum edita `lib/tipos.ts`.
+
+Num ciclo, junte `back-grok` antes de `back-grok-campo` e de `auth-front`. `pesos-grok` entra quando o diff for só `lib/indice.ts`, `tests/indice*.test.ts` e `components/PesosNota.tsx`. Em `app/login`, a lógica de sessão é do `auth-front` e o visual é do `gmail-cidadao` ou do `design-gmail`; se não der para separar, BLOQUEIO.
+
+Depois que o login por CPF entrar, `npm run checar-demo` passa a logar como gestor de demonstração com `GESTOR_SENHA` do `.env.local`. Continua tendo de dar 7 OK. Não imprima a senha.
+
+Antes de rodar um `db/*.sql` novo em produção, confira que ele é idempotente (`IF NOT EXISTS`) e registre o arquivo e a conferência em `docs/STATUS.md`. Sem isso, não rode.
 
 ## Regras duras
 
