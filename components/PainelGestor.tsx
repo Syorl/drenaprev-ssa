@@ -226,19 +226,6 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
     <MotionConfig reducedMotion="user">
     <div className="gestor-shell">
       {/* Faixa obrigatória de piloto simulado */}
-      {!emDialogo && (
-      <div className="faixa-simulado" role="status">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <span className="faixa-simulado-sub">
-          Ferramenta de apoio para ordenar a rotina preventiva antes da chuva
-          {carregandoCenario ? ' · atualizando...' : ''}
-        </span>
-      </div>
-      )}
-
       {/* Cabeçalho */}
       {!emDialogo && (
       <header className="gestor-header">
@@ -248,10 +235,6 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
           </div>
           <div>
             <h1>DrenaPrev SSA</h1>
-            <p>
-              A chuva tem previsão, então a limpeza pode ter prioridade ·
-              Calçada, Salvador
-            </p>
           </div>
         </div>
 
@@ -380,6 +363,12 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
             onToggleMostrarRotas={() => setMostrarRotas((v) => !v)}
           />
           <PesosNota visivel={ehGestor} onChange={setPesos} />
+          {!emDialogo && (
+            <p className="aviso-simulado">
+              Dados simulados — piloto Calçada
+              {carregandoCenario ? ' · atualizando...' : ''}
+            </p>
+          )}
         </motion.div>
 
         <div className="gestor-leitura">
