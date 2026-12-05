@@ -384,8 +384,8 @@ export default function RelatarPage() {
           <h1>{protocoloGerado ? 'Relato enviado' : 'Enviar relato'}</h1>
           {!protocoloGerado && passo === 1 && (
             <p>
-              Sem cadastro. Sua foto ajuda a ordenar a limpeza das bocas de
-              lobo antes da chuva na Calçada.
+              Sua foto ajuda a ordenar a limpeza das bocas de lobo antes da
+              chuva na Calçada.
             </p>
           )}
         </div>

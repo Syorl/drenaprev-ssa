@@ -77,7 +77,7 @@ export function ConsultaProtocolo() {
       <main className="cidadao-container">
         <div className="cidadao-cabecalho">
           <h1>Situação do protocolo</h1>
-          <p>Consulta pública, sem login.</p>
+          <p>Acompanhamento vinculado ao seu acesso com CPF.</p>
         </div>
 
         <section className="cidadao-card" aria-live="polite" aria-busy={carregando}>

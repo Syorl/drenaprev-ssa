@@ -1,0 +1,232 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.desktopBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.userInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nav-ativa-bg);
+  color: var(--nav-ativa-texto);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.textoWrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.nome {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.papel {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.btnLink,
+.btnSair,
+.btnEntrar {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btnLink {
+  background: var(--nav-ativa-bg);
+  color: var(--nav-ativa-texto);
+  border: 1px solid transparent;
+}
+
+.btnLink:hover {
+  background: color-mix(in srgb, #041e49 8%, var(--nav-ativa-bg));
+}
+
+.btnSair {
+  background: #ffffff;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.btnSair:hover:not(:disabled) {
+  background: var(--cor-critico-bg);
+  border-color: var(--cor-critico-border);
+  color: var(--cor-critico-texto);
+}
+
+.btnSair:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btnEntrar {
+  background: var(--marca-agua);
+  color: #ffffff;
+  border: none;
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.btnEntrar:hover {
+  background: var(--marca-agua-escura);
+}
+
+/* Mobile trigger + dropdown */
+.mobileTrigger {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.mobileTrigger:hover {
+  background: var(--bg-app);
+}
+
+.mobileNome {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.chevronAberto {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 230px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(60, 64, 67, 0.14);
+  padding: 8px;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-primary);
+}
+
+.dropdownHeader {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdownNome {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.dropdownPapel {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.dropdownItem {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.dropdownItem:hover {
+  background: var(--bg-app);
+}
+
+.dropdownItemSair {
+  color: var(--cor-critico-texto);
+}
+
+.dropdownItemSair:hover {
+  background: var(--cor-critico-bg);
+}
+
+@media (max-width: 720px) {
+  .desktopBar {
+    display: none;
+  }
+
+  .mobileTrigger {
+    display: inline-flex;
+  }
+}

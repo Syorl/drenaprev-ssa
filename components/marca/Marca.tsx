@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MenuUsuario } from '@/components/MenuUsuario';
 
 /** Símbolo + nome do DrenaPrev SSA para fundos escuros (cabeçalhos). */
 export function MarcaLockup({ href = '/relatar' }: { href?: string }) {
@@ -13,12 +14,23 @@ export function MarcaLockup({ href = '/relatar' }: { href?: string }) {
   );
 }
 
-/** Cabeçalho das telas do cidadão: marca + selo de dados simulados. */
+/** Cabeçalho das telas do cidadão: marca, selo de dados simulados e menu do usuário. */
 export function CabecalhoCidadao() {
   return (
     <header className="cidadao-topo">
       <MarcaLockup />
-      <span className="selo-simulado">Dados simulados</span>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: 8,
+          flexWrap: 'wrap',
+        }}
+      >
+        <span className="selo-simulado">Dados simulados</span>
+        <MenuUsuario />
+      </div>
     </header>
   );
 }
