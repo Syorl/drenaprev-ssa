@@ -21,11 +21,11 @@ const LABEL_COR: Record<Cor, string> = {
   reparo: 'Reparo estrutural',
 };
 
-const HEX_COR: Record<Cor, string> = {
-  critico: '#d93025',
-  atencao: '#e37400',
-  controlado: '#188038',
-  reparo: '#9334e6',
+const COR_TOKEN: Record<Cor, string> = {
+  critico: 'var(--cor-critico-texto)',
+  atencao: 'var(--cor-atencao-texto)',
+  controlado: 'var(--cor-controlado-texto)',
+  reparo: 'var(--cor-reparo-texto)',
 };
 
 const LABEL_HISTORICO: Record<Historico, string> = {
@@ -105,21 +105,21 @@ export function PainelPonto({
       <div className="painel-ponto-body">
         {estaDescoberto && (
           <div className="alerta-box alerta-descoberto">
-            Crítico descoberto — fora da capacidade atual das equipes.
-            Adicionar +1 equipe ajuda a cobrir este ponto antes da chuva.
+            Crítico descoberto, fora da capacidade atual das equipes.
+            Adicionar mais 1 equipe ajuda a cobrir este ponto antes da chuva.
           </div>
         )}
 
         {alocacao && (
           <div className="alerta-box alerta-coberto">
-            Na rota preventiva: Equipe {alocacao.equipe}, parada #
+            Na rota preventiva: Equipe {alocacao.equipe}, parada{' '}
             {alocacao.ordem}
           </div>
         )}
 
         {ponto.verificar && (
           <div className="alerta-box alerta-verificar">
-            Para verificação — há relato de rua alagada a até 100 m nas
+            Para verificação: há relato de rua alagada a até 100 m nas
             últimas 48 h.
           </div>
         )}
@@ -127,7 +127,7 @@ export function PainelPonto({
         <div className="nota-box">
           <div
             className="nota-numero"
-            style={{ color: HEX_COR[avaliacao.cor] }}
+            style={{ color: COR_TOKEN[avaliacao.cor] }}
           >
             {avaliacao.nota}
           </div>
@@ -183,7 +183,7 @@ export function PainelPonto({
                     : diasSemLimpeza > 30
                       ? 'var(--cor-critico-texto)'
                       : 'var(--text-muted)',
-                  fontWeight: 700,
+                  fontWeight: 500,
                 }}
               >
                 há {diasSemLimpeza} {diasSemLimpeza === 1 ? 'dia' : 'dias'}
@@ -195,7 +195,7 @@ export function PainelPonto({
           <div className="meta-card">
             <div className="meta-label">Área baixa</div>
             <div className="meta-valor">
-              {ponto.pontoBaixo ? 'Sim (sensível à maré)' : 'Não'}
+              {ponto.pontoBaixo ? 'Sim, sensível à maré' : 'Não'}
             </div>
           </div>
 
@@ -241,9 +241,9 @@ export function PainelPonto({
           ) : (
             <div
               style={{
-                background: 'var(--superficie-sutil)',
+                background: 'var(--bg-subtle)',
                 border: '1px dashed var(--border-color)',
-                borderRadius: 10,
+                borderRadius: 8,
                 padding: 12,
                 fontSize: '0.82rem',
                 color: 'var(--text-muted)',

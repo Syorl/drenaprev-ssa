@@ -224,7 +224,7 @@ function CampoPeso({
           htmlFor={id}
           style={{
             fontSize: '0.8125rem',
-            color: alterado ? 'var(--marca-agua, #0b57d0)' : 'var(--text-primary, #1f1f1f)',
+            color: alterado ? 'var(--marca-agua)' : 'var(--text-primary)',
             fontWeight: alterado ? 500 : 400,
             lineHeight: 1.3,
           }}
@@ -244,9 +244,9 @@ function CampoPeso({
             height: 30,
             padding: '0 8px',
             borderRadius: 8,
-            border: `1px solid ${alterado ? 'var(--marca-agua, #0b57d0)' : 'var(--border-color, #e0e3e7)'}`,
-            background: 'var(--bg-surface, #ffffff)',
-            color: 'var(--text-primary, #1f1f1f)',
+            border: `1px solid ${alterado ? 'var(--marca-agua)' : 'var(--border-color)'}`,
+            background: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
             fontSize: '0.8125rem',
             fontWeight: 500,
             textAlign: 'right',
@@ -266,7 +266,7 @@ function CampoPeso({
         style={{
           width: '100%',
           height: 18,
-          accentColor: 'var(--marca-agua, #0b57d0)',
+          accentColor: 'var(--marca-agua)',
           cursor: 'pointer',
         }}
       />
@@ -371,13 +371,13 @@ export function PesosNota({
     flexDirection: 'column' as const,
     gap: 10,
     paddingTop: 10,
-    borderTop: '1px solid var(--border-color, #e0e3e7)',
+    borderTop: '1px solid var(--border-color)',
   };
 
   const estiloTituloGrupo = {
     fontSize: '0.75rem',
     fontWeight: 500,
-    color: 'var(--text-muted, #5f6368)',
+    color: 'var(--text-muted)',
     letterSpacing: '0.01em',
   };
 
@@ -385,11 +385,11 @@ export function PesosNota({
     <section
       aria-label="Pesos da nota"
       style={{
-        background: 'var(--bg-surface, #ffffff)',
-        border: '1px solid var(--border-color, #e0e3e7)',
+        background: 'var(--bg-surface)',
+        border: '1px solid var(--border-color)',
         borderRadius: 12,
         overflow: 'hidden',
-        color: 'var(--text-primary, #1f1f1f)',
+        color: 'var(--text-primary)',
         fontFamily: 'var(--font-texto), Roboto, system-ui, sans-serif',
       }}
     >
@@ -403,8 +403,8 @@ export function PesosNota({
           minHeight: 44,
           padding: '10px 12px',
           border: 'none',
-          background: aberto ? 'var(--bg-app, #f6f8fc)' : 'var(--bg-surface, #ffffff)',
-          color: 'var(--text-primary, #1f1f1f)',
+          background: aberto ? 'var(--bg-app)' : 'var(--bg-surface)',
+          color: 'var(--text-primary)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -420,7 +420,7 @@ export function PesosNota({
           <SlidersHorizontal
             size={16}
             aria-hidden="true"
-            style={{ color: 'var(--text-secondary, #444746)', flexShrink: 0 }}
+            style={{ color: 'var(--text-secondary)', flexShrink: 0 }}
           />
           <span>Pesos da nota</span>
         </span>
@@ -430,16 +430,16 @@ export function PesosNota({
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 500,
-                color: 'var(--marca-agua, #0b57d0)',
+                color: 'var(--marca-agua)',
               }}
             >
               Ajustado
             </span>
           )}
           {aberto ? (
-            <ChevronUp size={16} aria-hidden="true" style={{ color: 'var(--text-muted, #5f6368)' }} />
+            <ChevronUp size={16} aria-hidden="true" style={{ color: 'var(--text-muted)' }} />
           ) : (
-            <ChevronDown size={16} aria-hidden="true" style={{ color: 'var(--text-muted, #5f6368)' }} />
+            <ChevronDown size={16} aria-hidden="true" style={{ color: 'var(--text-muted)' }} />
           )}
         </span>
       </button>
@@ -449,8 +449,8 @@ export function PesosNota({
           id={conteudoId}
           style={{
             padding: 12,
-            borderTop: '1px solid var(--border-color, #e0e3e7)',
-            background: 'var(--bg-surface, #ffffff)',
+            borderTop: '1px solid var(--border-color)',
+            background: 'var(--bg-surface)',
             display: 'flex',
             flexDirection: 'column',
             gap: 12,
@@ -461,11 +461,11 @@ export function PesosNota({
               margin: 0,
               padding: '8px 10px',
               borderRadius: 8,
-              background: 'var(--bg-app, #f6f8fc)',
-              border: '1px solid var(--border-color, #e0e3e7)',
+              background: 'var(--bg-app)',
+              border: '1px solid var(--border-color)',
               fontSize: '0.75rem',
               lineHeight: 1.45,
-              color: 'var(--text-secondary, #444746)',
+              color: 'var(--text-secondary)',
             }}
           >
             Os pesos são uma hipótese inicial e serão calibrados no piloto.
@@ -474,7 +474,7 @@ export function PesosNota({
           <div
             style={{
               fontSize: '0.75rem',
-              color: 'var(--text-muted, #5f6368)',
+              color: 'var(--text-muted)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -655,7 +655,7 @@ export function PesosNota({
                 style={{
                   margin: 0,
                   fontSize: '0.75rem',
-                  color: 'var(--cor-atencao-texto, #8a4b00)',
+                  color: 'var(--cor-atencao-texto)',
                 }}
               >
                 O limite de atenção deve ficar abaixo do limite crítico.
@@ -667,7 +667,7 @@ export function PesosNota({
           <div
             style={{
               paddingTop: 10,
-              borderTop: '1px solid var(--border-color, #e0e3e7)',
+              borderTop: '1px solid var(--border-color)',
               display: 'flex',
               justifyContent: 'flex-end',
             }}
@@ -680,9 +680,9 @@ export function PesosNota({
                 minHeight: 36,
                 padding: '0 16px',
                 borderRadius: 999,
-                border: '1px solid var(--border-color, #e0e3e7)',
-                background: ehPadrao ? 'var(--bg-app, #f6f8fc)' : 'var(--bg-surface, #ffffff)',
-                color: ehPadrao ? 'var(--text-muted, #5f6368)' : 'var(--marca-agua, #0b57d0)',
+                border: '1px solid var(--border-color)',
+                background: ehPadrao ? 'var(--bg-app)' : 'var(--bg-surface)',
+                color: ehPadrao ? 'var(--text-muted)' : 'var(--marca-agua)',
                 fontSize: '0.8125rem',
                 fontWeight: 500,
                 fontFamily: 'inherit',

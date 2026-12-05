@@ -11,6 +11,7 @@ import type {
   ResultadoRota,
 } from '@/lib/tipos';
 import styles from './RelatorioImprimivel.module.css';
+import { BarraTopo } from '../marca/Marca';
 
 interface IndicadoresRelatorio {
   criticos: number;
@@ -292,28 +293,38 @@ export function RelatorioImprimivel({
 
   return (
     <div className={`${styles.page}${emDialogo ? ` ${styles.emDialogo}` : ''}`}>
+      {!emDialogo && (
+        <div className={styles.noPrint}>
+          <BarraTopo />
+        </div>
+      )}
       {/* BARRA DE CONTROLES NA TELA (OCULTA NA IMPRESSÃO) */}
       <div className={`${styles.toolbarWrap} ${styles.noPrint}`}>
         <div className={styles.toolbarInner}>
           {!emDialogo && (
           <div className={styles.toolbarTop}>
             <div className={styles.toolbarTitle}>
-              <div className={styles.logoSmall} aria-hidden="true">
-                DP
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/drenaprev-simbolo.svg"
+                alt=""
+                width={28}
+                height={28}
+              />
               <div>
-                <div style={{ fontWeight: 500, fontSize: '1rem' }}>
-                  DrenaPrev SSA · Relatório Imprimível
+                <div style={{ fontWeight: 600, fontSize: '1rem' }}>
+                  DrenaPrev SSA
                 </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                  Ajuste o cenário e imprima ou salve em PDF pelo navegador
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                  Relatório operacional imprimível
                 </div>
               </div>
+              <span className={styles.seloSimulado}>Dados simulados</span>
             </div>
 
             <div className={styles.toolbarActions}>
               <Link href="/" className={styles.btnTopNav}>
-                ← Mapa do gestor
+                Mapa do gestor
               </Link>
               <Link href="/campo" className={styles.btnTopNav}>
                 Tela de campo
@@ -326,7 +337,7 @@ export function RelatorioImprimivel({
             className={styles.btnPrint}
             onClick={handleImprimir}
           >
-            Imprimir / Salvar PDF
+            Imprimir ou salvar PDF
           </button>
 
           <div className={styles.controlesRow}>
@@ -405,15 +416,15 @@ export function RelatorioImprimivel({
               <div className={styles.headerKicker}>
                 <span>DrenaPrev SSA</span>
                 <span className={styles.seloSimulado}>
-                  Dados simulados — piloto Calçada
+                  Dados simulados
                 </span>
               </div>
               <h1 className={styles.reportTitle}>
                 Relatório Operacional de Priorização Preventiva
               </h1>
               <p className={styles.reportSubtitle}>
-                Bairro da Calçada · Salvador-BA — Ordenação preventiva da rotina
-                de limpeza de bocas de lobo antes da chuva
+                Bairro da Calçada, Salvador-BA. Ordenação preventiva da rotina
+                de limpeza de bocas de lobo antes da chuva.
               </p>
             </div>
 
@@ -647,12 +658,12 @@ export function RelatorioImprimivel({
                                 <strong>{p.nome}</strong>
                                 <div
                                   style={{
-                                    fontSize: '0.74rem',
-                                    color: '#64748b',
+                                    fontSize: '0.75rem',
+                                    color: 'var(--text-secondary)',
                                   }}
                                 >
-                                  ID #{p.id}
-                                  {p.pontoBaixo ? ' · Área baixa' : ''}
+                                  ID {p.id}
+                                  {p.pontoBaixo ? ', Área baixa' : ''}
                                 </div>
                               </td>
                               <td>{p.rua}</td>
@@ -675,7 +686,7 @@ export function RelatorioImprimivel({
                                   href={`/campo/${p.id}`}
                                   className={styles.linkCampo}
                                 >
-                                  Fechar →
+                                  Fechar
                                 </Link>
                               </td>
                             </tr>
@@ -720,7 +731,10 @@ export function RelatorioImprimivel({
                           Cobertos: <strong>{c.cobertos}</strong> · Descobertos:{' '}
                           <strong
                             style={{
-                              color: c.descobertos > 0 ? '#b91c1c' : '#15803d',
+                              color:
+                                c.descobertos > 0
+                                  ? 'var(--cor-critico-texto)'
+                                  : 'var(--cor-controlado-texto)',
                             }}
                           >
                             {c.descobertos}
@@ -814,11 +828,11 @@ export function RelatorioImprimivel({
                                           </strong>
                                           <div
                                             style={{
-                                              fontSize: '0.73rem',
-                                              color: '#64748b',
+                                              fontSize: '0.75rem',
+                                              color: 'var(--text-secondary)',
                                             }}
                                           >
-                                            ID #{item.pontoId}
+                                            ID {item.pontoId}
                                           </div>
                                         </td>
                                         <td>{p?.rua ?? 'Calçada'}</td>
@@ -842,14 +856,14 @@ export function RelatorioImprimivel({
                                             {item.nota}
                                           </span>
                                         </td>
-                                        <td style={{ fontSize: '0.78rem' }}>
+                                        <td style={{ fontSize: '0.8rem' }}>
                                           {p
                                             ? formatarDataCurta(p.ultimaLimpeza)
-                                            : '—'}
+                                            : '-'}
                                           {p?.verificar
-                                            ? ' · 💧 Verificar alagamento'
+                                            ? ', Verificar alagamento'
                                             : ''}
-                                          {p?.pontoBaixo ? ' · Área baixa' : ''}
+                                          {p?.pontoBaixo ? ', Área baixa' : ''}
                                         </td>
                                         <td>
                                           <span

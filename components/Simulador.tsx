@@ -6,7 +6,11 @@ import type {
   ResultadoRota,
 } from '@/lib/tipos';
 
-const CORES_EQUIPE = ['#0b57d0', '#188038', '#9334e6'];
+const CORES_EQUIPE = [
+  'var(--cor-equipe-1)',
+  'var(--cor-equipe-2)',
+  'var(--cor-equipe-3)',
+];
 
 interface SimuladorProps {
   chuva: number;
@@ -20,6 +24,7 @@ interface SimuladorProps {
   onUsarPrevisao: () => void;
   pontos: PontoAvaliado[];
   resultadoRota: ResultadoRota;
+  calculandoCobertura: boolean;
   pontoSelecionadoId: number | null;
   onSelecionarPonto: (id: number) => void;
   mostrarRotas: boolean;
@@ -49,6 +54,7 @@ export function Simulador({
   onUsarPrevisao,
   pontos,
   resultadoRota,
+  calculandoCobertura,
   pontoSelecionadoId,
   onSelecionarPonto,
   mostrarRotas,
@@ -74,7 +80,7 @@ export function Simulador({
       {/* Chuva + Previsão */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span>Chuva prevista (24h)</span>
+          <span>Chuva em 24h</span>
           <span className="chuva-valor-grande">{chuva} mm</span>
         </div>
 
@@ -109,10 +115,10 @@ export function Simulador({
           disabled={carregandoPrevisao || !previsao || previsao.mm === null}
         >
           {carregandoPrevisao
-            ? 'Consultando previsão de hoje...'
+            ? 'Consultando previsão de hoje…'
             : previsao && previsao.mm !== null
-              ? `Usar previsão de hoje (${Math.round(previsao.mm)} mm, ${formatarHora(previsao.geradaEm)})`
-              : 'Previsão indisponível — ajuste o slider'}
+              ? `Usar previsão: ${Math.round(previsao.mm)} mm, ${formatarHora(previsao.geradaEm)}`
+              : 'Previsão indisponível'}
         </button>
 
         <label className="toggle-mare">
@@ -148,82 +154,98 @@ export function Simulador({
         </div>
       </div>
 
-      {/* Bloco +1 equipe */}
+      {/* Curva de equipes em tabela */}
       <div className="bloco-mais-equipe">
         <div className="secao-titulo">
-          <span>Impacto de reforço (+1 equipe)</span>
+          <span>Cobertura por equipes</span>
         </div>
 
-        <div className="mais-equipe-destaque">
-          {ganhoMaisUma > 0 ? (
-            <>
-              +1 equipe → cobre +{ganhoMaisUma}{' '}
-              {ganhoMaisUma === 1 ? 'crítico' : 'críticos'}
-              {curvaProxima && curvaProxima.descobertos === 0
-                ? ' (zera descobertos)'
-                : curvaProxima
-                  ? ` (restam ${curvaProxima.descobertos})`
-                  : ''}
-            </>
-          ) : resultadoRota.descobertos.length === 0 ? (
-            'Todos os pontos críticos já estão cobertos neste cenário.'
-          ) : (
-            'Ajuste o número de equipes para comparar a cobertura.'
-          )}
-        </div>
+        {calculandoCobertura ? (
+          <p className="estado-calculando" role="status" aria-live="polite">
+            Calculando cobertura…
+          </p>
+        ) : (
+          <>
+            <div className="mais-equipe-destaque">
+              {ganhoMaisUma > 0 ? (
+                <>
+                  Com {equipes + 1} equipes, cobre mais {ganhoMaisUma}{' '}
+                  {ganhoMaisUma === 1 ? 'crítico' : 'críticos'}
+                  {curvaProxima && curvaProxima.descobertos === 0
+                    ? ', zerando descobertos.'
+                    : curvaProxima
+                      ? `, restando ${curvaProxima.descobertos}.`
+                      : '.'}
+                </>
+              ) : resultadoRota.descobertos.length === 0 ? (
+                'Todos os pontos críticos já estão cobertos neste cenário.'
+              ) : (
+                'Selecione uma linha abaixo para comparar a cobertura.'
+              )}
+            </div>
 
-        {equipes < 3 && (
-          <button
-            type="button"
-            className="btn-mais-equipe"
-            onClick={() => onEquipesChange(equipes + 1)}
-          >
-            +1 equipe (simular {equipes + 1} equipes
-            {ganhoMaisUma > 0 ? ` · +${ganhoMaisUma} críticos` : ''})
-          </button>
+            <table className="curva-tabela" aria-label="Cobertura por número de equipes">
+              <thead>
+                <tr>
+                  <th scope="col">Equipes</th>
+                  <th scope="col" className="num">Cobertos</th>
+                  <th scope="col" className="num">Descobertos</th>
+                </tr>
+              </thead>
+              <tbody>
+                {resultadoRota.curva.slice(0, 3).map((item) => {
+                  const eAtual = item.equipes === equipes;
+                  return (
+                    <tr
+                      key={item.equipes}
+                      className={eAtual ? 'atual' : undefined}
+                      onClick={() => onEquipesChange(item.equipes)}
+                    >
+                      <td>
+                        <button
+                          type="button"
+                          className="curva-row-btn"
+                          aria-pressed={eAtual}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onEquipesChange(item.equipes);
+                          }}
+                        >
+                          {item.equipes} {item.equipes === 1 ? 'equipe' : 'equipes'}
+                        </button>
+                      </td>
+                      <td className="num">{item.cobertos}</td>
+                      <td
+                        className={`num ${
+                          item.descobertos > 0 ? 'curva-num-desc' : 'curva-num-ok'
+                        }`}
+                      >
+                        {item.descobertos}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
         )}
-
-        <div className="curva-lista">
-          {resultadoRota.curva.slice(0, 3).map((item) => {
-            const eAtual = item.equipes === equipes;
-            return (
-              <button
-                key={item.equipes}
-                type="button"
-                className={`curva-linha${eAtual ? ' atual' : ''}`}
-                onClick={() => onEquipesChange(item.equipes)}
-              >
-                <span>
-                  {item.equipes} {item.equipes === 1 ? 'equipe' : 'equipes'} →{' '}
-                  {item.cobertos} cobertos
-                </span>
-                <span
-                  className={
-                    item.descobertos > 0 ? 'curva-num-desc' : 'curva-num-ok'
-                  }
-                >
-                  {item.descobertos > 0
-                    ? `${item.descobertos} descobertos`
-                    : '0 descobertos'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {/* Críticos descobertos */}
       <div className="secao-card">
         <div className="secao-titulo">
-          <span>Críticos descobertos ({pontosDescobertos.length})</span>
+          <span>Críticos descobertos</span>
+          {!calculandoCobertura && <span>{pontosDescobertos.length}</span>}
         </div>
 
-        {pontosDescobertos.length === 0 ? (
+        {calculandoCobertura ? (
+          <p className="estado-calculando">Calculando cobertura…</p>
+        ) : pontosDescobertos.length === 0 ? (
           <p
             style={{
-              fontSize: '0.88rem',
+              fontSize: '0.875rem',
               color: 'var(--cor-controlado-texto)',
-              fontWeight: 700,
+              fontWeight: 500,
             }}
           >
             Nenhum ponto crítico fica de fora com {equipes}{' '}
@@ -243,8 +265,11 @@ export function Simulador({
                 <div style={{ minWidth: 0 }}>
                   <div
                     style={{
-                      fontWeight: 800,
-                      color: 'var(--cor-critico-texto)',
+                      fontWeight: 600,
+                      color:
+                        pontoSelecionadoId === p.id
+                          ? 'var(--nav-ativa-texto)'
+                          : 'var(--cor-critico-texto)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -254,8 +279,11 @@ export function Simulador({
                   </div>
                   <div
                     style={{
-                      fontSize: '0.76rem',
-                      color: 'var(--text-secondary)',
+                      fontSize: '0.75rem',
+                      color:
+                        pontoSelecionadoId === p.id
+                          ? 'var(--nav-ativa-texto)'
+                          : 'var(--text-secondary)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -284,7 +312,7 @@ export function Simulador({
             type="button"
             className="btn-atalho"
             onClick={onToggleMostrarRotas}
-            style={{ padding: '4px 8px', fontSize: '0.74rem' }}
+            style={{ padding: '4px 8px', fontSize: '0.75rem' }}
           >
             {mostrarRotas ? 'Ocultar linhas' : 'Mostrar linhas'}
           </button>
@@ -300,24 +328,30 @@ export function Simulador({
             >
               <div
                 style={{
-                  fontSize: '0.82rem',
-                  fontWeight: 800,
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
                   color: 'var(--text-primary)',
                   display: 'flex',
                   alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: 6,
                 }}
               >
-                <span
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    background: corLinha,
-                    display: 'inline-block',
-                  }}
-                />
-                Equipe {rota.equipe} ({rota.itens.length} paradas)
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      background: corLinha,
+                      display: 'inline-block',
+                    }}
+                  />
+                  Equipe {rota.equipe}
+                </span>
+                <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>
+                  {rota.itens.length} paradas
+                </span>
               </div>
 
               {rota.itens.length === 0 ? (
@@ -329,12 +363,13 @@ export function Simulador({
                   {rota.itens.map((item) => {
                     const p = mapaPontos.get(item.pontoId);
                     if (!p) return null;
+                    const selecionado = pontoSelecionadoId === p.id;
                     return (
                       <button
                         key={item.pontoId}
                         type="button"
                         className={`item-ponto-btn${
-                          pontoSelecionadoId === p.id ? ' selecionado' : ''
+                          selecionado ? ' selecionado' : ''
                         }`}
                         onClick={() => onSelecionarPonto(p.id)}
                       >
@@ -355,7 +390,7 @@ export function Simulador({
                           <div style={{ minWidth: 0 }}>
                             <div
                               style={{
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -365,8 +400,10 @@ export function Simulador({
                             </div>
                             <div
                               style={{
-                                fontSize: '0.74rem',
-                                color: 'var(--text-muted)',
+                                fontSize: '0.75rem',
+                                color: selecionado
+                                  ? 'var(--nav-ativa-texto)'
+                                  : 'var(--text-muted)',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',

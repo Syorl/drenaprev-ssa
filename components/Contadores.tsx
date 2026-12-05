@@ -7,12 +7,24 @@ interface ContadoresProps {
   contadores: RespostaPontos['contadores'];
   resultadoRota: ResultadoRota;
   equipes: number;
+  calculando?: boolean;
 }
 
 export function Contadores({
   contadores,
   resultadoRota,
+  calculando = false,
 }: ContadoresProps) {
+  if (calculando) {
+    return (
+      <section className="contadores-bar" aria-label="Resumo operacional" aria-busy="true">
+        <p className="estado-calculando" role="status" aria-live="polite">
+          Calculando cobertura…
+        </p>
+      </section>
+    );
+  }
+
   const criticos = contadores.criticos;
   const descobertos = resultadoRota.descobertos.length;
   const cobertosCriticos = Math.max(0, criticos - descobertos);
