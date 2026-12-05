@@ -13,7 +13,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
+  flex-wrap: wrap;
   border-bottom: 2px solid #1e293b;
 }
 
@@ -21,6 +22,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .logo {
@@ -52,15 +54,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .navBtn {
   background: #1e293b;
   color: #f8fafc;
   border: 1px solid #334155;
-  padding: 7px 11px;
+  padding: 8px 12px;
   border-radius: 8px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -374,12 +377,13 @@
 }
 
 .btnTeste {
-  padding: 8px 10px;
+  padding: 10px 12px;
+  min-height: 42px;
   border-radius: 8px;
   border: 1.5px solid var(--border-color);
   background: #f8fafc;
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-align: center;
 }
