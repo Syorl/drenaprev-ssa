@@ -1,4 +1,4 @@
-BLOQUEIO: video-grok quebra o build da raiz (tsconfig inclui video/ e o remotion não está instalado)
+EM ANDAMENTO
 
 # Status da integração
 
@@ -12,3 +12,4 @@ BLOQUEIO: video-grok quebra o build da raiz (tsconfig inclui video/ e o remotion
 - 23h40: ciclo 5. Merge `Syorl/design-opus` (389e035) em 5110120, sem conflito. Tema escuro do painel, `lucide-react` e `motion` só nessas duas deps. O botão +1 equipe do front permanece. tsc ok, 26 testes, build ok (aviso da Atkinson Mono), cookie `dp_gestor` ausente, checar-demo produção 7/7.
 - 23h43: ciclo 6. Merge `Syorl/design-opus` (dd57879) em 8611410, sem conflito. Só resumo e prints do painel. tsc ok, 26 testes, build ok, checar-demo produção 7/7. `video-grok` e `qa-grok` ainda ausentes no origin. Demais branches sem commit novo.
 - 23h56: ciclo 7. Merge `Syorl/qa-grok` (a393d15) em c7c7c11 e `Syorl/design-opus` (fce63a3) em fb18e26, sem conflito. QA registra CRITICO do `/qr` em 720p/768p; a correção do design entrou no mesmo ciclo. tsc ok, 26 testes, build ok, cookie `dp_gestor` ausente, checar-demo produção 7/7. `Syorl/video-grok` (6a70566) ficou de fora: `npx tsc --noEmit` e `npm run build` falham em `video/**` porque o `tsconfig` da raiz inclui esses arquivos e o `remotion` só existe no package.json de `video/`. Merge local desfeito. Agente avisado.
+- 00h35: ciclo 8. Integrador novo. Na chegada o master já estava em fc34e53 (merges de campo, pitch e design posteriores ao ciclo 7). Bloqueio do vídeo fechado: `video` no exclude do tsconfig e `video/**` no ignore do eslint (`a29ba69`). Merge `Syorl/video-grok` (6a70566) em 9dd1048, só `video/`. tsc ok, 26 testes, build ok (aviso da Atkinson Mono), cookie `dp_gestor` ausente, checar-demo produção 7/7. `/qr` em produção, 1366x768 e 1280x720: QR, URL e aviso inteiros, sem rolagem. CRITICO do QA marcado resolvido. Demais branches sem commit novo.
