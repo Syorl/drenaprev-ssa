@@ -7,7 +7,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 function FormLoginInterno() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const destino = searchParams.get('next') || '/gestor/relatos';
+  const rawNext = searchParams.get('next');
+  const destino =
+    rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
+      ? rawNext
+      : '/gestor/relatos';
+  const temDestinoCustomizado = destino !== '/gestor/relatos';
 
   const [senha, setSenha] = useState('');
   const [carregando, setCarregando] = useState(false);
@@ -98,8 +103,8 @@ function FormLoginInterno() {
                 marginTop: 6,
               }}
             >
-              Para validar relatos recebidos e aprovar fotos antes de ficarem
-              públicas.
+              Para validar relatos recebidos, aprovar fotos antes de ficarem
+              públicas e autorizar fechamentos em campo acima de 50 m.
             </p>
           </div>
 
@@ -112,7 +117,19 @@ function FormLoginInterno() {
               <div className="alerta-box alerta-coberto">
                 ✓ Você já está conectado como gestor.
               </div>
-              <Link href="/gestor/relatos" className="btn-primario">
+              {temDestinoCustomizado && (
+                <Link href={destino} className="btn-primario">
+                  {destino.startsWith('/campo')
+                    ? 'Voltar para o fechamento em campo'
+                    : 'Continuar para a página solicitada'}
+                </Link>
+              )}
+              <Link
+                href="/gestor/relatos"
+                className={
+                  temDestinoCustomizado ? 'btn-secundario' : 'btn-primario'
+                }
+              >
                 Ir para triagem de relatos
               </Link>
               <Link href="/" className="btn-secundario">

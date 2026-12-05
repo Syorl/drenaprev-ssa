@@ -31,7 +31,7 @@ export function SlideDiferencial({
       <div
         style={{
           display: 'flex',
-          alignItems: 'flex-end',
+          alignItems: 'center',
           justifyContent: 'space-between',
           gap: 16,
           flexWrap: 'wrap',
@@ -39,7 +39,7 @@ export function SlideDiferencial({
       >
         <div>
           <div className={styles.kicker}>05 · O diferencial</div>
-          <h1 className={`${styles.headline} ${styles.headlineWide}`}>
+          <h1 className={styles.headlineCompact}>
             Mostrar os <span className={styles.accentRed}>descobertos</span> — e o que{' '}
             <span className={styles.accentBlue}>+1 equipe</span> resolve.
           </h1>

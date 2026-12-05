@@ -320,6 +320,8 @@
   border-left: 4px solid #2563eb;
   padding-left: 10px;
   margin-bottom: 10px;
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .kpiPrincipais {
@@ -680,6 +682,11 @@
 
 /* ==================== CURVA +1 EQUIPE ==================== */
 
+.curvaSection {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
 .curvaGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -743,6 +750,17 @@
 /* ==================== RESPONSIVO TELA ==================== */
 
 @media (max-width: 780px) {
+  .miniBtn {
+    padding: 9px 12px;
+    min-height: 40px;
+    font-size: 0.84rem;
+  }
+
+  .btnTopNav,
+  .btnPrint {
+    min-height: 42px;
+  }
+
   .sheet {
     padding: 18px 14px;
   }

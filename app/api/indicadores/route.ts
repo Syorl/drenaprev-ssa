@@ -6,7 +6,7 @@ import { maiorChuva24h } from '@/lib/previsao';
 import { gerarRota } from '@/lib/rota';
 
 const URL_PREVISAO =
-  'https://api.open-meteo.com/v1/forecast?latitude=-12.93&longitude=-38.50&hourly=precipitation&forecast_days=3&timezone=America%2FBahia';
+  'https://api.open-meteo.com/v1/forecast?latitude=-12.945&longitude=-38.4995&hourly=precipitation&forecast_days=3&timezone=America%2FBahia';
 const TRINTA_MIN = 30 * 60 * 1000;
 
 let cachePrevisao: { em: number; mm: number } | null = null;
@@ -55,26 +55,22 @@ export async function GET(request: Request) {
     return Response.json({ erro: 'Informe o número de equipes, de 1 a 20.' }, { status: 400 });
   }
 
-  let resposta;
-  let totais;
   try {
-    [resposta, totais] = await Promise.all([montarPontos(chuva, mareAlta(url)), contarRelatos()]);
+    const [resposta, totais] = await Promise.all([montarPontos(chuva, mareAlta(url)), contarRelatos()]);
+    // montarPontos aplica avaliarPonto; aqui a capacidade entra por gerarRota.
+    const criticos = resposta.contadores.criticos;
+    const descobertos = gerarRota(resposta.pontos, equipes, BASE).descobertos.length;
+    return Response.json({
+      criticos,
+      cobertos: Math.max(0, criticos - descobertos),
+      descobertos,
+      limposNoCiclo: resposta.pontos.filter((p) => p.avaliacao.limpoRecente).length,
+      relatosRecebidos: totais.relatosRecebidos,
+      relatosValidados: totais.relatosValidados,
+      fotosRuaAlagada: resposta.pontos.filter((p) => p.verificar).length,
+      previsaoMm: await previsaoMm(),
+    });
   } catch {
-    return Response.json({ erro: 'Não foi possível ler os indicadores agora.' }, { status: 503 });
+    return Response.json({ erro: 'Não foi possível ler os indicadores agora.' }, { status: 422 });
   }
-
-  // montarPontos aplica avaliarPonto; aqui a capacidade entra por gerarRota.
-  const criticos = resposta.contadores.criticos;
-  const descobertos = gerarRota(resposta.pontos, equipes, BASE).descobertos.length;
-
-  return Response.json({
-    criticos,
-    cobertos: Math.max(0, criticos - descobertos),
-    descobertos,
-    limposNoCiclo: resposta.pontos.filter((p) => p.avaliacao.limpoRecente).length,
-    relatosRecebidos: totais.relatosRecebidos,
-    relatosValidados: totais.relatosValidados,
-    fotosRuaAlagada: resposta.pontos.filter((p) => p.verificar).length,
-    previsaoMm: await previsaoMm(),
-  });
 }
