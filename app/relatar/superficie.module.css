@@ -474,12 +474,11 @@
   font-size: clamp(1.75rem, 8vw, 2.25rem);
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: #1f1f1f;
-  background: #f6f8fc;
-  border: 1px solid #e0e3e7;
-  border-radius: 8px;
-  padding: 16px 12px;
-  text-align: center;
+  color: #1b1f24;
+  background: transparent;
+  border: none;
+  padding: 8px 0;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
