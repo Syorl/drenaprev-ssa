@@ -287,7 +287,7 @@ export default function GestorRelatosPage() {
             <p style={{ fontWeight: 700 }}>
               Acesso restrito ao gestor. Redirecionando para o login...
             </p>
-            <Link href="/login?next=/gestor/relatos" className="btn-primario">
+            <Link href="/login?next=/gestor/relatos" scroll={false} className="btn-primario">
               Ir para login do gestor
             </Link>
           </div>
@@ -427,6 +427,7 @@ export default function GestorRelatosPage() {
                         >
                           <Link
                             href={`/protocolo/${r.protocolo}`}
+                            scroll={false}
                             style={{
                               fontFamily: 'var(--font-geist-mono), monospace',
                               fontWeight: 900,

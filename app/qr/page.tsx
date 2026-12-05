@@ -105,7 +105,7 @@ export default function QrPage() {
           )}
 
           {urlRelatar && (
-            <Link href="/relatar" className="qr-url">
+            <Link href="/relatar" scroll={false} className="qr-url">
               {urlRelatar.replace(/^https?:\/\//, '')}
             </Link>
           )}

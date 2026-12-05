@@ -482,7 +482,7 @@ export function FechamentoCampo() {
           {ehGestor ? (
             <span className={styles.seloGestorNav}>Gestor</span>
           ) : (
-            <Link href={loginUrl} className={styles.navBtn}>
+            <Link href={loginUrl} scroll={false} className={styles.navBtn}>
               Login gestor
             </Link>
           )}
@@ -784,7 +784,7 @@ export function FechamentoCampo() {
                         está autenticado como gestor. Entre como gestor ou
                         aproxime-se a até {RAIO_MAXIMO_M} m do local.
                       </p>
-                      <Link href={loginUrl} className={styles.btnLoginGestor}>
+                      <Link href={loginUrl} scroll={false} className={styles.btnLoginGestor}>
                         Entrar como gestor (/login) →
                       </Link>
                     </div>
@@ -881,7 +881,7 @@ export function FechamentoCampo() {
                     </div>
 
                     {!ehGestor && (
-                      <Link href={loginUrl} className={styles.btnLoginGestor}>
+                      <Link href={loginUrl} scroll={false} className={styles.btnLoginGestor}>
                         Fazer login como gestor (/login) →
                       </Link>
                     )}
@@ -902,7 +902,7 @@ export function FechamentoCampo() {
                       {mensagemGestor ||
                         `Apenas um gestor autenticado pode concluir o fechamento a mais de ${RAIO_MAXIMO_M} m do ponto, com justificativa.`}
                     </p>
-                    <Link href={loginUrl} className={styles.btnLoginGestor}>
+                    <Link href={loginUrl} scroll={false} className={styles.btnLoginGestor}>
                       Ir para login do gestor (/login) →
                     </Link>
                   </section>

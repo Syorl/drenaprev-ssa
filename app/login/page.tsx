@@ -118,7 +118,7 @@ function FormLoginInterno() {
                 ✓ Você já está conectado como gestor.
               </div>
               {temDestinoCustomizado && (
-                <Link href={destino} className="btn-primario">
+                <Link href={destino} scroll={false} className="btn-primario">
                   {destino.startsWith('/campo')
                     ? 'Voltar para o fechamento em campo'
                     : 'Continuar para a página solicitada'}
@@ -126,6 +126,7 @@ function FormLoginInterno() {
               )}
               <Link
                 href="/gestor/relatos"
+                scroll={false}
                 className={
                   temDestinoCustomizado ? 'btn-secundario' : 'btn-primario'
                 }
@@ -211,6 +212,7 @@ function FormLoginInterno() {
             <span>Morador não precisa de login.</span>
             <Link
               href="/relatar"
+              scroll={false}
               style={{ color: '#2563eb', fontWeight: 800, textDecoration: 'underline' }}
             >
               Enviar relato sem cadastro →

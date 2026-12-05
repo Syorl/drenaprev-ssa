@@ -145,7 +145,7 @@ export function ConsultaProtocolo() {
         </section>
 
         <div className="barra-acao">
-          <Link href="/relatar" className="btn-primario">
+          <Link href="/relatar" scroll={false} className="btn-primario">
             Enviar novo relato
           </Link>
         </div>

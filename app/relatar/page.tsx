@@ -426,6 +426,7 @@ export default function RelatarPage() {
             <div className="barra-acao">
               <Link
                 href={`/protocolo/${protocoloGerado}`}
+                scroll={false}
                 className="btn-primario"
               >
                 Acompanhar protocolo

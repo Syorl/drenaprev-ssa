@@ -261,6 +261,7 @@ export function PainelGestor() {
           </Link>
           <Link
             href="/relatar"
+            scroll={false}
             className="btn-nav btn-nav-primary"
             aria-label="Enviar relato"
           >
@@ -271,6 +272,7 @@ export function PainelGestor() {
             <>
               <Link
                 href="/gestor/relatos"
+                scroll={false}
                 className="btn-nav btn-nav-discreto"
                 aria-label="Triagem"
               >
@@ -291,6 +293,7 @@ export function PainelGestor() {
           ) : (
             <Link
               href="/login"
+              scroll={false}
               className="btn-nav btn-nav-discreto"
               aria-label="Entrar"
             >
