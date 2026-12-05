@@ -64,7 +64,7 @@ export function SlideBanca({ onVoltar }: SlideBancaProps) {
         </div>
 
         <button type="button" className={styles.btnSecondary} onClick={onVoltar}>
-          ← Voltar (Esc / Q)
+          Voltar (Esc / Q)
         </button>
       </div>
 

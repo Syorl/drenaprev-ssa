@@ -6,13 +6,16 @@ import { BASE, PONTO_DEMO_JURADO, pontosDemo, relatosDemo } from '@/lib/demo';
 import { avaliarPonto } from '@/lib/indice';
 import { gerarRota } from '@/lib/rota';
 import type { PontoAvaliado, RelatoBoca, ResultadoRota } from '@/lib/tipos';
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause } from 'lucide-react';
 import { SlideBanca } from './SlideBanca';
 import { SlideDiferencial } from './SlideDiferencial';
 import { SlideNota } from './SlideNota';
 import { SlideQrDemo } from './SlideQrDemo';
+import { SlideUsabilidade } from './SlideUsabilidade';
+import type { LinhaHeuristica } from './placarNielsen';
 import styles from './pitch.module.css';
 
-const TOTAL_SLIDES = 7;
+const TOTAL_SLIDES = 8;
 const DEMO_AGORA = '2026-12-05T01:00:00-03:00';
 const DURACAO_PITCH_SEG = 180;
 
@@ -23,6 +26,7 @@ const TITULOS_SLIDES = [
   'Como a nota funciona',
   'O diferencial',
   'Piloto e indicadores',
+  'Usabilidade',
   'Fecho',
 ];
 
@@ -77,7 +81,11 @@ function formatarTempo(segundos: number): string {
   return `${sinal}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function PitchDeck() {
+interface PitchDeckProps {
+  placar: LinhaHeuristica[];
+}
+
+export function PitchDeck({ placar }: PitchDeckProps) {
   const [slide, setSlide] = useState(0);
   const [mostrandoBanca, setMostrandoBanca] = useState(false);
   const [emTelaCheia, setEmTelaCheia] = useState(false);
@@ -276,7 +284,7 @@ export function PitchDeck() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={styles.brandMark}
-            src="/brand/drenaprev-simbolo-negativo.svg"
+            src="/brand/drenaprev-simbolo.svg"
             alt=""
             width={34}
             height={34}
@@ -306,7 +314,11 @@ export function PitchDeck() {
               }}
               title="Clique para pausar/retomar · duplo clique para zerar"
             >
-              {timerRodando ? '● ' : '❚❚ '}
+              {timerRodando ? (
+                <span className={styles.timerLive} aria-hidden="true" />
+              ) : (
+                <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
               {formatarTempo(restante)}
             </button>
           )}
@@ -441,8 +453,7 @@ export function PitchDeck() {
             <div>
               <div className={styles.kicker}>06 · Piloto na Calçada</div>
               <h1 className={`${styles.headline} ${styles.headlineWide}`}>
-                Começa na Calçada, <span className={styles.accentGreen}>sem sensores</span>,
-                medindo 3 indicadores.
+                Começa na Calçada, sem sensores, medindo 3 indicadores.
               </h1>
             </div>
 
@@ -496,13 +507,15 @@ export function PitchDeck() {
               </div>
             </div>
           </div>
+        ) : slide === 6 ? (
+          <SlideUsabilidade linhas={placar} />
         ) : (
-          /* Slide 7: Fecho */
+          /* Slide 8: Fecho */
           <div className={`${styles.slideInner} ${styles.slideInnerCenter}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className={styles.fechoLogo}
-              src="/brand/drenaprev-horizontal-negativo.svg"
+              src="/brand/drenaprev-horizontal.svg"
               alt="DrenaPrev SSA"
               width={300}
               height={64}
@@ -517,7 +530,7 @@ export function PitchDeck() {
               <span className={styles.fechoPill}>Mostra o que fica descoberto</span>
               <span className={styles.fechoPill}>Mede quanto +1 equipe resolve</span>
             </div>
-            <div className={styles.actionRow} style={{ justifyContent: 'center' }}>
+            <div className={styles.actionRow}>
               <Link href="/" className={styles.btnPrimary}>
                 Abrir mapa do gestor (/)
               </Link>
@@ -559,7 +572,8 @@ export function PitchDeck() {
             disabled={!mostrandoBanca && slide === 0}
             aria-label="Slide anterior"
           >
-            ← Anterior
+            <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+            Anterior
           </button>
 
           <button
@@ -569,7 +583,8 @@ export function PitchDeck() {
             disabled={mostrandoBanca || slide === TOTAL_SLIDES - 1}
             aria-label="Próximo slide"
           >
-            Próximo →
+            Próximo
+            <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
 
           <button
@@ -578,6 +593,11 @@ export function PitchDeck() {
             onClick={() => void alternarTelaCheia()}
             title="Alternar tela cheia (tecla F)"
           >
+            {emTelaCheia ? (
+              <Minimize2 size={18} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={18} strokeWidth={1.75} aria-hidden="true" />
+            )}
             {emTelaCheia ? 'Sair tela cheia (F)' : 'Tela cheia (F)'}
           </button>
 
