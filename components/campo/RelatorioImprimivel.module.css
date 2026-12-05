@@ -1,0 +1,849 @@
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+.page {
+  min-height: 100vh;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== BARRA DE CONTROLES (APENAS TELA) ==================== */
+
+.toolbarWrap {
+  background: var(--bg-header);
+  color: #ffffff;
+  border-bottom: 2px solid #1e293b;
+  padding: 12px 18px;
+}
+
+.toolbarInner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbarTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbarTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logoSmall {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btnTopNav {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.btnTopNav:hover {
+  background: #334155;
+}
+
+.btnPrint {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #3b82f6;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnPrint:hover {
+  background: #1d4ed8;
+}
+
+.controlesRow {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.controleGrupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.controleLabel {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+}
+
+.rangeInput {
+  width: 120px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.chuvaChip {
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: #38bdf8;
+  min-width: 58px;
+}
+
+.miniBtn {
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.miniBtnAtivo {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.mareToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.mareToggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #38bdf8;
+}
+
+/* ==================== FOLHA DO RELATÓRIO ==================== */
+
+.sheetOuter {
+  width: 100%;
+  max-width: 1040px;
+  margin: 20px auto 40px;
+  padding: 0 16px;
+}
+
+.sheet {
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ==================== CABEÇALHO IMPRIMÍVEL ==================== */
+
+.reportHeader {
+  border-bottom: 3px solid #0f172a;
+  padding-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.headerKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #1d4ed8;
+}
+
+.seloSimulado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fef08a;
+  color: #422006;
+  border: 1px solid #ca8a04;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.reportTitle {
+  font-size: 1.65rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.reportSubtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.headerMeta {
+  background: #f8fafc;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.headerMetaRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.headerMetaLabel {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.headerMetaValue {
+  font-weight: 900;
+  color: #0f172a;
+  text-align: right;
+}
+
+/* ==================== CENÁRIO BAR ==================== */
+
+.cenarioStrip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  background: #f8fafc;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 14px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.cenarioItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cenarioLabel {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.cenarioValor {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* ==================== INDICADORES ==================== */
+
+.sectionTitle {
+  font-size: 0.92rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0f172a;
+  border-left: 4px solid #2563eb;
+  padding-left: 10px;
+  margin-bottom: 10px;
+}
+
+.kpiPrincipais {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.kpiCard {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.kpiCriticos {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.kpiCobertos {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e3a8a;
+}
+
+.kpiDescobertos {
+  background: #7f1d1d;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.kpiDescobertosZero {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #14532d;
+}
+
+.kpiLabel {
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpiSub {
+  font-size: 0.74rem;
+  opacity: 0.9;
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.kpiNumero {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 2.15rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.kpiSecundarios {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.kpiMini {
+  background: #f8fafc;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.kpiMiniLabel {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.kpiMiniValor {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* ==================== DESCOBERTOS (DESTAQUE) ==================== */
+
+.descobertosBox {
+  border: 2.5px solid #dc2626;
+  border-radius: 12px;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.descobertosHeader {
+  background: #7f1d1d;
+  color: #ffffff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.descobertosTitulo {
+  font-size: 1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.descobertosBadge {
+  background: #ffffff;
+  color: #7f1d1d;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.descobertosResumo {
+  background: #fef2f2;
+  color: #991b1b;
+  padding: 10px 16px;
+  border-bottom: 1.5px solid #fecaca;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.descobertosOk {
+  background: #f0fdf4;
+  border: 2px solid #22c55e;
+  color: #14532d;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* ==================== TABELAS ==================== */
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.table thead {
+  display: table-header-group;
+}
+
+.table th {
+  background: #f1f5f9;
+  color: #334155;
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid #cbd5e1;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.table tbody tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tableDescobertos td {
+  background: #fffafa;
+}
+
+.mono {
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 800;
+}
+
+.notaTag {
+  display: inline-block;
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #0f172a;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.notaTagCritico {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.statusPill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.statusCritico {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #ef4444;
+}
+
+.statusAtencao {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #f97316;
+}
+
+.statusControlado {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #22c55e;
+}
+
+.statusReparo {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid #8b5cf6;
+}
+
+/* ==================== ROTAS POR EQUIPE ==================== */
+
+.equipesStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.equipeCard {
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  break-inside: avoid-page;
+}
+
+.equipeHeader {
+  padding: 10px 14px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.equipe1 {
+  background: #1d4ed8;
+}
+
+.equipe2 {
+  background: #0f766e;
+}
+
+.equipe3 {
+  background: #4338ca;
+}
+
+.equipeTitulo {
+  font-size: 0.96rem;
+  font-weight: 900;
+}
+
+.equipeMeta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.95;
+}
+
+.ordemBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.76rem;
+  font-weight: 900;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.linkCampo {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #2563eb;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.linkCampo:hover {
+  background: #dbeafe;
+}
+
+.checkPrintOnly {
+  display: none;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+/* ==================== CURVA +1 EQUIPE ==================== */
+
+.curvaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.curvaItem {
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  break-inside: avoid;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.curvaItemAtual {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.curvaTitulo {
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.curvaNums {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+/* ==================== RODAPÉ ==================== */
+
+.reportFooter {
+  border-top: 1.5px solid var(--border-color);
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.avisoFonte {
+  font-size: 0.78rem;
+  background: #f8fafc;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ==================== RESPONSIVO TELA ==================== */
+
+@media (max-width: 780px) {
+  .sheet {
+    padding: 18px 14px;
+  }
+
+  .cenarioStrip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kpiPrincipais {
+    grid-template-columns: 1fr;
+  }
+
+  .kpiSecundarios {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==================== ESTILOS DE IMPRESSÃO ==================== */
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+
+  .page {
+    background: #ffffff;
+    min-height: auto;
+  }
+
+  .sheetOuter {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sheet {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    gap: 14px;
+  }
+
+  .reportTitle {
+    font-size: 15pt;
+  }
+
+  .reportSubtitle {
+    font-size: 9.5pt;
+  }
+
+  .cenarioStrip {
+    grid-template-columns: repeat(4, 1fr);
+    padding: 8px 10px;
+  }
+
+  .kpiPrincipais {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .kpiCard {
+    padding: 9px 12px;
+  }
+
+  .kpiNumero {
+    font-size: 18pt;
+  }
+
+  .kpiSecundarios {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .kpiMini {
+    padding: 7px 8px;
+  }
+
+  .kpiMiniValor {
+    font-size: 12pt;
+  }
+
+  .table {
+    font-size: 8.5pt;
+  }
+
+  .table th,
+  .table td {
+    padding: 5px 7px;
+  }
+
+  .checkPrintOnly {
+    display: inline-block;
+  }
+
+  .equipeCard {
+    break-inside: auto;
+  }
+
+  .equipeHeader {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
