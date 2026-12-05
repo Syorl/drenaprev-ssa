@@ -393,7 +393,11 @@ export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
                         r.status === 'invalidado' ? ' invalidado' : ''
                       }`}
                     >
-                      <div className="triagem-foto-wrap">
+                      <div
+                        className={`triagem-foto-wrap${
+                          semFotoReal ? ' sem-foto' : ''
+                        }`}
+                      >
                         {!semFotoReal ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -419,11 +423,7 @@ export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
                           </div>
                         )}
 
-                        <span
-                          className={`triagem-foto-badge${
-                            r.fotoId && r.fotoAprovada ? ' aprovada' : ''
-                          }`}
-                        >
+                        <span className="triagem-foto-estado">
                           {!r.fotoId
                             ? 'Sem foto'
                             : r.fotoAprovada
@@ -445,19 +445,18 @@ export function Relatos({ emDialogo = false }: { emDialogo?: boolean }) {
                           <Link
                             href={`/protocolo/${r.protocolo}`}
                             style={{
-                              fontFamily: 'var(--font-geist-mono), monospace',
-                              fontWeight: 900,
-                              fontSize: '0.95rem',
-                              color: '#1d4ed8',
-                              textDecoration: 'underline',
+                              fontFamily: 'var(--font-codigo), monospace',
+                              fontWeight: 500,
+                              fontSize: '16px',
+                              color: '#0b57d0',
                             }}
                           >
                             {r.protocolo}
                           </Link>
 
                           <span
-                            className={`badge-cor ${
-                              r.status === 'valido' ? 'controlado' : 'critico'
+                            className={`triagem-status ${
+                              r.status === 'valido' ? 'valido' : 'invalidado'
                             }`}
                           >
                             {r.status === 'valido' ? 'Válido' : 'Invalidado'}

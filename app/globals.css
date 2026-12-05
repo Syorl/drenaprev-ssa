@@ -314,24 +314,28 @@ button {
 
 .triagem-filtros {
   display: flex;
-  gap: 8px;
+  gap: 16px;
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .triagem-tab {
-  padding: 9px 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border-color);
-  background: #ffffff;
+  padding: 8px 0;
+  border-radius: 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
   color: var(--text-secondary);
-  font-size: 0.86rem;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: -1px;
 }
 
 .triagem-tab.ativo {
-  background: var(--nav-ativa-bg);
-  border-color: transparent;
-  color: var(--nav-ativa-texto);
+  background: transparent;
+  border-bottom-color: var(--text-primary);
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .triagem-grid {
@@ -342,25 +346,33 @@ button {
 
 .triagem-card {
   background: #ffffff;
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .triagem-card.invalidado {
-  opacity: 0.82;
-  border-color: #fca5a5;
+  opacity: 1;
+  border-color: var(--border-color);
 }
 
 .triagem-foto-wrap {
   position: relative;
   width: 100%;
-  height: 190px;
-  background: #e2e8f0;
-  border-bottom: 1.5px solid var(--border-color);
+  height: 160px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.triagem-foto-wrap.sem-foto {
+  height: 48px;
+}
+
+.triagem-foto-wrap.sem-foto .triagem-foto-estado {
+  display: none;
 }
 
 .triagem-foto {
@@ -374,29 +386,34 @@ button {
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: #475569;
-  font-size: 0.84rem;
-  font-weight: 700;
+  padding: 0 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
 }
 
-.triagem-foto-badge {
+.triagem-foto-estado {
   position: absolute;
-  bottom: 10px;
-  left: 10px;
-  background: rgba(15, 23, 42, 0.88);
-  color: #ffffff;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 800;
+  left: 12px;
+  bottom: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
 }
 
-.triagem-foto-badge.aprovada {
-  background: #15803d;
+.triagem-status {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.triagem-status.valido {
+  color: var(--cor-controlado);
+}
+
+.triagem-status.invalidado {
+  color: var(--cor-critico);
 }
 
 .triagem-card-body {
@@ -423,11 +440,13 @@ button {
 }
 
 .btn-acao {
-  padding: 9px 10px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid transparent;
-  font-size: 0.84rem;
-  font-weight: 800;
+  padding: 8px 12px;
+  min-height: 40px;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
 }
 
 .btn-acao:disabled {
@@ -436,45 +455,31 @@ button {
 }
 
 .btn-acao-validar {
-  background: #dcfce7;
-  border-color: #22c55e;
-  color: #166534;
-}
-
-.btn-acao-validar:hover:not(:disabled) {
-  background: #bbf7d0;
-}
-
-.btn-acao-invalidar {
-  background: #fee2e2;
-  border-color: #ef4444;
-  color: #991b1b;
-}
-
-.btn-acao-invalidar:hover:not(:disabled) {
-  background: #fecaca;
-}
-
-.btn-acao-aprovar {
-  grid-column: span 2;
   background: #0b57d0;
-  border-color: #0b57d0;
   color: #ffffff;
 }
 
-.btn-acao-aprovar:hover:not(:disabled) {
-  background: #1d4ed8;
+.btn-acao-validar:hover:not(:disabled) {
+  background: #0842a0;
 }
 
+.btn-acao-invalidar,
+.btn-acao-aprovar,
+.btn-acao-neutra {
+  background: transparent;
+  color: #0b57d0;
+}
+
+.btn-acao-aprovar,
 .btn-acao-neutra {
   grid-column: span 2;
-  background: #f1f5f9;
-  border-color: #94a3b8;
-  color: #334155;
 }
 
+.btn-acao-invalidar:hover:not(:disabled),
+.btn-acao-aprovar:hover:not(:disabled),
 .btn-acao-neutra:hover:not(:disabled) {
-  background: #e2e8f0;
+  background: transparent;
+  text-decoration: underline;
 }
 
 /* ==================== CONTADORES NO TOPO ==================== */
