@@ -35,6 +35,14 @@ function erro(status: number, corpo: Record<string, unknown>) {
 export async function POST(request: Request) {
   await connection();
 
+  try {
+    return await registrarFechamento(request);
+  } catch {
+    return erro(422, { erro: 'Não foi possível registrar o fechamento agora.' });
+  }
+}
+
+async function registrarFechamento(request: Request) {
   let form: FormData;
   try {
     form = await request.formData();
@@ -72,7 +80,7 @@ export async function POST(request: Request) {
   try {
     ponto = await buscarPonto(pontoId);
   } catch {
-    // 422, e não 5xx: a tela de campo trata 404 e 5xx como “rota ainda não existe” e finge o fechamento.
+    // Falha de consulta fica em 4xx, com texto em português.
     return erro(422, { erro: 'Não foi possível consultar o ponto agora.' });
   }
   if (!ponto) {

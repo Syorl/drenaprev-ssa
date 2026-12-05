@@ -55,26 +55,22 @@ export async function GET(request: Request) {
     return Response.json({ erro: 'Informe o número de equipes, de 1 a 20.' }, { status: 400 });
   }
 
-  let resposta;
-  let totais;
   try {
-    [resposta, totais] = await Promise.all([montarPontos(chuva, mareAlta(url)), contarRelatos()]);
+    const [resposta, totais] = await Promise.all([montarPontos(chuva, mareAlta(url)), contarRelatos()]);
+    // montarPontos aplica avaliarPonto; aqui a capacidade entra por gerarRota.
+    const criticos = resposta.contadores.criticos;
+    const descobertos = gerarRota(resposta.pontos, equipes, BASE).descobertos.length;
+    return Response.json({
+      criticos,
+      cobertos: Math.max(0, criticos - descobertos),
+      descobertos,
+      limposNoCiclo: resposta.pontos.filter((p) => p.avaliacao.limpoRecente).length,
+      relatosRecebidos: totais.relatosRecebidos,
+      relatosValidados: totais.relatosValidados,
+      fotosRuaAlagada: resposta.pontos.filter((p) => p.verificar).length,
+      previsaoMm: await previsaoMm(),
+    });
   } catch {
-    return Response.json({ erro: 'Não foi possível ler os indicadores agora.' }, { status: 503 });
+    return Response.json({ erro: 'Não foi possível ler os indicadores agora.' }, { status: 422 });
   }
-
-  // montarPontos aplica avaliarPonto; aqui a capacidade entra por gerarRota.
-  const criticos = resposta.contadores.criticos;
-  const descobertos = gerarRota(resposta.pontos, equipes, BASE).descobertos.length;
-
-  return Response.json({
-    criticos,
-    cobertos: Math.max(0, criticos - descobertos),
-    descobertos,
-    limposNoCiclo: resposta.pontos.filter((p) => p.avaliacao.limpoRecente).length,
-    relatosRecebidos: totais.relatosRecebidos,
-    relatosValidados: totais.relatosValidados,
-    fotosRuaAlagada: resposta.pontos.filter((p) => p.verificar).length,
-    previsaoMm: await previsaoMm(),
-  });
 }
