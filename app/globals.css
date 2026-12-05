@@ -331,9 +331,9 @@ button {
 }
 
 .triagem-tab.ativo {
-  background: #0f172a;
-  border-color: #0f172a;
-  color: #ffffff;
+  background: var(--nav-ativa-bg);
+  border-color: transparent;
+  color: var(--nav-ativa-texto);
 }
 
 .triagem-grid {
@@ -459,8 +459,8 @@ button {
 
 .btn-acao-aprovar {
   grid-column: span 2;
-  background: #2563eb;
-  border-color: #1d4ed8;
+  background: #0b57d0;
+  border-color: #0b57d0;
   color: #ffffff;
 }
 
@@ -1971,8 +1971,8 @@ button {
 .qr-page {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--marca-baia);
-  color: #ffffff;
+  background: var(--bg-app);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
 }
@@ -2090,7 +2090,7 @@ button {
 
 .qr-titulo {
   font-size: clamp(1.75rem, min(5vw, 6.5vh), 3.25rem);
-  font-weight: 800;
+  font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
   max-width: 18ch;
@@ -2099,7 +2099,7 @@ button {
 .qr-sub {
   font-size: clamp(1.0625rem, 2vw, 1.375rem);
   line-height: 1.45;
-  color: #d6e9f3;
+  color: var(--text-secondary);
   max-width: 36ch;
 }
 
@@ -2108,7 +2108,8 @@ button {
   color: var(--marca-baia);
   border-radius: 24px;
   padding: clamp(16px, 3vw, 28px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2143,8 +2144,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #b42318;
-  color: #ffffff;
+  background: #fce8e6;
+  color: #d93025;
   border-radius: 999px;
   padding: 8px 16px;
   font-size: clamp(0.9375rem, 1.6vw, 1.125rem);
