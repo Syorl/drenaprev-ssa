@@ -14,14 +14,17 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type {
+  Pesos,
   RespostaPontos,
   RespostaPrevisao,
   ResultadoRota,
 } from '@/lib/tipos';
+import { PESOS_PADRAO } from '@/lib/indice';
 import { Contadores } from './Contadores';
 import { Simulador } from './Simulador';
 import { Mapa } from './Mapa';
 import { PainelPonto } from './PainelPonto';
+import { PesosNota, pesosSaoPadrao, serializarPesosQuery } from './PesosNota';
 
 const CHUVA_INICIAL = 40;
 const EQUIPES_INICIAL = 1;
@@ -44,15 +47,17 @@ const ROTA_VAZIA: ResultadoRota = {
   ],
 };
 
-export function PainelGestor() {
+export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
   const [chuva, setChuva] = useState<number>(CHUVA_INICIAL);
   const [mareAlta, setMareAlta] = useState<boolean>(false);
   const [equipes, setEquipes] = useState<number>(EQUIPES_INICIAL);
+  const [pesos, setPesos] = useState<Pesos>(PESOS_PADRAO);
 
   const [dadosPontos, setDadosPontos] = useState<RespostaPontos | null>(null);
   const [resultadoRota, setResultadoRota] = useState<ResultadoRota>(ROTA_VAZIA);
   const [carregandoCenario, setCarregandoCenario] = useState<boolean>(true);
   const [erroCenario, setErroCenario] = useState<string | null>(null);
+  const [avisoOk, setAvisoOk] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState<number>(0);
 
   const [previsao, setPrevisao] = useState<RespostaPrevisao | null>(null);
@@ -141,16 +146,22 @@ export function PainelGestor() {
     async function carregar() {
       setCarregandoCenario(true);
       setErroCenario(null);
+      const qPesos = pesosSaoPadrao(pesos) ? '' : '&pesos=' + serializarPesosQuery(pesos);
       try {
         const [resPontos, resRotas] = await Promise.all([
-          fetch(`/api/pontos?chuva=${chuva}&mare=${mareAlta ? 1 : 0}`, {
+          fetch(`/api/pontos?chuva=${chuva}&mare=${mareAlta ? 1 : 0}${qPesos}`, {
             cache: 'no-store',
             signal: controller.signal,
           }),
           fetch('/api/rotas', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chuva, mare: mareAlta, equipes }),
+            body: JSON.stringify({
+              chuva,
+              mare: mareAlta,
+              equipes,
+              ...(pesosSaoPadrao(pesos) ? {} : { pesos }),
+            }),
             cache: 'no-store',
             signal: controller.signal,
           }),
@@ -170,6 +181,7 @@ export function PainelGestor() {
         if (!ativo) return;
         setDadosPontos(jsonPontos);
         setResultadoRota(jsonRotas);
+        if (reloadTick > 0) setAvisoOk('Cenário atualizado.');
       } catch (err) {
         if (!ativo) return;
         if (err instanceof DOMException && err.name === 'AbortError') return;
@@ -189,7 +201,13 @@ export function PainelGestor() {
       ativo = false;
       controller.abort();
     };
-  }, [chuva, mareAlta, equipes, reloadTick]);
+  }, [chuva, mareAlta, equipes, reloadTick, pesos]);
+
+  useEffect(() => {
+    if (!avisoOk) return;
+    const id = window.setTimeout(() => setAvisoOk(null), 3200);
+    return () => window.clearTimeout(id);
+  }, [avisoOk]);
 
   const handleUsarPrevisao = () => {
     if (previsao && previsao.mm !== null) {
@@ -208,6 +226,7 @@ export function PainelGestor() {
     <MotionConfig reducedMotion="user">
     <div className="gestor-shell">
       {/* Faixa obrigatória de piloto simulado */}
+      {!emDialogo && (
       <div className="faixa-simulado" role="status">
         <span className="faixa-simulado-tag">
           <span className="faixa-simulado-dot" />
@@ -218,8 +237,10 @@ export function PainelGestor() {
           {carregandoCenario ? ' · atualizando...' : ''}
         </span>
       </div>
+      )}
 
       {/* Cabeçalho */}
+      {!emDialogo && (
       <header className="gestor-header">
         <div className="gestor-brand">
           <div className="gestor-logo" aria-hidden="true">
@@ -259,14 +280,6 @@ export function PainelGestor() {
             <QrCode aria-hidden="true" />
             <span className="rotulo-nav">QR Code (Projetor)</span>
           </Link>
-          <Link
-            href="/relatar"
-            className="btn-nav btn-nav-primary"
-            aria-label="Enviar relato"
-          >
-            <Camera aria-hidden="true" />
-            <span className="rotulo-nav">Enviar relato</span>
-          </Link>
           {ehGestor ? (
             <>
               <Link
@@ -300,34 +313,28 @@ export function PainelGestor() {
           )}
         </nav>
       </header>
+      )}
 
       {erroCenario && (
-        <div role="alert" className="gestor-erro">
-          <span>⚠ {erroCenario}</span>
+        <div role="alert" className="estado-erro gestor-erro">
+          <p>{erroCenario}</p>
           <button
             type="button"
-            className="btn-atalho"
+            className="btn-secundario"
             onClick={() => setReloadTick((n) => n + 1)}
           >
-            Tentar novamente
+            Tentar de novo
           </button>
         </div>
       )}
 
-      {/* Contadores no topo */}
-      <Contadores
-        contadores={contadores}
-        resultadoRota={resultadoRota}
-        equipes={equipes}
-      />
-
-      {/* Área principal: Simulador + Mapa + Painel do Ponto */}
+      {/* Área principal: controles à esquerda, mapa no centro, ponto à direita */}
       <main className="gestor-main">
         <motion.div
           className={`folha-simulador${folhaAberta ? ' aberta' : ''}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
         >
           {/* Alça só aparece no celular: abre/fecha a folha do simulador */}
           <button
@@ -346,6 +353,11 @@ export function PainelGestor() {
               <ChevronUp aria-hidden="true" className="folha-alca-seta" />
             </span>
           </button>
+
+          <Link href="/relatar" className="btn-escrever">
+            <Camera aria-hidden="true" />
+            Enviar relato
+          </Link>
 
           <Simulador
             chuva={chuva}
@@ -367,28 +379,68 @@ export function PainelGestor() {
             mostrarRotas={mostrarRotas}
             onToggleMostrarRotas={() => setMostrarRotas((v) => !v)}
           />
+          <PesosNota visivel={ehGestor} onChange={setPesos} />
         </motion.div>
 
-        <Mapa
-          pontos={pontos}
-          resultadoRota={resultadoRota}
-          pontoSelecionadoId={pontoSelecionadoId}
-          onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
-          mostrarRotas={mostrarRotas}
-        />
-
-        <AnimatePresence>
-          {pontoSelecionado && dadosPontos && (
-            <PainelPonto
-              key="painel-ponto"
-              ponto={pontoSelecionado}
+        <div className="gestor-leitura">
+          {carregandoCenario && !dadosPontos ? (
+            <div className="esqueleto-lista esqueleto-contadores" aria-busy="true" aria-label="Carregando cenário">
+              <div className="esqueleto esqueleto-chip" />
+              <div className="esqueleto esqueleto-chip" />
+              <div className="esqueleto esqueleto-chip" />
+            </div>
+          ) : (
+            <Contadores
+              contadores={contadores}
               resultadoRota={resultadoRota}
-              agora={dadosPontos.cenario.agora}
-              onFechar={() => setPontoSelecionadoId(null)}
+              equipes={equipes}
             />
           )}
-        </AnimatePresence>
+          <div className="gestor-leitura-corpo">
+            <Mapa
+              pontos={pontos}
+              resultadoRota={resultadoRota}
+              pontoSelecionadoId={pontoSelecionadoId}
+              onSelecionarPonto={(id) => setPontoSelecionadoId(id)}
+              mostrarRotas={mostrarRotas}
+            />
+            {!carregandoCenario && !erroCenario && pontos.length === 0 && (
+              <div className="estado-vazio estado-vazio-mapa">
+                <p>Nenhuma boca de lobo neste cenário da Calçada.</p>
+                <button
+                  type="button"
+                  className="btn-secundario"
+                  onClick={() => setReloadTick((n) => n + 1)}
+                >
+                  Tentar de novo
+                </button>
+              </div>
+            )}
+
+            <AnimatePresence>
+              {pontoSelecionado && dadosPontos && (
+                <PainelPonto
+                  key="painel-ponto"
+                  ponto={pontoSelecionado}
+                  resultadoRota={resultadoRota}
+                  agora={dadosPontos.cenario.agora}
+                  onFechar={() => setPontoSelecionadoId(null)}
+                />
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </main>
+
+      <Link href="/relatar" className="btn-relatar-fab">
+        <Camera aria-hidden="true" />
+        Relatar
+      </Link>
+      {avisoOk && (
+        <div className="snackbar snackbar-ok" role="status">
+          {avisoOk}
+        </div>
+      )}
     </div>
     </MotionConfig>
   );

@@ -93,10 +93,10 @@ export function ListaCampo() {
             DP
           </div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: '1.02rem' }}>
+            <div style={{ fontWeight: 500, fontSize: '1rem' }}>
               DrenaPrev SSA · Campo
             </div>
-            <div style={{ fontSize: '0.76rem', color: '#cbd5e1' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
               Escolha um ponto para registrar a limpeza
             </div>
           </div>

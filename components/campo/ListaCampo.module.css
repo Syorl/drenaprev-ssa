@@ -7,15 +7,16 @@
 }
 
 .topbar {
-  background: var(--bg-header);
-  color: #ffffff;
-  padding: 12px 16px;
+  background: #ffffff;
+  color: var(--text-primary);
+  padding: 8px 16px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px 12px;
   flex-wrap: wrap;
-  border-bottom: 2px solid #1e293b;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .brandWrap {
@@ -27,14 +28,10 @@
 .logo {
   width: 36px;
   height: 36px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 0.95rem;
-  color: #ffffff;
+  background: url('/brand/drenaprev-simbolo.svg') center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  flex-shrink: 0;
 }
 
 .navLinks {
@@ -45,14 +42,14 @@
 }
 
 .navBtn {
-  background: #1e293b;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  padding: 10px 14px;
-  min-height: 44px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 700;
+  background: transparent;
+  color: #444746;
+  border: none;
+  padding: 0 14px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -60,7 +57,7 @@
 }
 
 .navBtn:hover {
-  background: #334155;
+  background: color-mix(in srgb, #1f1f1f 8%, transparent);
 }
 
 .container {
@@ -74,8 +71,8 @@
 }
 
 .headerBlock h1 {
-  font-size: 1.35rem;
-  font-weight: 900;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
 .headerBlock p {
@@ -92,8 +89,8 @@
 
 .pontoLink {
   background: #ffffff;
-  border: 2px solid var(--border-color);
-  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   padding: 12px 14px;
   display: flex;
   align-items: center;
@@ -134,8 +131,8 @@
 }
 
 .pontoNome {
-  font-size: 0.98rem;
-  font-weight: 900;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 .pontoRua {

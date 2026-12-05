@@ -141,7 +141,11 @@ function normalizarIndicadores(raw: unknown): IndicadoresRelatorio | null {
   };
 }
 
-export function RelatorioImprimivel() {
+export function RelatorioImprimivel({
+  emDialogo = false,
+}: {
+  emDialogo?: boolean;
+}) {
   const searchParams = useSearchParams();
 
   const [chuva, setChuva] = useState<number>(() =>
@@ -287,20 +291,21 @@ export function RelatorioImprimivel() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page}${emDialogo ? ` ${styles.emDialogo}` : ''}`}>
       {/* BARRA DE CONTROLES NA TELA (OCULTA NA IMPRESSÃO) */}
       <div className={`${styles.toolbarWrap} ${styles.noPrint}`}>
         <div className={styles.toolbarInner}>
+          {!emDialogo && (
           <div className={styles.toolbarTop}>
             <div className={styles.toolbarTitle}>
               <div className={styles.logoSmall} aria-hidden="true">
                 DP
               </div>
               <div>
-                <div style={{ fontWeight: 900, fontSize: '1.05rem' }}>
+                <div style={{ fontWeight: 500, fontSize: '1rem' }}>
                   DrenaPrev SSA · Relatório Imprimível
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#cbd5e1' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                   Ajuste o cenário e imprima ou salve em PDF pelo navegador
                 </div>
               </div>
@@ -313,15 +318,16 @@ export function RelatorioImprimivel() {
               <Link href="/campo" className={styles.btnTopNav}>
                 Tela de campo
               </Link>
-              <button
-                type="button"
-                className={styles.btnPrint}
-                onClick={handleImprimir}
-              >
-                🖨️ Imprimir / Salvar PDF
-              </button>
             </div>
           </div>
+          )}
+          <button
+            type="button"
+            className={styles.btnPrint}
+            onClick={handleImprimir}
+          >
+            Imprimir / Salvar PDF
+          </button>
 
           <div className={styles.controlesRow}>
             <div className={styles.controleGrupo}>
@@ -461,38 +467,26 @@ export function RelatorioImprimivel() {
           </section>
 
           {erroCarga ? (
-            <div
-              role="alert"
-              style={{
-                background: '#fee2e2',
-                border: '1.5px solid #ef4444',
-                color: '#991b1b',
-                borderRadius: 12,
-                padding: 16,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-                fontWeight: 700,
-              }}
-            >
-              <span>{erroCarga}</span>
+            <div className="estado-erro" role="alert">
+              <p>{erroCarga}</p>
               <button
                 type="button"
                 className="btn-secundario"
-                style={{ width: 'fit-content' }}
                 onClick={() => {
                   setErroCarga(null);
                   setCarregando(true);
                   setReloadTick((n) => n + 1);
                 }}
               >
-                Tentar novamente
+                Tentar de novo
               </button>
             </div>
           ) : carregando && !indicadores ? (
-            <p style={{ textAlign: 'center', fontWeight: 700, padding: 24 }}>
-              Carregando indicadores e rotas...
-            </p>
+            <div className="esqueleto-lista" aria-busy="true" aria-label="Carregando relatório">
+              <div className="esqueleto esqueleto-linha" />
+              <div className="esqueleto esqueleto-card" />
+              <div className="esqueleto esqueleto-card" />
+            </div>
           ) : (
             <>
               {/* INDICADORES DO CENÁRIO (GET /api/indicadores) */}

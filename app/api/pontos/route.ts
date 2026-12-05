@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { falhaInterna, jsonErro } from '@/app/api/_lib/http';
-import { montarPontos } from '@/app/api/_lib/pontos';
+import { montarPontos, pesosDeQuery } from '@/app/api/_lib/pontos';
 
 function chuvaDe(valor: string | null): number | null {
   if (valor == null || valor === '') return 0;
@@ -21,7 +21,9 @@ export async function GET(request: NextRequest) {
   const mare = mareDe(request.nextUrl.searchParams.get('mare'));
   if (mare == null) return jsonErro('Informe se a maré está alta.', 400);
   try {
-    return Response.json(await montarPontos(chuva, mare));
+    return Response.json(
+      await montarPontos(chuva, mare, pesosDeQuery(request.nextUrl.searchParams.get('pesos'))),
+    );
   } catch (erro) {
     return falhaInterna(erro);
   }

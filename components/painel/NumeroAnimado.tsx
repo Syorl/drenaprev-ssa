@@ -29,8 +29,8 @@ export function NumeroAnimado({
       return;
     }
     const controle = animate(de, valor, {
-      duration: Math.min(1.1, 0.35 + Math.abs(valor - de) * 0.04),
-      ease: [0.16, 1, 0.3, 1],
+      duration: 0.2,
+      ease: 'easeOut',
       onUpdate: (v) => setExibido(Math.round(v)),
     });
     return () => controle.stop();

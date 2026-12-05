@@ -10,6 +10,8 @@ interface PainelPontoProps {
   resultadoRota: ResultadoRota;
   agora: string;
   onFechar: () => void;
+  /** Dentro do diálogo: ocupa o cartão, sem a coluna lateral do mapa. */
+  emDialogo?: boolean;
 }
 
 const LABEL_COR: Record<Cor, string> = {
@@ -20,10 +22,10 @@ const LABEL_COR: Record<Cor, string> = {
 };
 
 const HEX_COR: Record<Cor, string> = {
-  critico: '#dc2626',
-  atencao: '#ea580c',
-  controlado: '#16a34a',
-  reparo: '#7c3aed',
+  critico: '#d93025',
+  atencao: '#e37400',
+  controlado: '#188038',
+  reparo: '#9334e6',
 };
 
 const LABEL_HISTORICO: Record<Historico, string> = {
@@ -55,6 +57,7 @@ export function PainelPonto({
   resultadoRota,
   agora,
   onFechar,
+  emDialogo = false,
 }: PainelPontoProps) {
   const estaDescoberto = resultadoRota.descobertos.includes(ponto.id);
   let alocacao: { equipe: number; ordem: number } | null = null;
@@ -76,12 +79,12 @@ export function PainelPonto({
 
   return (
     <motion.aside
-      className="painel-ponto"
+      className={`painel-ponto${emDialogo ? ' em-dialogo' : ''}`}
       aria-label={`Detalhes do ponto ${ponto.nome}`}
-      initial={{ opacity: 0, x: 24, scale: 0.98 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 24, scale: 0.98 }}
-      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 16 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
     >
       <div className="painel-ponto-header">
         <div>
@@ -99,7 +102,7 @@ export function PainelPonto({
               Ponto #{ponto.id}
             </span>
           </div>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 900, lineHeight: 1.2 }}>
+          <h2 style={{ fontSize: '1.125rem', fontWeight: 500, lineHeight: 1.3 }}>
             {ponto.nome}
           </h2>
           <p
@@ -126,21 +129,21 @@ export function PainelPonto({
       <div className="painel-ponto-body">
         {estaDescoberto && (
           <div className="alerta-box alerta-descoberto">
-            ⚠ CRÍTICO DESCOBERTO — Fora da capacidade atual das equipes.
+            Crítico descoberto — fora da capacidade atual das equipes.
             Adicionar +1 equipe ajuda a cobrir este ponto antes da chuva.
           </div>
         )}
 
         {alocacao && (
           <div className="alerta-box alerta-coberto">
-            ✓ Na rota preventiva: Equipe {alocacao.equipe}, parada #
+            Na rota preventiva: Equipe {alocacao.equipe}, parada #
             {alocacao.ordem}
           </div>
         )}
 
         {ponto.verificar && (
           <div className="alerta-box alerta-verificar">
-            💧 Para verificação — há relato de rua alagada a até 100 m nas
+            Para verificação — há relato de rua alagada a até 100 m nas
             últimas 48 h.
           </div>
         )}
