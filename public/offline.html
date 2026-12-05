@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3a53">
+<title>Sem conexão — DrenaPrev SSA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #0b3a53; color: #ffffff;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    line-height: 1.5;
+  }
+  main { max-width: 26rem; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  svg { width: 56px; height: 56px; }
+  h1 { font-size: 1.75rem; line-height: 1.2; }
+  p { font-size: 1.0625rem; color: #d6e9f3; }
+  .aviso { background: #ffffff; color: #8a1c12; border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+  button {
+    min-height: 52px; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: 1.0625rem;
+    background: #8fd3f4; color: #0b3a53; cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5C36 13 51 27 51 41A19 19 0 1 1 13 41C13 27 28 13 32 5Z" fill="#8FD3F4"/> <g fill="#0B3A53"> <rect x="22" y="33" width="4" height="17" rx="2"/> <rect x="30" y="32" width="4" height="20" rx="2"/> <rect x="38" y="33" width="4" height="17" rx="2"/> </g></svg>
+  <h1>Você está sem internet</h1>
+  <p>O relato precisa de conexão para enviar a foto e gerar o protocolo. Assim que o sinal voltar, toque em tentar de novo.</p>
+  <p class="aviso">Não entre na água nem se arrisque pela foto.</p>
+  <button type="button" onclick="location.reload()">Tentar de novo</button>
+</main>
+</body>
+</html>
