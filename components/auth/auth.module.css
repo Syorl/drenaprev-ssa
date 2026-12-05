@@ -1,5 +1,5 @@
-/* ==================== TELAS DE ACESSO (DIREÇÃO 1 — MINIMALISTA) ====================
- * Fundo branco #ffffff, texto #1b1f24 / #5b6470, linha #e4e7eb, destaque único #0b57d0.
+/* ==================== TELAS DE ACESSO (MINIMALISTA + TOKENS CODESAL) ====================
+ * Herda os tokens de app/globals.css (sem hex solto).
  * Sem sombra, raio máx 8px (controles 6px), pesos 400/500/600, sem cartão em volta do form.
  */
 
@@ -8,13 +8,13 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  color: #1b1f24;
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 .topbar {
-  background: #ffffff;
-  border-bottom: 1px solid #e4e7eb;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-color);
   padding: calc(12px + var(--safe-top)) calc(24px + var(--safe-right)) 12px
     calc(24px + var(--safe-left));
   display: flex;
@@ -28,7 +28,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  color: #1b1f24;
+  color: var(--text-primary);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
@@ -38,7 +38,7 @@
 .simuladoNota {
   font-size: 12px;
   font-weight: 400;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .main {
@@ -74,14 +74,14 @@
   font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
-  color: #1b1f24;
+  color: var(--text-primary);
 }
 
 .subtitle {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 /* Modo diálogo: coluna única limpa dentro do modal */
@@ -90,8 +90,8 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  color: #1b1f24;
-  background: #ffffff;
+  color: var(--text-primary);
+  background: var(--bg-surface);
 }
 
 .dialogoHeader {
@@ -104,14 +104,14 @@
   font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
-  color: #1b1f24;
+  color: var(--text-primary);
 }
 
 .dialogoSub {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 /* Formulário */
@@ -130,7 +130,7 @@
 .label {
   font-size: 14px;
   font-weight: 500;
-  color: #1b1f24;
+  color: var(--text-primary);
 }
 
 .input {
@@ -138,9 +138,9 @@
   min-height: 44px;
   padding: 10px 12px;
   border-radius: 6px;
-  border: 1px solid #e4e7eb;
-  background: #ffffff;
-  color: #1b1f24;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 16px;
   font-weight: 400;
@@ -149,22 +149,22 @@
 }
 
 .input:hover:not(:disabled) {
-  border-color: #b8c0ca;
+  border-color: var(--text-muted);
 }
 
 .input:focus {
   outline: none;
-  border-color: #0b57d0;
-  box-shadow: inset 0 0 0 1px #0b57d0;
+  border-color: var(--foco);
+  box-shadow: inset 0 0 0 1px var(--foco);
 }
 
 .inputErro {
-  border-color: #d93025;
+  border-color: var(--cor-critico);
 }
 
 .inputErro:focus {
-  border-color: #d93025;
-  box-shadow: inset 0 0 0 1px #d93025;
+  border-color: var(--cor-critico);
+  box-shadow: inset 0 0 0 1px var(--cor-critico);
 }
 
 .senhaWrap {
@@ -185,44 +185,44 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #5b6470;
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .senhaToggle:hover {
-  background: #f5f6f7;
-  color: #1b1f24;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
 }
 
 .fieldErro {
   font-size: 12px;
   font-weight: 500;
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .fieldAjuda {
   font-size: 12px;
   font-weight: 400;
-  color: #5b6470;
+  color: var(--text-secondary);
   line-height: 1.45;
 }
 
 .avisoInfo {
   font-size: 14px;
   font-weight: 400;
-  color: #1b1f24;
+  color: var(--text-primary);
   padding: 8px 0;
-  border-top: 1px solid #e4e7eb;
-  border-bottom: 1px solid #e4e7eb;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
   line-height: 1.45;
 }
 
 .alertaErro {
-  color: #d93025;
-  border-top: 1px solid #f6c4c0;
-  border-bottom: 1px solid #f6c4c0;
+  color: var(--cor-critico-texto);
+  border-top: 1px solid var(--cor-critico-border);
+  border-bottom: 1px solid var(--cor-critico-border);
   padding: 10px 0;
   font-size: 14px;
   font-weight: 500;
@@ -238,9 +238,9 @@
   min-height: 36px;
   padding: 0 12px;
   border-radius: 6px;
-  border: 1px solid #e4e7eb;
-  background: #ffffff;
-  color: #0b57d0;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--marca-agua);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
@@ -251,7 +251,7 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .checkboxLabel {
@@ -264,20 +264,20 @@
   font-size: 14px;
   font-weight: 400;
   line-height: 1.45;
-  color: #1b1f24;
+  color: var(--text-primary);
 }
 
 .checkboxLabel input {
   width: 18px;
   height: 18px;
   margin-top: 3px;
-  accent-color: #0b57d0;
+  accent-color: var(--marca-agua);
   flex-shrink: 0;
   cursor: pointer;
 }
 
 .checkboxLabelErro {
-  color: #d93025;
+  color: var(--cor-critico-texto);
 }
 
 .btnPrimary {
@@ -286,8 +286,8 @@
   padding: 10px 16px;
   border: none;
   border-radius: 6px;
-  background: #0b57d0;
-  color: #ffffff;
+  background: var(--marca-agua);
+  color: var(--bg-surface);
   font-size: 16px;
   font-weight: 500;
   display: inline-flex;
@@ -297,12 +297,12 @@
 }
 
 .btnPrimary:hover:not(:disabled) {
-  background: #0842a0;
+  background: var(--marca-agua-escura);
 }
 
 .btnPrimary:disabled {
-  background: #e4e7eb;
-  color: #5b6470;
+  background: var(--border-color);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 
@@ -312,10 +312,10 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid #e4e7eb;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: #ffffff;
-  color: #1b1f24;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   display: inline-flex;
@@ -327,8 +327,8 @@
 .btnSecundario:hover:not(:disabled),
 .btnTonal:hover:not(:disabled),
 .btnOutline:hover:not(:disabled) {
-  background: #f5f6f7;
-  border-color: #cdd3da;
+  background: var(--bg-subtle);
+  border-color: var(--text-muted);
 }
 
 .btnSecundario:disabled,
@@ -345,7 +345,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #0b57d0;
+  color: var(--marca-agua);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -355,7 +355,7 @@
 }
 
 .btnTexto:hover:not(:disabled) {
-  background: #f5f6f7;
+  background: var(--bg-subtle);
 }
 
 .btnTexto:disabled {
@@ -364,7 +364,7 @@
 }
 
 .demoSecao {
-  border-top: 1px solid #e4e7eb;
+  border-top: 1px solid var(--border-color);
   padding-top: 16px;
   display: flex;
   flex-direction: column;
@@ -374,7 +374,7 @@
 .demoTitulo {
   font-size: 12px;
   font-weight: 500;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .demoGrupo {
@@ -384,7 +384,7 @@
 }
 
 .cardFooter {
-  border-top: 1px solid #e4e7eb;
+  border-top: 1px solid var(--border-color);
   padding-top: 16px;
   display: flex;
   align-items: center;
@@ -392,11 +392,11 @@
   gap: 12px;
   flex-wrap: wrap;
   font-size: 14px;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .linkAcao {
-  color: #0b57d0;
+  color: var(--marca-agua);
   font-size: 14px;
   font-weight: 500;
   min-height: 44px;
@@ -416,8 +416,8 @@
 }
 
 .sessaoResumo {
-  border-top: 1px solid #e4e7eb;
-  border-bottom: 1px solid #e4e7eb;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
   padding: 12px 0;
   display: flex;
   flex-direction: column;
@@ -427,13 +427,13 @@
 .sessaoNome {
   font-size: 16px;
   font-weight: 600;
-  color: #1b1f24;
+  color: var(--text-primary);
 }
 
 .sessaoPapel {
   font-size: 14px;
   font-weight: 400;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 .rodapePagina {
@@ -443,7 +443,7 @@
   padding-top: 16px;
   font-size: 12px;
   font-weight: 400;
-  color: #5b6470;
+  color: var(--text-secondary);
 }
 
 /* ==================== ESQUELETOS (CARREGANDO) ==================== */
@@ -465,7 +465,7 @@
 }
 
 .esqueletoLinha {
-  background: #f5f6f7;
+  background: var(--bg-subtle);
   border-radius: 6px;
   animation: dp-esqueleto 1.4s ease-in-out infinite;
 }
@@ -502,8 +502,8 @@
 .snackbar {
   pointer-events: auto;
   max-width: 440px;
-  background: #1b1f24;
-  color: #ffffff;
+  background: var(--text-primary);
+  color: var(--bg-surface);
   border-radius: 6px;
   padding: 10px 10px 10px 16px;
   display: inline-flex;
@@ -524,7 +524,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #e4e7eb;
+  color: var(--border-color);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -533,7 +533,7 @@
 
 .snackbarFechar:hover {
   background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  color: var(--bg-surface);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -85,7 +85,7 @@ function resumoRelato(r: RelatoMeu): string {
   } else if (r.pontoRua) {
     partes.push(r.pontoRua);
   }
-  return partes.join(' — ');
+  return partes.join(', ');
 }
 
 function EsqueletoLista() {
