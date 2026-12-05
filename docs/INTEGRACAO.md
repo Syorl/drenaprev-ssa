@@ -4,7 +4,7 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 
 ## Branches a integrar (origin)
 
-`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/pesos-grok`, `Syorl/auth-front`, `Syorl/design-opus`, `Syorl/design-gmail`, `Syorl/gmail-cidadao`, `Syorl/gmail-pitch`, `Syorl/video-grok`, `Syorl/qa-grok`.
+`Syorl/front-antigravity`, `Syorl/front-agy-campo`, `Syorl/pitch-agy`, `Syorl/back-grok`, `Syorl/back-grok-campo`, `Syorl/pesos-grok`, `Syorl/auth-front`, `Syorl/design-opus`, `Syorl/design-gmail`, `Syorl/gmail-cidadao`, `Syorl/gmail-pitch`, `Syorl/modais`, `Syorl/video-grok`, `Syorl/qa-grok`.
 
 ## Ciclo (a cada ~5 min, até 03h30)
 
@@ -31,6 +31,7 @@ Você roda na pasta principal (branch `master`). O coordenador (Claude) delegou 
 | design-gmail | Só o visual, no padrão claro do Gmail: app/globals.css, app/layout.tsx, páginas e componentes de /, /relatar, /protocolo, /qr, /login, /gestor, /campo, /relatorio e /pitch, public/brand e docs/redesign/. Não muda lógica. Proibido: lib/tipos.ts, lib/indice.ts, lib/rota.ts, lib/demo.ts, app/api, db/, tests/ e video/ |
 | gmail-cidadao | Parte de design-gmail. app/relatar, app/protocolo, app/qr, app/campo, app/login, components/CapturaFoto, ConsultaProtocolo, MapaSeletorLocal*, components/campo, docs/redesign/. Sem lógica e sem os arquivos proibidos de design-gmail |
 | gmail-pitch | Parte de design-gmail. app/pitch, components/pitch, docs/pitch-roteiro.md, docs/redesign/. Sem lógica e sem os arquivos proibidos de design-gmail |
+| modais | components/ui/Dialogo.tsx, app/@modal/**, docs/redesign/modais/. Em app/layout.tsx, só a prop {modal} |
 | video-grok | só `video/` (projeto Remotion separado, com package.json próprio). Não altera o app |
 | qa-grok | só `docs/QA.md`. Pode juntar sempre, inclusive depois das 03h30 |
 
@@ -49,6 +50,8 @@ Exceção no painel do gestor: em conflito com `front-antigravity` em app/page.t
 O contrato `lib/tipos.ts` do login por CPF e das lacunas é o commit `1fc5fe4`, do coordenador, já no master. Agente nenhum edita `lib/tipos.ts`.
 
 Num ciclo, junte `back-grok` antes de `back-grok-campo` e de `auth-front`. `pesos-grok` entra quando o diff for só `lib/indice.ts`, `tests/indice*.test.ts` e `components/PesosNota.tsx`. Em `app/login`, a lógica de sessão é do `auth-front` e o visual é do `gmail-cidadao` ou do `design-gmail`; se não der para separar, BLOQUEIO.
+
+`Syorl/modais` intercepta as telas de `design-gmail`, `auth-front` e `gmail-cidadao`. No mesmo ciclo, junte essas três antes dela. Ela só mexe em `components/ui/Dialogo.tsx`, `app/@modal/**` e `docs/redesign/modais/`. Em `app/layout.tsx`, só a prop `{modal}`; qualquer outra mudança nesse arquivo é BLOQUEIO. Se `design-gmail` também editou o layout, fica com o restante e `modais` só acrescenta `{modal}`. Depois do deploy: abrir `/login` pelo link do mapa abre popup; F5 em `/login` abre a página inteira; `checar-demo` 7 OK. Se falhar, desfaça como na `design-gmail` e registre BLOQUEIO.
 
 Depois que o login por CPF entrar, `npm run checar-demo` passa a logar como gestor de demonstração com `GESTOR_SENHA` do `.env.local`. Continua tendo de dar 7 OK. Não imprima a senha.
 
