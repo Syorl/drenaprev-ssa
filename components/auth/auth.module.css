@@ -64,32 +64,6 @@
   gap: 24px;
 }
 
-/* Mantido em transição até /cadastro migrar no próximo commit */
-.shellCard {
-  width: 100%;
-  max-width: 360px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.colContexto,
-.colForm {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.marcaMini,
-.perfisLista,
-.perfilItem,
-.perfilIcon,
-.simuladoDot,
-.lgpdIcon {
-  display: none;
-}
-
 .header {
   display: flex;
   flex-direction: column;

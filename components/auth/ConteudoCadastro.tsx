@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Camera, Eye, EyeOff, FileCheck2, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import type { Sessao } from '@/lib/tipos';
 import {
   destinoPosLogin,
@@ -51,20 +51,7 @@ export function EsqueletoCadastro({
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <div className={styles.shellCard}>
-          <div className={styles.colContexto}>
-            <div className={`${styles.esqueletoLinha} ${styles.esqueletoLabel}`} />
-            <div
-              className={styles.esqueletoLinha}
-              style={{ width: '74%', height: 28 }}
-            />
-            <div
-              className={styles.esqueletoLinha}
-              style={{ width: '90%', height: 18 }}
-            />
-          </div>
-          <div className={styles.colForm}>{campos}</div>
-        </div>
+        <div className={styles.formShell}>{campos}</div>
       </main>
     </div>
   );
@@ -178,7 +165,7 @@ export function ConteudoCadastro({
             name="nome"
             type="text"
             autoComplete="name"
-            placeholder="Como você quer aparecer no sistema"
+            placeholder="Seu nome"
             value={nome}
             onChange={(e) => {
               setNome(e.target.value);
@@ -290,9 +277,8 @@ export function ConteudoCadastro({
               disabled={carregando}
             />
             <span>
-              Concordo que meu CPF seja guardado só como código protegido (hash)
-              para login, controle de perfil e limite diário de relatos, sem
-              nunca aparecer no mapa nem em relatórios (LGPD).
+              Concordo que meu CPF seja guardado só como código protegido e
+              nunca apareça no mapa nem em relatórios (LGPD).
             </span>
           </label>
           {erroAceite && (
@@ -328,20 +314,9 @@ export function ConteudoCadastro({
     return (
       <div className={styles.dialogoRoot}>
         <div className={styles.dialogoHeader}>
-          <span className={styles.marcaMini}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/drenaprev-simbolo.svg"
-              alt=""
-              width={28}
-              height={28}
-            />
-            Cadastro de cidadão
-          </span>
-          <h2 className={styles.dialogoTitle}>Criar conta com CPF</h2>
+          <h2 className={styles.dialogoTitle}>Criar conta</h2>
           <p className={styles.dialogoSub}>
-            Envie relatos de bocas de lobo ou ruas alagadas e acompanhe cada
-            protocolo.
+            Cadastre seu CPF para enviar relatos e acompanhar protocolos.
           </p>
         </div>
         {formulario}
@@ -353,87 +328,25 @@ export function ConteudoCadastro({
   return (
     <div className={styles.page}>
       <header className={styles.topbar}>
-        <Link href="/login" className={styles.brand} aria-label="DrenaPrev SSA">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/drenaprev-simbolo.svg"
-            alt=""
-            width={32}
-            height={32}
-          />
-          <span>
-            <strong>DrenaPrev</strong> SSA
-          </span>
+        <Link href="/login" className={styles.brand}>
+          DrenaPrev SSA
         </Link>
-        <span className={styles.simuladoNota}>
-          <span className={styles.simuladoDot} aria-hidden="true" />
-          Piloto Calçada · dados simulados
-        </span>
       </header>
 
       <main className={styles.main}>
-        <section className={styles.shellCard}>
-          <div className={styles.colContexto}>
-            <span className={styles.marcaMini}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/drenaprev-simbolo.svg"
-                alt=""
-                width={32}
-                height={32}
-              />
-              Cadastro de cidadão
-            </span>
-            <h1 className={styles.title}>Criar conta com CPF</h1>
+        <section className={styles.formShell}>
+          <div className={styles.header}>
+            <h1 className={styles.title}>Criar conta</h1>
             <p className={styles.subtitle}>
-              O cadastro leva menos de um minuto e garante que cada relato tenha
-              protocolo acompanhável.
+              Cadastre seu CPF para enviar relatos e acompanhar protocolos.
             </p>
-
-            <ul className={styles.perfisLista}>
-              <li className={styles.perfilItem}>
-                <Camera
-                  size={17}
-                  className={styles.perfilIcon}
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong>Fotos sem metadados:</strong> removemos dados EXIF no
-                  envio e a imagem só fica pública após revisão.
-                </span>
-              </li>
-              <li className={styles.perfilItem}>
-                <FileCheck2
-                  size={17}
-                  className={styles.perfilIcon}
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong>Acompanhamento claro:</strong> veja em Meus relatos se
-                  está em análise, validado, atendido ou invalidado.
-                </span>
-              </li>
-            </ul>
-
-            <div className={styles.lgpdBox}>
-              <ShieldCheck
-                size={18}
-                className={styles.lgpdIcon}
-                aria-hidden="true"
-              />
-              <p>
-                <strong>Privacidade (LGPD):</strong> seu CPF é guardado só como
-                código protegido e nunca aparece no mapa nem em relatórios.
-              </p>
-            </div>
           </div>
 
-          <div className={styles.colForm}>{formulario}</div>
+          {formulario}
         </section>
 
         <footer className={styles.rodapePagina}>
-          <span>Prefeitura Municipal do Salvador · Piloto simulado na Calçada</span>
-          <span>Acesso protegido · RNF02 / LGPD</span>
+          Dados simulados, piloto Calçada
         </footer>
       </main>
 
