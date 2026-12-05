@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import {
+  ArrowLeft,
+  Check,
+  Droplets,
+  LocateFixed,
+  Lock,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Cor, Historico, PontoAvaliado, RespostaPontos } from '@/lib/tipos';
 import { distanciaM } from '@/lib/geo';
 import { CapturaFoto, type FotoProcessada } from '@/components/CapturaFoto';
@@ -37,10 +45,10 @@ const LABEL_COR: Record<Cor, string> = {
 };
 
 const HEX_COR: Record<Cor, string> = {
-  critico: '#dc2626',
-  atencao: '#ea580c',
-  controlado: '#16a34a',
-  reparo: '#7c3aed',
+  critico: '#d93025',
+  atencao: '#e37400',
+  controlado: '#188038',
+  reparo: '#9334e6',
 };
 
 const LABEL_HISTORICO: Record<Historico, string> = {
@@ -123,7 +131,11 @@ function marcarPontoComoFechado(
   };
 }
 
-export function FechamentoCampo() {
+export function FechamentoCampo({
+  emDialogo = false,
+}: {
+  emDialogo?: boolean;
+}) {
   const params = useParams<{ pontoId: string }>();
   const pontoIdParam = decodeURIComponent(params?.pontoId ?? '');
   const pontoId = Number(pontoIdParam);
@@ -157,6 +169,14 @@ export function FechamentoCampo() {
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const [execucaoConcluida, setExecucaoConcluida] =
     useState<ExecucaoConcluida | null>(null);
+  const [snackFechado, setSnackFechado] = useState(false);
+
+  useEffect(() => {
+    if (!execucaoConcluida) return;
+    setSnackFechado(true);
+    const id = window.setTimeout(() => setSnackFechado(false), 4000);
+    return () => window.clearTimeout(id);
+  }, [execucaoConcluida]);
 
   const justificativaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -457,26 +477,27 @@ export function FechamentoCampo() {
   );
 
   return (
-    <div className={styles.page}>
-      <div className="faixa-simulado">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <span className="faixa-simulado-sub">
-          Apoio à equipe de campo · ordenação da rotina
-        </span>
-      </div>
+    <div className={emDialogo ? styles.paginaDialogo : styles.page}>
+      {!emDialogo && (
+        <div className="faixa-simulado">
+          <span className="faixa-simulado-tag">
+            <span className="faixa-simulado-dot" />
+            Dados simulados — piloto Calçada
+          </span>
+          <span className="faixa-simulado-sub">
+            Apoio à equipe de campo · ordenação da rotina
+          </span>
+        </div>
+      )}
 
+      {!emDialogo && (
       <header className={styles.topbar}>
+        <Link href="/campo" className={styles.voltar} aria-label="Voltar aos pontos">
+          <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
+        </Link>
         <div className={styles.brandWrap}>
-          <div className={styles.logo} aria-hidden="true">
-            DP
-          </div>
-          <div>
-            <div className={styles.brandTitle}>DrenaPrev SSA · Campo</div>
-            <div className={styles.brandSub}>Fechamento com foto do depois</div>
-          </div>
+          <div className={styles.brandTitle}>DrenaPrev SSA · Campo</div>
+          <div className={styles.brandSub}>Fechamento com foto do depois</div>
         </div>
         <nav className={styles.navLinks} aria-label="Navegação rápida">
           {ehGestor ? (
@@ -494,13 +515,18 @@ export function FechamentoCampo() {
           </Link>
         </nav>
       </header>
+      )}
 
       <main className={styles.container}>
         {carregando ? (
-          <section className={styles.card}>
-            <p style={{ textAlign: 'center', fontWeight: 700, padding: 16 }}>
-              Carregando informações do ponto...
-            </p>
+          <section
+            className={styles.card}
+            aria-busy="true"
+            aria-label="Carregando informações do ponto"
+          >
+            <div className={styles.esqueletoTitulo} />
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoBloco} />
           </section>
         ) : erroCargaPonto ? (
           <section className={styles.card}>
@@ -509,7 +535,7 @@ export function FechamentoCampo() {
             </div>
             <button
               type="button"
-              className="btn-primario"
+              className={styles.btnPrimario}
               onClick={() => {
                 setErroCargaPonto(null);
                 setCarregando(true);
@@ -529,10 +555,10 @@ export function FechamentoCampo() {
               Calçada. Escolha um ponto válido da lista de campo ou volte ao
               mapa.
             </p>
-            <Link href="/campo" className="btn-primario">
+            <Link href="/campo" className={styles.btnPrimario}>
               Ver pontos de campo
             </Link>
-            <Link href="/" className="btn-secundario">
+            <Link href="/" className={styles.btnSecundario}>
               Voltar ao mapa
             </Link>
           </section>
@@ -549,7 +575,11 @@ export function FechamentoCampo() {
                     className={`${styles.pontoBola} ${classeBolaPorCor(corExibida)}`}
                     aria-label={`Situação ${LABEL_COR[corExibida]}`}
                   >
-                    {pontoFechado ? '✓' : `#${ponto.id}`}
+                    {pontoFechado ? (
+                      <Check size={18} strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      `#${ponto.id}`
+                    )}
                   </div>
                   <div>
                     <h1 className={styles.pontoTitulo}>{ponto.nome}</h1>
@@ -573,18 +603,15 @@ export function FechamentoCampo() {
                   {LABEL_COR[corExibida]}
                 </span>
                 {pontoFechado && (
-                  <span className={styles.badgeFechado}>✓ Ponto fechado</span>
+                  <span className={styles.badgeFechado}>
+                    <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                    Ponto fechado
+                  </span>
                 )}
                 {ponto.verificar && !pontoFechado && (
-                  <span
-                    className="badge-cor"
-                    style={{
-                      background: '#e0f2fe',
-                      color: '#0c4a6e',
-                      border: '1.5px solid #0284c7',
-                    }}
-                  >
-                    💧 Verificar alagamento
+                  <span className={styles.badgeVerificar}>
+                    <Droplets size={16} strokeWidth={1.75} aria-hidden="true" />
+                    Verificar alagamento
                   </span>
                 )}
               </div>
@@ -638,7 +665,7 @@ export function FechamentoCampo() {
               <section className={styles.sucessoCard} aria-live="polite">
                 <div className={styles.sucessoTopo}>
                   <div className={styles.sucessoCheck} aria-hidden="true">
-                    ✓
+                    <Check size={20} strokeWidth={1.75} />
                   </div>
                   <div>
                     <h2 className={styles.sucessoTitulo}>Ponto fechado</h2>
@@ -686,13 +713,13 @@ export function FechamentoCampo() {
                 </div>
 
                 <div className={styles.sucessoAcoes}>
-                  <Link href="/campo" className="btn-primario">
+                  <Link href="/campo" className={styles.btnPrimario}>
                     Ir para próximo ponto da equipe
                   </Link>
-                  <Link href="/relatorio" className="btn-secundario">
+                  <Link href="/relatorio" className={styles.btnSecundario}>
                     Ver relatório imprimível
                   </Link>
-                  <Link href="/" className="btn-secundario">
+                  <Link href="/" className={styles.btnSecundario}>
                     Voltar ao mapa da Calçada
                   </Link>
                 </div>
@@ -712,7 +739,11 @@ export function FechamentoCampo() {
                           foto ? styles.stepNumDone : ''
                         }`}
                       >
-                        {foto ? '✓' : '1'}
+                        {foto ? (
+                          <Check size={14} strokeWidth={1.75} aria-hidden="true" />
+                        ) : (
+                          '1'
+                        )}
                       </span>
                       Foto do depois
                     </h2>
@@ -734,7 +765,11 @@ export function FechamentoCampo() {
                           gps ? styles.stepNumDone : ''
                         }`}
                       >
-                        {gps ? '✓' : '2'}
+                        {gps ? (
+                          <Check size={14} strokeWidth={1.75} aria-hidden="true" />
+                        ) : (
+                          '2'
+                        )}
                       </span>
                       Localização GPS da equipe
                     </h2>
@@ -755,8 +790,8 @@ export function FechamentoCampo() {
                     >
                       <div className={styles.gpsDist}>
                         {!foraDoRaio
-                          ? `✓ GPS capturado · a ${distanciaCalculadaM} m do ponto (dentro de ${RAIO_MAXIMO_M} m)`
-                          : `⚠ GPS capturado · a ${distanciaCalculadaM} m do ponto (acima de ${RAIO_MAXIMO_M} m)`}
+                          ? `GPS capturado · a ${distanciaCalculadaM} m do ponto (dentro de ${RAIO_MAXIMO_M} m)`
+                          : `GPS capturado · a ${distanciaCalculadaM} m do ponto (acima de ${RAIO_MAXIMO_M} m)`}
                       </div>
                       <div className={styles.gpsCoords}>
                         Lat {gps.lat.toFixed(6)} · Lng {gps.lng.toFixed(6)}
@@ -775,9 +810,12 @@ export function FechamentoCampo() {
 
                   {foraDoRaio && !ehGestor && (
                     <div className={styles.gestorAvisoBox} role="note">
-                      <div className={styles.gestorAvisoTitulo}>
-                        🔒 Fechamento a mais de {RAIO_MAXIMO_M} m exige gestor
-                        logado + justificativa
+                      <div className={`${styles.gestorAvisoTitulo} ${styles.tituloAviso}`}>
+                        <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
+                        <span>
+                          Fechamento a mais de {RAIO_MAXIMO_M} m exige gestor
+                          logado + justificativa
+                        </span>
                       </div>
                       <p className={styles.gestorAvisoTexto}>
                         Você está a {distanciaCalculadaM} m deste ponto e não
@@ -792,7 +830,8 @@ export function FechamentoCampo() {
 
                   {foraDoRaio && ehGestor && (
                     <div className={styles.gestorOkTag}>
-                      ✓ Gestor autenticado — acima de {RAIO_MAXIMO_M} m, envie
+                      <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                      Gestor autenticado — acima de {RAIO_MAXIMO_M} m, envie
                       com justificativa.
                     </div>
                   )}
@@ -806,15 +845,16 @@ export function FechamentoCampo() {
                   <div className={styles.gpsAcoes}>
                     <button
                       type="button"
-                      className="btn-secundario"
+                      className={styles.btnSecundario}
                       onClick={capturarGps}
                       disabled={buscandoGps}
                     >
+                      <LocateFixed size={18} strokeWidth={1.75} aria-hidden="true" />
                       {buscandoGps
                         ? 'Buscando localização...'
                         : gps
-                          ? '📍 Atualizar localização GPS'
-                          : '📍 Capturar localização GPS'}
+                          ? 'Atualizar localização GPS'
+                          : 'Capturar localização GPS'}
                     </button>
 
                     <details className={styles.testeDetails}>
@@ -848,10 +888,12 @@ export function FechamentoCampo() {
                     role="alert"
                     aria-live="assertive"
                   >
-                    <div className={styles.justificativaAlerta}>
-                      ⚠{' '}
-                      {mensagemDistancia ||
-                        `Localização acima de ${RAIO_MAXIMO_M} m do ponto.`}
+                    <div className={`${styles.justificativaAlerta} ${styles.tituloAviso}`}>
+                      <TriangleAlert size={18} strokeWidth={1.75} aria-hidden="true" />
+                      <span>
+                        {mensagemDistancia ||
+                          `Localização acima de ${RAIO_MAXIMO_M} m do ponto.`}
+                      </span>
                     </div>
 
                     <label
@@ -895,8 +937,11 @@ export function FechamentoCampo() {
                     role="alert"
                     aria-live="assertive"
                   >
-                    <div className={styles.gestorAvisoTitulo}>
-                      🔒 Login de gestor obrigatório para fechar longe do ponto
+                    <div className={`${styles.gestorAvisoTitulo} ${styles.tituloAviso}`}>
+                      <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
+                      <span>
+                        Login de gestor obrigatório para fechar longe do ponto
+                      </span>
                     </div>
                     <p className={styles.gestorAvisoTexto}>
                       {mensagemGestor ||
@@ -922,8 +967,8 @@ export function FechamentoCampo() {
                   {enviando
                     ? 'Enviando fechamento...'
                     : exigeJustificativa
-                      ? '✓ Enviar fechamento com justificativa'
-                      : '✓ Concluir limpeza e fechar ponto'}
+                      ? 'Enviar fechamento com justificativa'
+                      : 'Concluir limpeza e fechar ponto'}
                 </button>
 
                 {(!foto || !gps) && (
@@ -947,6 +992,11 @@ export function FechamentoCampo() {
           </>
         )}
       </main>
+      {snackFechado && (
+        <div className={styles.snackbar} role="status">
+          Ponto fechado
+        </div>
+      )}
     </div>
   );
 }

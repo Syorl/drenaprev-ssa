@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ArrowLeft, Check } from 'lucide-react';
 import type { Cor, PontoAvaliado, RespostaPontos } from '@/lib/tipos';
 import styles from './ListaCampo.module.css';
 
 const HEX_COR: Record<Cor, string> = {
-  critico: '#dc2626',
-  atencao: '#ea580c',
-  controlado: '#16a34a',
-  reparo: '#7c3aed',
+  critico: '#d93025',
+  atencao: '#e37400',
+  controlado: '#188038',
+  reparo: '#9334e6',
 };
 
 const LABEL_COR: Record<Cor, string> = {
@@ -19,7 +20,7 @@ const LABEL_COR: Record<Cor, string> = {
   reparo: 'Reparo',
 };
 
-export function ListaCampo() {
+export function ListaCampo({ emDialogo = false }: { emDialogo?: boolean }) {
   const [pontos, setPontos] = useState<PontoAvaliado[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
@@ -78,30 +79,29 @@ export function ListaCampo() {
   });
 
   return (
-    <div className={styles.page}>
-      <div className="faixa-simulado">
-        <span className="faixa-simulado-tag">
-          <span className="faixa-simulado-dot" />
-          Dados simulados — piloto Calçada
-        </span>
-        <span className="faixa-simulado-sub">Equipe de campo</span>
-      </div>
+    <div className={emDialogo ? styles.paginaDialogo : styles.page}>
+      {!emDialogo && (
+        <div className="faixa-simulado">
+          <span className="faixa-simulado-tag">
+            <span className="faixa-simulado-dot" />
+            Dados simulados — piloto Calçada
+          </span>
+          <span className="faixa-simulado-sub">Equipe de campo</span>
+        </div>
+      )}
 
+      {!emDialogo && (
       <header className={styles.topbar}>
+        <Link href="/" className={styles.voltar} aria-label="Voltar ao mapa">
+          <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
+        </Link>
         <div className={styles.brandWrap}>
-          <div className={styles.logo} aria-hidden="true">
-            DP
-          </div>
-          <div>
-            <div style={{ fontWeight: 500, fontSize: '1rem' }}>
-              DrenaPrev SSA · Campo
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              Escolha um ponto para registrar a limpeza
-            </div>
+          <div className={styles.brandTitle}>DrenaPrev SSA · Campo</div>
+          <div className={styles.brandSub}>
+            Escolha um ponto para registrar a limpeza
           </div>
         </div>
-        <nav className={styles.navLinks}>
+        <nav className={styles.navLinks} aria-label="Navegação">
           <Link href="/relatorio" className={styles.navBtn}>
             Relatório
           </Link>
@@ -110,6 +110,7 @@ export function ListaCampo() {
           </Link>
         </nav>
       </header>
+      )}
 
       <main className={styles.container}>
         <div className={styles.headerBlock}>
@@ -121,28 +122,22 @@ export function ListaCampo() {
         </div>
 
         {carregando ? (
-          <p style={{ fontWeight: 700, color: 'var(--text-muted)' }}>
-            Carregando lista de pontos...
-          </p>
-        ) : erroCarga ? (
           <div
-            role="alert"
-            style={{
-              background: '#fee2e2',
-              border: '1.5px solid #ef4444',
-              color: '#991b1b',
-              borderRadius: 12,
-              padding: 14,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-              fontWeight: 700,
-            }}
+            className={styles.lista}
+            aria-busy="true"
+            aria-label="Carregando lista de pontos"
           >
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoLinha} />
+            <div className={styles.esqueletoLinha} />
+          </div>
+        ) : erroCarga ? (
+          <div role="alert" className={styles.alerta}>
             <span>{erroCarga}</span>
             <button
               type="button"
-              className="btn-secundario"
+              className={styles.btnSecundario}
               onClick={() => {
                 setErroCarga(null);
                 setCarregando(true);
@@ -150,6 +145,20 @@ export function ListaCampo() {
               }}
             >
               Tentar novamente
+            </button>
+          </div>
+        ) : ordenados.length === 0 ? (
+          <div className={styles.vazio}>
+            <p>Nenhum ponto apareceu na lista da Calçada.</p>
+            <button
+              type="button"
+              className={styles.btnSecundario}
+              onClick={() => {
+                setCarregando(true);
+                setReloadTick((n) => n + 1);
+              }}
+            >
+              Tentar de novo
             </button>
           </div>
         ) : (
@@ -170,7 +179,11 @@ export function ListaCampo() {
                       className={styles.pontoDot}
                       style={{ background: HEX_COR[cor] }}
                     >
-                      {fechado ? '✓' : `#${p.id}`}
+                      {fechado ? (
+                        <Check size={18} strokeWidth={1.75} aria-hidden="true" />
+                      ) : (
+                        `#${p.id}`
+                      )}
                     </div>
                     <div>
                       <div className={styles.pontoNome}>{p.nome}</div>

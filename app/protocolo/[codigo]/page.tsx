@@ -1,22 +1,27 @@
 import { Suspense } from 'react';
-import { ConsultaProtocolo } from '@/components/ConsultaProtocolo';
+import { Protocolo } from '@/components/cidadao/Protocolo';
+import styles from '@/app/relatar/superficie.module.css';
 
 export default function ProtocoloPage() {
   return (
     <Suspense
       fallback={
-        <div className="cidadao-page">
-          <main className="cidadao-container">
-            <div className="cidadao-card">
-              <p style={{ textAlign: 'center', fontWeight: 700 }}>
-                Carregando protocolo...
-              </p>
+        <div className={styles.page}>
+          <main className={styles.conteudo}>
+            <div
+              className={styles.card}
+              aria-busy="true"
+              aria-label="Carregando protocolo"
+            >
+              <div className={styles.esqueletoBloco} />
+              <div className={styles.esqueletoLinha} />
+              <div className={styles.esqueletoLinhaCurta} />
             </div>
           </main>
         </div>
       }
     >
-      <ConsultaProtocolo />
+      <Protocolo />
     </Suspense>
   );
 }

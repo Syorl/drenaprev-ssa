@@ -1,0 +1,36 @@
+.mapa {
+  width: 100%;
+  height: min(46dvh, 380px);
+  min-height: 240px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e0e3e7;
+  background: #f6f8fc;
+  color: #444746;
+  font-weight: 500;
+  isolation: isolate;
+}
+
+.esqueleto {
+  background: #e8eaed;
+}
+
+.mapa :global(.leaflet-container) {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+}
+
+.mapa :global(.leaflet-touch .leaflet-control-zoom a),
+.mapa :global(.leaflet-control-zoom a) {
+  width: 48px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+  font-size: 18px;
+}
+
+.mapa :global(.leaflet-control-zoom) {
+  border: 1px solid #e0e3e7;
+  border-radius: 8px;
+  overflow: hidden;
+}

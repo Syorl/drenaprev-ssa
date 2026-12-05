@@ -5,6 +5,7 @@ import type {
   MapaSeletorLocalProps,
   PontoMapaSeletor,
 } from './MapaSeletorLocalLeaflet';
+import styles from './MapaSeletorLocal.module.css';
 
 export type { PontoMapaSeletor };
 
@@ -12,18 +13,10 @@ const MapaDinamico = dynamic(() => import('./MapaSeletorLocalLeaflet'), {
   ssr: false,
   loading: () => (
     <div
-      className="mapa-seletor"
-      style={{
-        background: 'var(--marca-ceu-2)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontWeight: 700,
-        color: 'var(--text-secondary)',
-      }}
-    >
-      Carregando mapa da Calçada...
-    </div>
+      className={`${styles.mapa} ${styles.esqueleto}`}
+      role="status"
+      aria-label="Carregando mapa da Calçada..."
+    />
   ),
 });
 
