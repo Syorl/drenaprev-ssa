@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { Cor, PontoAvaliado, RespostaPontos } from '@/lib/tipos';
 import styles from './ListaCampo.module.css';
 
@@ -164,27 +164,20 @@ export function ListaCampo({ emDialogo = false }: { emDialogo?: boolean }) {
         ) : (
           <div className={styles.lista}>
             {ordenados.map((p) => {
-              const fechado = p.avaliacao.limpoRecente;
               const cor: Cor = p.avaliacao.cor;
               return (
                 <Link
                   key={p.id}
                   href={`/campo/${p.id}`}
-                  className={`${styles.pontoLink} ${
-                    fechado ? styles.pontoLinkFechado : ''
-                  }`}
+                  className={styles.pontoLink}
                 >
                   <div className={styles.pontoLeft}>
-                    <div
-                      className={styles.pontoDot}
+                    <span className={styles.srOnly}>{LABEL_COR[cor]}</span>
+                    <span
+                      className={styles.bolinha}
                       style={{ background: HEX_COR[cor] }}
-                    >
-                      {fechado ? (
-                        <Check size={18} strokeWidth={1.75} aria-hidden="true" />
-                      ) : (
-                        `#${p.id}`
-                      )}
-                    </div>
+                      aria-hidden="true"
+                    />
                     <div>
                       <div className={styles.pontoNome}>{p.nome}</div>
                       <div className={styles.pontoRua}>{p.rua}</div>
@@ -192,15 +185,7 @@ export function ListaCampo({ emDialogo = false }: { emDialogo?: boolean }) {
                   </div>
 
                   <div className={styles.pontoRight}>
-                    <span className={`badge-cor ${cor}`}>
-                      {LABEL_COR[cor]}
-                    </span>
-                    <span
-                      className={styles.nota}
-                      style={{ color: HEX_COR[cor] }}
-                    >
-                      Nota {p.avaliacao.nota}
-                    </span>
+                    <span className={styles.nota}>Nota {p.avaliacao.nota}</span>
                   </div>
                 </Link>
               );
