@@ -82,7 +82,7 @@ export function SlideNota() {
       <div className={styles.rulesRow}>
         <div className={styles.rulePill}>
           <div className={styles.ruleHeader}>
-            <span className={styles.dot} style={{ background: '#8b5cf6' }} />
+            <span className={`${styles.dot} ${styles.dotReparo}`} />
             1. Reparo estrutural
           </div>
           <p className={styles.ruleDesc}>
@@ -93,7 +93,7 @@ export function SlideNota() {
 
         <div className={styles.rulePill}>
           <div className={styles.ruleHeader}>
-            <span className={styles.dot} style={{ background: '#22c55e' }} />
+            <span className={`${styles.dot} ${styles.dotControlado}`} />
             2. Limpo recente
           </div>
           <p className={styles.ruleDesc}>
@@ -104,7 +104,7 @@ export function SlideNota() {
 
         <div className={styles.rulePill}>
           <div className={styles.ruleHeader}>
-            <span className={styles.dot} style={{ background: '#ef4444' }} />
+            <span className={`${styles.dot} ${styles.dotCritico}`} />
             3. Crítico (≥{LIMITE_CRITICO})
           </div>
           <p className={styles.ruleDesc}>
@@ -115,7 +115,7 @@ export function SlideNota() {
 
         <div className={styles.rulePill}>
           <div className={styles.ruleHeader}>
-            <span className={styles.dot} style={{ background: '#f97316' }} />
+            <span className={`${styles.dot} ${styles.dotAtencao}`} />
             4. Atenção ({LIMITE_ATENCAO}–{LIMITE_CRITICO - 1})
           </div>
           <p className={styles.ruleDesc}>

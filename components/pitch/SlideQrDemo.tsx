@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import QRCode from 'qrcode';
 import styles from './pitch.module.css';
 
@@ -32,7 +33,7 @@ export function SlideQrDemo({
       width: 520,
       margin: 2,
       color: {
-        dark: '#0f172a',
+        dark: '#1f1f1f',
         light: '#ffffff',
       },
       errorCorrectionLevel: 'M',
@@ -112,7 +113,8 @@ export function SlideQrDemo({
               rel="noopener noreferrer"
               className={styles.btnPrimary}
             >
-              Abrir mapa do gestor (/) ↗
+              Abrir mapa do gestor (/)
+              <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <Link
               href="/qr"
@@ -120,7 +122,8 @@ export function SlideQrDemo({
               rel="noopener noreferrer"
               className={styles.btnSecondary}
             >
-              QR em tela cheia (/qr) ↗
+              QR em tela cheia (/qr)
+              <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -137,7 +140,7 @@ export function SlideQrDemo({
               className={styles.qrImage}
             />
           ) : erro ? (
-            <p style={{ color: '#991b1b', fontWeight: 700 }}>{erro}</p>
+            <p className={styles.erroQr}>{erro}</p>
           ) : (
             <div className={styles.qrPlaceholder}>Gerando QR...</div>
           )}
