@@ -183,7 +183,10 @@ export function Protocolo({
         </div>
 
         <div className={styles.barra}>
-          <Link href="/relatar" className={styles.btnPrimario}>
+          <Link
+            href="/relatar"
+            className={`${styles.btnPrimario} ${styles.btnEnviar}`}
+          >
             Enviar novo relato
           </Link>
         </div>

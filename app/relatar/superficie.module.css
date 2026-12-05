@@ -316,12 +316,16 @@
 .btnTexto {
   min-height: 48px;
   min-width: 48px;
-  padding: 0 8px;
+  padding: 0;
   border: none;
   background: transparent;
   color: var(--marca-agua);
   font-size: 0.875rem;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .linhaTitulo {
@@ -406,6 +410,11 @@
 .localResumo > span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.localResumo .btnTexto {
+  padding: 0 8px;
+  justify-content: center;
 }
 
 .sugestao {
