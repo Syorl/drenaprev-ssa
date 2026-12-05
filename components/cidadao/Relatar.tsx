@@ -16,7 +16,6 @@ import {
   IconeBoca,
   IconeGps,
   IconeRua,
-  IconeSeta,
 } from '@/app/relatar/icones';
 import styles from '@/app/relatar/superficie.module.css';
 
@@ -509,7 +508,7 @@ export function Relatar({ emDialogo = false }: { emDialogo?: boolean }) {
 
             {/* PASSO 1: TIPO (Toque 1 → avança direto para foto) */}
             {passo === 1 && (
-              <section className={styles.card}>
+              <section className={styles.bloco}>
                 <h2 className={styles.pergunta}>O que você quer relatar?</h2>
 
                 <div className={styles.lista}>
@@ -532,9 +531,6 @@ export function Relatar({ emDialogo = false }: { emDialogo?: boolean }) {
                       <span className={styles.opcaoDesc}>
                         Entupida, com lixo, areia ou entulho, ou grade quebrada
                       </span>
-                    </span>
-                    <span className={styles.opcaoSeta}>
-                      <IconeSeta />
                     </span>
                   </button>
 
@@ -559,9 +555,6 @@ export function Relatar({ emDialogo = false }: { emDialogo?: boolean }) {
                       <span className={styles.opcaoDesc}>
                         As bocas de lobo a até 100 m entram para verificação
                       </span>
-                    </span>
-                    <span className={styles.opcaoSeta}>
-                      <IconeSeta />
                     </span>
                   </button>
                 </div>
@@ -787,7 +780,6 @@ export function Relatar({ emDialogo = false }: { emDialogo?: boolean }) {
                               <span className={styles.opcaoTitulo}>{op.titulo}</span>
                               <span className={styles.opcaoDesc}>{op.desc}</span>
                             </span>
-                            <span className={styles.radio} aria-hidden="true" />
                           </button>
                         );
                       }

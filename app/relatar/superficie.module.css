@@ -31,7 +31,7 @@
   height: 48px;
   min-width: 48px;
   border: none;
-  border-radius: 999px;
+  border-radius: 8px;
   background: transparent;
   color: #444746;
   display: inline-flex;
@@ -119,7 +119,7 @@
 
 .trilhoItem {
   height: 4px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: #e0e3e7;
 }
 
@@ -128,12 +128,13 @@
   background: #0b57d0;
 }
 
-.card {
-  background: #ffffff;
-  border: 1px solid #e0e3e7;
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+.card,
+.bloco {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -150,47 +151,41 @@
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  border-top: 1px solid #e4e7eb;
 }
 
 .opcao {
   width: 100%;
   min-height: 48px;
   text-align: left;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #e0e3e7;
-  background: #ffffff;
-  color: #1f1f1f;
+  padding: 12px 0;
+  border: none;
+  border-bottom: 1px solid #e4e7eb;
+  border-radius: 0;
+  background: transparent;
+  color: #1b1f24;
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
-.opcao:hover {
-  background: #f6f8fc;
-}
-
-.opcaoSelecionada {
-  border-color: #0b57d0;
-  background: #d3e3fd;
+.opcaoSelecionada .opcaoTitulo {
+  color: #0b57d0;
 }
 
 .opcaoIcone {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: #f6f8fc;
-  color: #0b57d0;
+  width: 24px;
+  height: 24px;
+  color: #1b1f24;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.opcaoSelecionada .opcaoIcone {
-  background: #ffffff;
+.opcaoIcone svg {
+  width: 24px;
+  height: 24px;
 }
 
 .opcaoTexto {
@@ -218,19 +213,7 @@
   flex-shrink: 0;
 }
 
-.radio {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid #5f6368;
-  flex-shrink: 0;
-}
 
-.opcaoSelecionada .radio {
-  border-color: #0b57d0;
-  background: #0b57d0;
-  box-shadow: inset 0 0 0 4px #ffffff;
-}
 
 .barra {
   position: sticky;
@@ -252,7 +235,7 @@
 .btnSecundario {
   min-height: 48px;
   padding: 0 20px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.2;
@@ -312,7 +295,7 @@
 .btnFoto {
   min-height: 72px;
   width: 100%;
-  border-radius: 999px;
+  border-radius: 8px;
 }
 
 .btnTexto {
@@ -336,7 +319,7 @@
 .btnGps {
   min-height: 48px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid #e0e3e7;
   background: #ffffff;
   color: #0b57d0;
@@ -354,7 +337,7 @@
 }
 
 .alerta {
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 12px 14px;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -398,7 +381,7 @@
   gap: 8px;
   background: #ffffff;
   border: 1px solid #e0e3e7;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 4px 4px 4px 12px;
   font-size: 0.9375rem;
   color: #1f1f1f;
@@ -413,7 +396,7 @@
 .sugestao {
   background: #ffffff;
   border: 1px solid #e0e3e7;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -465,7 +448,7 @@
   width: 100%;
   max-height: 46vh;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid #e0e3e7;
   display: block;
   background: #f6f8fc;
@@ -494,7 +477,7 @@
   color: #1f1f1f;
   background: #f6f8fc;
   border: 1px solid #e0e3e7;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 16px 12px;
   text-align: center;
   overflow-wrap: anywhere;
@@ -611,7 +594,7 @@
 .esqueletoBloco {
   height: 72px;
   background: #e8eaed;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .vazio {
