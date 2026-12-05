@@ -18,13 +18,19 @@ export function QrProjetor({ emDialogo = false }: { emDialogo?: boolean }) {
     setErro(null);
     setQrDataUrl('');
 
+    const estilo = getComputedStyle(document.documentElement);
+    const darkToken = estilo.getPropertyValue('--text-primary').trim();
+    const lightToken = estilo.getPropertyValue('--bg-surface').trim();
+    const corQr =
+      /^#[0-9a-fA-F]{3,8}$/.test(darkToken) &&
+      /^#[0-9a-fA-F]{3,8}$/.test(lightToken)
+        ? { dark: darkToken, light: lightToken }
+        : undefined;
+
     QRCode.toDataURL(destino, {
       width: 720,
       margin: 2,
-      color: {
-        dark: '#1f1f1f',
-        light: '#ffffff',
-      },
+      ...(corQr ? { color: corQr } : {}),
       errorCorrectionLevel: 'M',
     })
       .then((dataUrl) => {
