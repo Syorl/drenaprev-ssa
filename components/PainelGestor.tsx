@@ -14,14 +14,17 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type {
+  Pesos,
   RespostaPontos,
   RespostaPrevisao,
   ResultadoRota,
 } from '@/lib/tipos';
+import { PESOS_PADRAO } from '@/lib/indice';
 import { Contadores } from './Contadores';
 import { Simulador } from './Simulador';
 import { Mapa } from './Mapa';
 import { PainelPonto } from './PainelPonto';
+import { PesosNota, pesosSaoPadrao, serializarPesosQuery } from './PesosNota';
 
 const CHUVA_INICIAL = 40;
 const EQUIPES_INICIAL = 1;
@@ -48,6 +51,7 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
   const [chuva, setChuva] = useState<number>(CHUVA_INICIAL);
   const [mareAlta, setMareAlta] = useState<boolean>(false);
   const [equipes, setEquipes] = useState<number>(EQUIPES_INICIAL);
+  const [pesos, setPesos] = useState<Pesos>(PESOS_PADRAO);
 
   const [dadosPontos, setDadosPontos] = useState<RespostaPontos | null>(null);
   const [resultadoRota, setResultadoRota] = useState<ResultadoRota>(ROTA_VAZIA);
@@ -142,16 +146,22 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
     async function carregar() {
       setCarregandoCenario(true);
       setErroCenario(null);
+      const qPesos = pesosSaoPadrao(pesos) ? '' : '&pesos=' + serializarPesosQuery(pesos);
       try {
         const [resPontos, resRotas] = await Promise.all([
-          fetch(`/api/pontos?chuva=${chuva}&mare=${mareAlta ? 1 : 0}`, {
+          fetch(`/api/pontos?chuva=${chuva}&mare=${mareAlta ? 1 : 0}${qPesos}`, {
             cache: 'no-store',
             signal: controller.signal,
           }),
           fetch('/api/rotas', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chuva, mare: mareAlta, equipes }),
+            body: JSON.stringify({
+              chuva,
+              mare: mareAlta,
+              equipes,
+              ...(pesosSaoPadrao(pesos) ? {} : { pesos }),
+            }),
             cache: 'no-store',
             signal: controller.signal,
           }),
@@ -191,7 +201,7 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
       ativo = false;
       controller.abort();
     };
-  }, [chuva, mareAlta, equipes, reloadTick]);
+  }, [chuva, mareAlta, equipes, reloadTick, pesos]);
 
   useEffect(() => {
     if (!avisoOk) return;
@@ -369,6 +379,7 @@ export function PainelGestor({ emDialogo = false }: { emDialogo?: boolean }) {
             mostrarRotas={mostrarRotas}
             onToggleMostrarRotas={() => setMostrarRotas((v) => !v)}
           />
+          <PesosNota visivel={ehGestor} onChange={setPesos} />
         </motion.div>
 
         <div className="gestor-leitura">

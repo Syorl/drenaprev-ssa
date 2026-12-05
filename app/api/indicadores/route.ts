@@ -1,5 +1,5 @@
 import { connection } from 'next/server';
-import { montarPontos } from '@/app/api/_lib/pontos';
+import { montarPontos, pesosDeQuery } from '@/app/api/_lib/pontos';
 import { contarRelatos } from '@/app/api/execucoes/_db';
 import { BASE } from '@/lib/demo';
 import { maiorChuva24h } from '@/lib/previsao';
@@ -56,7 +56,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const [resposta, totais] = await Promise.all([montarPontos(chuva, mareAlta(url)), contarRelatos()]);
+    const [resposta, totais] = await Promise.all([
+      montarPontos(chuva, mareAlta(url), pesosDeQuery(url.searchParams.get('pesos'))),
+      contarRelatos(),
+    ]);
     // montarPontos aplica avaliarPonto; aqui a capacidade entra por gerarRota.
     const criticos = resposta.contadores.criticos;
     const descobertos = gerarRota(resposta.pontos, equipes, BASE).descobertos.length;

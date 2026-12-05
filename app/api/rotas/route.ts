@@ -1,7 +1,7 @@
 import { unstable_rethrow } from 'next/navigation';
 import { BASE } from '@/lib/demo';
 import { gerarRota } from '@/lib/rota';
-import { montarPontos } from '@/app/api/_lib/pontos';
+import { montarPontos, pesosDeValor } from '@/app/api/_lib/pontos';
 
 function mareDe(valor: unknown): boolean | null {
   if (valor == null) return false;
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (typeof corpo !== 'object' || corpo == null) {
     return Response.json({ erro: 'JSON inválido.' }, { status: 400 });
   }
-  const dados = corpo as { chuva?: unknown; mare?: unknown; equipes?: unknown };
+  const dados = corpo as { chuva?: unknown; mare?: unknown; equipes?: unknown; pesos?: unknown };
   const chuva = typeof dados.chuva === 'number' ? dados.chuva : Number(dados.chuva);
   const equipes = typeof dados.equipes === 'number' ? dados.equipes : Number(dados.equipes);
   const mare = mareDe(dados.mare);
@@ -34,6 +34,6 @@ export async function POST(request: Request) {
   }
   if (mare == null) return Response.json({ erro: 'Informe se a maré está alta.' }, { status: 400 });
 
-  const { pontos } = await montarPontos(chuva, mare);
+  const { pontos } = await montarPontos(chuva, mare, pesosDeValor(dados.pesos));
   return Response.json(gerarRota(pontos, equipes, BASE));
 }
