@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink } from 'lucide-react';
 import QRCode from 'qrcode';
 import styles from './pitch.module.css';
 
@@ -113,8 +112,7 @@ export function SlideQrDemo({
               rel="noopener noreferrer"
               className={styles.btnPrimary}
             >
-              Abrir mapa do gestor (/)
-              <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
+              Abrir mapa do gestor
             </Link>
             <Link
               href="/qr"
@@ -122,8 +120,7 @@ export function SlideQrDemo({
               rel="noopener noreferrer"
               className={styles.btnSecondary}
             >
-              QR em tela cheia (/qr)
-              <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
+              QR em tela cheia
             </Link>
           </div>
         </div>

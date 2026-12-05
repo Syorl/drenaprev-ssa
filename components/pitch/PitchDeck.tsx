@@ -271,7 +271,7 @@ export function PitchDeck({ placar }: PitchDeckProps) {
             height={34}
           />
           <span className={styles.brandText}>DrenaPrev SSA</span>
-          <span className={styles.simBadge}>Dados simulados — piloto Calçada</span>
+          <span className={styles.simBadge}>Dados simulados, piloto Calçada</span>
         </div>
 
         <div className={styles.topRight}>
@@ -301,7 +301,7 @@ export function PitchDeck({ placar }: PitchDeckProps) {
             </button>
           )}
           <Link href="/" className={styles.ctrlBtn}>
-            Mapa (/)
+            Mapa
           </Link>
         </div>
       </header>
@@ -449,7 +449,7 @@ export function PitchDeck({ placar }: PitchDeckProps) {
 
             <div className={styles.colunas}>
               <div className={styles.coluna}>
-                <p className={styles.colunaRotulo}>INDICADOR 01</p>
+                <p className={styles.colunaRotulo}>Indicador 01</p>
                 <h2 className={styles.colunaTitulo}>Críticos limpos antes da chuva</h2>
                 <p className={styles.colunaTexto}>
                   Quantos dos pontos críticos previstos foram atendidos antes da chuva
@@ -458,7 +458,7 @@ export function PitchDeck({ placar }: PitchDeckProps) {
               </div>
 
               <div className={styles.coluna}>
-                <p className={styles.colunaRotulo}>INDICADOR 02</p>
+                <p className={styles.colunaRotulo}>Indicador 02</p>
                 <h2 className={styles.colunaTitulo}>Reincidência</h2>
                 <p className={styles.colunaTexto}>
                   Pontos que voltam a apresentar obstrução ou alagamento após a limpeza
@@ -467,7 +467,7 @@ export function PitchDeck({ placar }: PitchDeckProps) {
               </div>
 
               <div className={styles.coluna}>
-                <p className={styles.colunaRotulo}>INDICADOR 03</p>
+                <p className={styles.colunaRotulo}>Indicador 03</p>
                 <h2 className={styles.colunaTitulo}>Tempo até a limpeza</h2>
                 <p className={styles.colunaTexto}>
                   Intervalo entre o alerta crítico ou relato validado e a execução em
@@ -501,10 +501,10 @@ export function PitchDeck({ placar }: PitchDeckProps) {
             </div>
             <div className={styles.actionRow}>
               <Link href="/" className={styles.btnPrimary}>
-                Abrir mapa do gestor (/)
+                Abrir mapa do gestor
               </Link>
               <Link href="/qr" className={styles.btnSecondary}>
-                Abrir QR de relato (/qr)
+                Abrir QR de relato
               </Link>
             </div>
           </div>
