@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Atkinson_Hyperlegible_Mono, Public_Sans } from 'next/font/google';
+import { Atkinson_Hyperlegible_Mono, Roboto } from 'next/font/google';
 import { RegistrarServiceWorker } from './registrar-sw';
 import './globals.css';
 
-// Public Sans: sóbria, de serviço público, legível no projetor e no sol do
-// celular, com zero liso ("0 descobertos" não pode parecer "Ø").
-const fonteTexto = Public_Sans({
+// Roboto: o mesmo desenho familiar do Workspace. Zero continua liso.
+const fonteTexto = Roboto({
   variable: '--font-texto',
   subsets: ['latin'],
+  weight: ['400', '500', '700'],
   display: 'swap',
 });
 
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: '#0b3a53',
+  themeColor: '#f6f8fc',
 };
 
 export default function RootLayout({

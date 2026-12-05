@@ -17,13 +17,13 @@ import { BASE, CENTRO_MAPA } from '@/lib/demo';
 const CENTRO_CALCADA: [number, number] = [CENTRO_MAPA.lat, CENTRO_MAPA.lng];
 
 const COR_HEX: Record<Cor, string> = {
-  critico: '#dc2626',
-  atencao: '#ea580c',
-  controlado: '#16a34a',
-  reparo: '#7c3aed',
+  critico: '#d93025',
+  atencao: '#e37400',
+  controlado: '#188038',
+  reparo: '#9334e6',
 };
 
-const CORES_EQUIPE = ['#2563eb', '#0d9488', '#4f46e5'];
+const CORES_EQUIPE = ['#0b57d0', '#188038', '#9334e6'];
 
 const SVG_WRENCH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
 
@@ -69,7 +69,7 @@ function ControladorMapa({
     if (!pontoSelecionado) return;
     const zoomAtual = map.getZoom();
     map.flyTo([pontoSelecionado.lat, pontoSelecionado.lng], Math.max(zoomAtual, 16), {
-      duration: 0.45,
+      duration: 0.2,
     });
   }, [map, pontoSelecionado]);
 
@@ -95,7 +95,6 @@ function criarIconePonto(
 
   const html = `
     <div class="dp-marker-wrap${selecionado ? ' selecionado' : ''}">
-      ${descoberto ? '<span class="dp-marker-ring"></span>' : ''}
       <span class="dp-marker-circle" style="background:${bg}">${conteudo}</span>
       ${verificar ? `<span class="dp-marker-drop" title="Para verificação">${SVG_DROP}</span>` : ''}
     </div>
@@ -234,8 +233,8 @@ export default function MapaLeaflet({
                   <br />
                   Nota: <strong>{p.avaliacao.nota}</strong>
                   {aloc ? ` · Equipe ${aloc.equipe} (#${aloc.ordem})` : ''}
-                  {descoberto ? ' · ⚠ DESCOBERTO' : ''}
-                  {p.verificar ? ' · 💧 Verificar' : ''}
+                  {descoberto ? ' · Descoberto' : ''}
+                  {p.verificar ? ' · Verificar' : ''}
                 </div>
               </Tooltip>
             </Marker>
@@ -281,10 +280,7 @@ export default function MapaLeaflet({
         <span className="legenda-item">
           <span
             className="pill-dot"
-            style={{
-              background: 'var(--cor-critico)',
-              boxShadow: '0 0 0 3px rgba(220,38,38,0.35)',
-            }}
+            style={{ background: 'var(--cor-critico)' }}
           />
           Descoberto (!)
         </span>
