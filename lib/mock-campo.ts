@@ -75,7 +75,6 @@ export function salvarExecucaoMock(execucao: ExecucaoRegistrada): void {
   if (typeof window === 'undefined') return;
   try {
     const atual = lerExecucoesMock();
-    // Não persiste dataURL pesada para evitar estouro de quota no sessionStorage
     const copiaLeve: ExecucaoRegistrada = {
       ...execucao,
       fotoPreviewUrl: undefined,
@@ -114,7 +113,6 @@ export function obterPontosAvaliadosCampoMock(
   agora = AGORA_CAMPO_PADRAO
 ): RespostaPontos {
   const execucoes = lerExecucoesMock();
-  // Se houver execuções feitas "agora", garante referência temporal compatível
   let referenciaAgora = agora;
   for (const exec of Object.values(execucoes)) {
     if (Date.parse(exec.fechadoEm) > Date.parse(referenciaAgora)) {
@@ -157,73 +155,6 @@ export function obterPontoCampoMock(
   return resp.pontos.find((p) => p.id === pontoId) ?? null;
 }
 
-export function simularFechamentoPontoMock(params: {
-  pontoId: number;
-  lat: number;
-  lng: number;
-  justificativa?: string;
-  fotoPreviewUrl?: string;
-  chuvaMm24h?: number;
-  mareAlta?: boolean;
-}): ResultadoExecucaoMock {
-  const {
-    pontoId,
-    lat,
-    lng,
-    justificativa,
-    fotoPreviewUrl,
-    chuvaMm24h = 40,
-    mareAlta = false,
-  } = params;
-
-  const pontoAtual = obterPontoCampoMock(pontoId, chuvaMm24h, mareAlta);
-  if (!pontoAtual) {
-    return {
-      ok: false,
-      codigo: 'PONTO_NAO_ENCONTRADO',
-      mensagem: `Ponto #${pontoId} não encontrado no cadastro do piloto.`,
-    };
-  }
-
-  const distM = Math.round(distanciaM({ lat, lng }, pontoAtual));
-  const justificativaLimpa = justificativa?.trim() ?? '';
-
-  if (distM > RAIO_MAXIMO_CAMPO_M && !justificativaLimpa) {
-    return {
-      ok: false,
-      codigo: 'DISTANCIA',
-      distanciaM: distM,
-      limiteM: RAIO_MAXIMO_CAMPO_M,
-      mensagem: `Localização a ${distM} m do ponto (limite de ${RAIO_MAXIMO_CAMPO_M} m). Informe uma justificativa para concluir o fechamento.`,
-    };
-  }
-
-  const fechadoEm = new Date().toISOString();
-  const execucao: ExecucaoRegistrada = {
-    id: `EXEC-${pontoId}-${Date.now().toString(36).toUpperCase()}`,
-    pontoId,
-    lat,
-    lng,
-    distanciaM: distM,
-    justificativa: justificativaLimpa || undefined,
-    fechadoEm,
-    fotoPreviewUrl,
-    origem: 'mock',
-  };
-
-  salvarExecucaoMock(execucao);
-
-  const pontoAtualizado =
-    obterPontoCampoMock(pontoId, chuvaMm24h, mareAlta) ??
-    marcarPontoComoFechadoLocal(pontoAtual, fechadoEm);
-
-  return {
-    ok: true,
-    execucao,
-    pontoAtualizado,
-  };
-}
-
 export function marcarPontoComoFechadoLocal(
   ponto: PontoAvaliado,
   fechadoEm = new Date().toISOString()
@@ -245,6 +176,50 @@ export function marcarPontoComoFechadoLocal(
   };
 }
 
+export function simularFechamentoPontoMock(params: {
+  ponto: PontoAvaliado;
+  lat: number;
+  lng: number;
+  justificativa?: string;
+  fotoPreviewUrl?: string;
+}): ResultadoExecucaoMock {
+  const { ponto, lat, lng, justificativa, fotoPreviewUrl } = params;
+
+  const distM = Math.round(distanciaM({ lat, lng }, ponto));
+  const justificativaLimpa = justificativa?.trim() ?? '';
+
+  if (distM > RAIO_MAXIMO_CAMPO_M && !justificativaLimpa) {
+    return {
+      ok: false,
+      codigo: 'DISTANCIA',
+      distanciaM: distM,
+      limiteM: RAIO_MAXIMO_CAMPO_M,
+      mensagem: `Localização a ${distM} m do ponto (limite de ${RAIO_MAXIMO_CAMPO_M} m). Informe uma justificativa para concluir o fechamento.`,
+    };
+  }
+
+  const fechadoEm = new Date().toISOString();
+  const execucao: ExecucaoRegistrada = {
+    id: `EXEC-${ponto.id}-${Date.now().toString(36).toUpperCase()}`,
+    pontoId: ponto.id,
+    lat,
+    lng,
+    distanciaM: distM,
+    justificativa: justificativaLimpa || undefined,
+    fechadoEm,
+    fotoPreviewUrl,
+    origem: 'mock',
+  };
+
+  salvarExecucaoMock(execucao);
+
+  return {
+    ok: true,
+    execucao,
+    pontoAtualizado: marcarPontoComoFechadoLocal(ponto, fechadoEm),
+  };
+}
+
 export function obterRotaCampoMock(
   chuvaMm24h: number,
   mareAlta: boolean,
@@ -260,18 +235,16 @@ export function obterRotaCampoMock(
   return { respostaPontos, resultadoRota };
 }
 
-export function obterIndicadoresCampoMock(
-  chuvaMm24h: number,
-  mareAlta: boolean,
-  equipes: number,
-  previsaoMm: number | null = 40
+/**
+ * Fallback temporário de GET /api/indicadores enquanto a rota não entra no master:
+ * calcula críticos, cobertos, descobertos e limposNoCiclo a partir dos dados REAIS
+ * de GET /api/pontos + POST /api/rotas, preenchendo os demais contadores com estimativa local.
+ */
+export function derivarIndicadoresDeDadosReais(
+  respostaPontos: RespostaPontos,
+  resultadoRota: ResultadoRota,
+  previsaoMm: number | null
 ): IndicadoresRelatorio {
-  const { respostaPontos, resultadoRota } = obterRotaCampoMock(
-    chuvaMm24h,
-    mareAlta,
-    equipes
-  );
-
   const criticos = respostaPontos.contadores.criticos;
   const descobertos = resultadoRota.descobertos.length;
   const cobertos = Math.max(0, criticos - descobertos);

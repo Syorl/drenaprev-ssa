@@ -3,10 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Cor, PontoAvaliado, RespostaPontos } from '@/lib/tipos';
-import {
-  lerExecucoesMock,
-  obterPontosAvaliadosCampoMock,
-} from '@/lib/mock-campo';
+import { lerExecucoesMock } from '@/lib/mock-campo';
 import styles from './ListaCampo.module.css';
 
 const HEX_COR: Record<Cor, string> = {
@@ -27,29 +24,39 @@ export function ListaCampo() {
   const [pontos, setPontos] = useState<PontoAvaliado[]>([]);
   const [fechadosIds, setFechadosIds] = useState<Set<number>>(new Set());
   const [carregando, setCarregando] = useState(true);
+  const [erroCarga, setErroCarga] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
     let ativo = true;
 
     async function carregar() {
-      setCarregando(true);
       const execs = lerExecucoesMock();
       const ids = new Set(Object.keys(execs).map(Number));
       try {
         const res = await fetch('/api/pontos?chuva=40&mare=0', {
           cache: 'no-store',
+          signal: controller.signal,
         });
-        if (!res.ok) throw new Error('API indisponível');
+        if (!res.ok) {
+          throw new Error(`Falha ao carregar pontos (HTTP ${res.status})`);
+        }
         const data = (await res.json()) as RespostaPontos;
         if (!ativo) return;
+        setErroCarga(null);
         setPontos(data.pontos);
-      } catch {
+        setFechadosIds(ids);
+      } catch (err) {
         if (!ativo) return;
-        const mock = obterPontosAvaliadosCampoMock(40, false);
-        setPontos(mock.pontos);
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setErroCarga(
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível carregar os pontos.'
+        );
       } finally {
         if (ativo) {
-          setFechadosIds(ids);
           setCarregando(false);
         }
       }
@@ -58,8 +65,9 @@ export function ListaCampo() {
     void carregar();
     return () => {
       ativo = false;
+      controller.abort();
     };
-  }, []);
+  }, [reloadTick]);
 
   const ordenados = [...pontos].sort((a, b) => {
     const aFechado = fechadosIds.has(a.id) || a.avaliacao.limpoRecente ? 1 : 0;
@@ -115,10 +123,38 @@ export function ListaCampo() {
           <p style={{ fontWeight: 700, color: 'var(--text-muted)' }}>
             Carregando lista de pontos...
           </p>
+        ) : erroCarga ? (
+          <div
+            role="alert"
+            style={{
+              background: '#fee2e2',
+              border: '1.5px solid #ef4444',
+              color: '#991b1b',
+              borderRadius: 12,
+              padding: 14,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              fontWeight: 700,
+            }}
+          >
+            <span>{erroCarga}</span>
+            <button
+              type="button"
+              className="btn-secundario"
+              onClick={() => {
+                setErroCarga(null);
+                setCarregando(true);
+                setReloadTick((n) => n + 1);
+              }}
+            >
+              Tentar novamente
+            </button>
+          </div>
         ) : (
           <div className={styles.lista}>
             {ordenados.map((p) => {
-              const fechado = fechadosIds.has(p.id);
+              const fechado = fechadosIds.has(p.id) || p.avaliacao.limpoRecente;
               const cor: Cor = fechado ? 'controlado' : p.avaliacao.cor;
               return (
                 <Link
@@ -143,7 +179,7 @@ export function ListaCampo() {
 
                   <div className={styles.pontoRight}>
                     <span className={`badge-cor ${cor}`}>
-                      {fechado ? 'Fechado' : LABEL_COR[cor]}
+                      {fechado ? 'Controlado' : LABEL_COR[cor]}
                     </span>
                     <span
                       className={styles.nota}

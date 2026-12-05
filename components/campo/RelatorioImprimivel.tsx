@@ -12,8 +12,7 @@ import type {
   ResultadoRota,
 } from '@/lib/tipos';
 import {
-  obterIndicadoresCampoMock,
-  obterRotaCampoMock,
+  derivarIndicadoresDeDadosReais,
   type IndicadoresRelatorio,
 } from '@/lib/mock-campo';
 import styles from './RelatorioImprimivel.module.css';
@@ -160,7 +159,16 @@ export function RelatorioImprimivel() {
     null
   );
   const [carregando, setCarregando] = useState(true);
-  const [usandoMock, setUsandoMock] = useState(false);
+  const [erroCarga, setErroCarga] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  const [indicadoresEmFallback, setIndicadoresEmFallback] = useState(false);
+
+  // Recarrega ao voltar o foco para refletir novos relatos ou fechamentos
+  useEffect(() => {
+    const onFocus = () => setReloadTick((n) => n + 1);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
 
   // Busca previsão real de hoje (GET /api/previsao) para o botão de atalho e fallback
   useEffect(() => {
@@ -183,90 +191,91 @@ export function RelatorioImprimivel() {
     };
   }, []);
 
+  // Consome GET /api/pontos e POST /api/rotas reais (+ GET /api/indicadores com fallback temporário)
   useEffect(() => {
+    const controller = new AbortController();
     let ativo = true;
 
     async function carregarRelatorio() {
-      let algumMock = false;
+      try {
+        const [resPontos, resRotas, resIndicadores] = await Promise.all([
+          fetch(`/api/pontos?chuva=${chuva}&mare=${mareAlta ? 1 : 0}`, {
+            cache: 'no-store',
+            signal: controller.signal,
+          }),
+          fetch('/api/rotas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chuva, mare: mareAlta, equipes }),
+            cache: 'no-store',
+            signal: controller.signal,
+          }),
+          fetch(
+            `/api/indicadores?chuva=${chuva}&equipes=${equipes}&mare=${mareAlta ? 1 : 0}`,
+            {
+              cache: 'no-store',
+              signal: controller.signal,
+            }
+          ).catch(() => null),
+        ]);
 
-      const fallbackMock = obterRotaCampoMock(chuva, mareAlta, equipes);
+        if (!resPontos.ok || !resRotas.ok) {
+          throw new Error(
+            `Falha ao consultar API (pontos: ${resPontos.status}, rotas: ${resRotas.status})`
+          );
+        }
 
-      const [resIndicadores, resRotas, resPontos] = await Promise.allSettled([
-        fetch(
-          `/api/indicadores?chuva=${chuva}&equipes=${equipes}&mare=${mareAlta ? 1 : 0}`,
-          { cache: 'no-store' }
-        ),
-        fetch('/api/rotas', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chuva, mare: mareAlta, equipes }),
-          cache: 'no-store',
-        }),
-        fetch(`/api/pontos?chuva=${chuva}&mare=${mareAlta ? 1 : 0}`, {
-          cache: 'no-store',
-        }),
-      ]);
+        const [jsonPontos, jsonRotas] = (await Promise.all([
+          resPontos.json(),
+          resRotas.json(),
+        ])) as [RespostaPontos, ResultadoRota];
 
-      let indicadoresFinal: IndicadoresRelatorio | null = null;
-      if (resIndicadores.status === 'fulfilled' && resIndicadores.value.ok) {
-        const json = (await resIndicadores.value
-          .json()
-          .catch(() => null)) as unknown;
-        indicadoresFinal = normalizarIndicadores(json);
-      }
-      if (!indicadoresFinal) {
-        algumMock = true;
-        indicadoresFinal = obterIndicadoresCampoMock(
-          chuva,
-          mareAlta,
-          equipes,
-          previsaoRealMm ?? 40
+        let indicadoresFinal: IndicadoresRelatorio | null = null;
+        let usouFallbackIndicadores = false;
+
+        if (resIndicadores && resIndicadores.ok) {
+          const jsonInd = (await resIndicadores
+            .json()
+            .catch(() => null)) as unknown;
+          indicadoresFinal = normalizarIndicadores(jsonInd);
+        }
+
+        if (!indicadoresFinal) {
+          usouFallbackIndicadores = true;
+          indicadoresFinal = derivarIndicadoresDeDadosReais(
+            jsonPontos,
+            jsonRotas,
+            previsaoRealMm
+          );
+        }
+
+        if (!ativo) return;
+
+        setErroCarga(null);
+        setDataHoraEmissao(formatarDataHoraAgora(new Date()));
+        setPontos(jsonPontos.pontos);
+        setResultadoRota(jsonRotas);
+        setIndicadores(indicadoresFinal);
+        setIndicadoresEmFallback(usouFallbackIndicadores);
+        setCarregando(false);
+      } catch (err) {
+        if (!ativo) return;
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setErroCarga(
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível carregar os dados do relatório.'
         );
+        setCarregando(false);
       }
-
-      let rotaFinal: ResultadoRota | null = null;
-      if (resRotas.status === 'fulfilled' && resRotas.value.ok) {
-        const json = (await resRotas.value
-          .json()
-          .catch(() => null)) as ResultadoRota | null;
-        if (json && Array.isArray(json.rotas) && Array.isArray(json.descobertos)) {
-          rotaFinal = json;
-        }
-      }
-      if (!rotaFinal) {
-        algumMock = true;
-        rotaFinal = fallbackMock.resultadoRota;
-      }
-
-      let pontosFinal: PontoAvaliado[] | null = null;
-      if (resPontos.status === 'fulfilled' && resPontos.value.ok) {
-        const json = (await resPontos.value
-          .json()
-          .catch(() => null)) as RespostaPontos | null;
-        if (json && Array.isArray(json.pontos)) {
-          pontosFinal = json.pontos;
-        }
-      }
-      if (!pontosFinal) {
-        algumMock = true;
-        pontosFinal = fallbackMock.respostaPontos.pontos;
-      }
-
-      if (!ativo) return;
-
-      setDataHoraEmissao(formatarDataHoraAgora(new Date()));
-      setIndicadores(indicadoresFinal);
-      setResultadoRota(rotaFinal);
-      setPontos(pontosFinal);
-      setUsandoMock(algumMock);
-      setCarregando(false);
     }
 
     void carregarRelatorio();
     return () => {
       ativo = false;
+      controller.abort();
     };
-  }, [chuva, mareAlta, equipes, previsaoRealMm]);
+  }, [chuva, mareAlta, equipes, previsaoRealMm, reloadTick]);
 
   const mapaPontos = useMemo(() => {
     const mapa = new Map<number, PontoAvaliado>();
@@ -477,7 +486,36 @@ export function RelatorioImprimivel() {
             </div>
           </section>
 
-          {carregando && !indicadores ? (
+          {erroCarga ? (
+            <div
+              role="alert"
+              style={{
+                background: '#fee2e2',
+                border: '1.5px solid #ef4444',
+                color: '#991b1b',
+                borderRadius: 12,
+                padding: 16,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+                fontWeight: 700,
+              }}
+            >
+              <span>{erroCarga}</span>
+              <button
+                type="button"
+                className="btn-secundario"
+                style={{ width: 'fit-content' }}
+                onClick={() => {
+                  setErroCarga(null);
+                  setCarregando(true);
+                  setReloadTick((n) => n + 1);
+                }}
+              >
+                Tentar novamente
+              </button>
+            </div>
+          ) : carregando && !indicadores ? (
             <p style={{ textAlign: 'center', fontWeight: 700, padding: 24 }}>
               Carregando indicadores e rotas...
             </p>
@@ -867,11 +905,11 @@ export function RelatorioImprimivel() {
                 )}
               </section>
 
-              {usandoMock && (
+              {indicadoresEmFallback && (
                 <div className={`${styles.avisoFonte} ${styles.noPrint}`}>
-                  Parte dos dados foi calculada pelo mock local do piloto
-                  (lib/mock-campo.ts) enquanto as rotas de API correspondentes
-                  não estão conectadas.
+                  Pontos e rotas carregados da API real (GET /api/pontos e POST
+                  /api/rotas). Contadores complementares de relatos em modo
+                  temporário aguardando GET /api/indicadores.
                 </div>
               )}
             </>
