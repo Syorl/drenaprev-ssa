@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "seed": "tsx db/seed.ts"
+    "seed": "tsx db/seed.ts",
+    "checar-demo": "tsx scripts/checar-demo.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
