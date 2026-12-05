@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Copy, FileText, Plus, RefreshCw, Search } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import type { StatusRelatoCidadao } from '@/lib/tipos';
 import { descricaoStatusRelato, rotuloStatusRelato } from '@/lib/cpf';
 import { listarMeusRelatos, type RelatoMeu } from '@/lib/mock-auth';
@@ -81,17 +81,17 @@ function resumoRelato(r: RelatoMeu): string {
       : rotuloNivelAgua(r.nivelAgua);
   if (detalhe) partes.push(detalhe);
   if (r.pontoNome) {
-    partes.push(r.pontoRua ? `${r.pontoNome} (${r.pontoRua})` : r.pontoNome);
+    partes.push(r.pontoRua ? `${r.pontoNome}, ${r.pontoRua}` : r.pontoNome);
   } else if (r.pontoRua) {
     partes.push(r.pontoRua);
   }
-  return partes.join(' · ');
+  return partes.join(' — ');
 }
 
 function EsqueletoLista() {
   return (
     <section
-      className={styles.listaCard}
+      className={styles.listaSecao}
       aria-busy="true"
       aria-label="Carregando lista de relatos"
     >
@@ -100,20 +100,20 @@ function EsqueletoLista() {
           <div className={styles.esqueletoTopo}>
             <div
               className={styles.esqueletoBloco}
-              style={{ width: 112, height: 18 }}
+              style={{ width: 108, height: 18 }}
             />
             <div
               className={styles.esqueletoBloco}
-              style={{ width: 84, height: 24, borderRadius: 999 }}
+              style={{ width: 76, height: 16 }}
             />
           </div>
           <div
             className={styles.esqueletoBloco}
-            style={{ width: '78%', height: 16 }}
+            style={{ width: '76%', height: 16 }}
           />
           <div
             className={styles.esqueletoBloco}
-            style={{ width: '52%', height: 14 }}
+            style={{ width: '48%', height: 14 }}
           />
         </div>
       ))}
@@ -190,8 +190,7 @@ export function ConteudoMeusRelatos({
             <h1 className={styles.titulo}>Meus relatos</h1>
           )}
           <p className={styles.subtitulo}>
-            Protocolos vinculados ao seu CPF e situação atualizada do
-            atendimento.
+            Protocolos vinculados ao seu CPF e situação do atendimento.
           </p>
         </div>
 
@@ -201,13 +200,10 @@ export function ConteudoMeusRelatos({
             className={styles.btnAtualizar}
             onClick={() => void carregar(true)}
             disabled={carregando}
-            aria-label="Atualizar lista de relatos"
           >
-            <RefreshCw size={15} aria-hidden="true" />
             Atualizar
           </button>
           <Link href="/relatar" className={styles.btnNovo}>
-            <Plus size={18} aria-hidden="true" />
             Novo relato
           </Link>
         </div>
@@ -219,27 +215,24 @@ export function ConteudoMeusRelatos({
         role="search"
         aria-label="Consultar por código de protocolo"
       >
-        <div className={styles.buscaWrap}>
-          <Search size={17} className={styles.buscaIcon} aria-hidden="true" />
-          <input
-            type="search"
-            value={buscaProtocolo}
-            onChange={(e) => setBuscaProtocolo(e.target.value)}
-            placeholder="Consultar código de protocolo (ex.: DP-84721A)"
-            aria-label="Código de protocolo"
-            className={styles.buscaInput}
-          />
-        </div>
+        <input
+          type="search"
+          value={buscaProtocolo}
+          onChange={(e) => setBuscaProtocolo(e.target.value)}
+          placeholder="Código de protocolo (ex.: DP-84721A)"
+          aria-label="Código de protocolo"
+          className={styles.buscaInput}
+        />
         <button type="submit" className={styles.btnBuscar}>
           Consultar
         </button>
       </form>
 
       {origem === 'mock' && (
-        <div className={styles.notaMock} role="status">
-          Exibindo relatos de demonstração local enquanto o histórico real
+        <p className={styles.notaMock} role="status">
+          Relatos de demonstração local enquanto o histórico do servidor
           conecta.
-        </div>
+        </p>
       )}
 
       {carregando ? (
@@ -248,34 +241,29 @@ export function ConteudoMeusRelatos({
         <div role="alert" className={styles.alertaErro}>
           <span>{erro}</span>
           <span className={styles.erroSub}>
-            Verifique sua conexão e tente atualizar a lista.
+            Verifique sua conexão e tente novamente.
           </span>
           <button
             type="button"
             className={styles.btnTentar}
             onClick={() => void carregar(false)}
           >
-            <RefreshCw size={15} aria-hidden="true" />
             Tentar de novo
           </button>
         </div>
       ) : relatos.length === 0 ? (
-        <section className={styles.estadoCard}>
-          <span className={styles.vazioIconeWrap} aria-hidden="true">
-            <FileText size={22} />
-          </span>
+        <section className={styles.estadoVazio}>
           <h2>Você ainda não enviou nenhum relato</h2>
           <p>
             Quando você registrar uma boca de lobo obstruída ou rua alagada, o
             protocolo, a data e o andamento vão aparecer aqui.
           </p>
           <Link href="/relatar" className={styles.btnNovo}>
-            <Plus size={18} aria-hidden="true" />
             Enviar primeiro relato
           </Link>
         </section>
       ) : (
-        <section className={styles.listaCard} aria-label="Lista de relatos">
+        <section className={styles.listaSecao} aria-label="Lista de relatos">
           <ul className={styles.lista}>
             {relatos.map((relato) => (
               <li
@@ -302,7 +290,7 @@ export function ConteudoMeusRelatos({
                       </button>
                     </div>
                     <span
-                      className={`${styles.statusBadge} ${classeStatus(
+                      className={`${styles.statusTexto} ${classeStatus(
                         relato.status,
                       )}`}
                     >
@@ -351,7 +339,7 @@ export function ConteudoMeusRelatos({
         {miolo}
 
         <footer className={styles.rodape}>
-          <span>Piloto Calçada · Salvador</span>
+          <span>Dados simulados, piloto Calçada</span>
           <Link href="/" className={styles.rodapeLink}>
             Ver mapa da Calçada
           </Link>

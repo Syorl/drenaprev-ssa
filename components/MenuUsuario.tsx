@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, FileText, LogOut } from 'lucide-react';
 import type { Sessao } from '@/lib/tipos';
 import { rotuloPapel } from '@/lib/cpf';
 import { fazerLogout, obterSessao } from '@/lib/mock-auth';
@@ -12,11 +11,6 @@ import styles from './MenuUsuario.module.css';
 interface MenuUsuarioProps {
   /** Opcional: evita nova busca quando o servidor já carregou a sessão. */
   sessaoInicial?: Sessao | null;
-}
-
-function inicialDe(nome: string): string {
-  const limpo = nome.trim();
-  return limpo ? limpo[0].toUpperCase() : 'U';
 }
 
 function primeiroNome(nome: string): string {
@@ -105,25 +99,18 @@ export function MenuUsuario({ sessaoInicial }: MenuUsuarioProps) {
   }
 
   const papelTexto = rotuloPapel(sessao.papel);
-  const inicial = inicialDe(sessao.nome);
 
   return (
     <div ref={rootRef} className={styles.root}>
-      {/* Desktop: nome, papel e ações diretas em 1 clique */}
+      {/* Desktop: nome, papel e ações como texto limpo */}
       <div className={styles.desktopBar}>
-        <div className={styles.userInfo} title={`${sessao.nome} · ${papelTexto}`}>
-          <span className={styles.avatar} aria-hidden="true">
-            {inicial}
-          </span>
-          <span className={styles.textoWrap}>
-            <span className={styles.nome}>{sessao.nome}</span>
-            <span className={styles.papel}>{papelTexto}</span>
-          </span>
+        <div className={styles.userInfo} title={`${sessao.nome} — ${papelTexto}`}>
+          <span className={styles.nome}>{sessao.nome}</span>
+          <span className={styles.papel}>{papelTexto}</span>
         </div>
 
         {sessao.papel === 'cidadao' && (
           <Link href="/meus-relatos" className={styles.btnLink}>
-            <FileText size={16} aria-hidden="true" />
             Meus relatos
           </Link>
         )}
@@ -134,12 +121,11 @@ export function MenuUsuario({ sessaoInicial }: MenuUsuarioProps) {
           onClick={handleSair}
           disabled={saindo}
         >
-          <LogOut size={16} aria-hidden="true" />
           {saindo ? 'Saindo…' : 'Sair'}
         </button>
       </div>
 
-      {/* Mobile: chip compacto que abre menu sem estourar o cabeçalho */}
+      {/* Mobile: gatilho compacto raio 6px */}
       <button
         type="button"
         className={styles.mobileTrigger}
@@ -148,15 +134,7 @@ export function MenuUsuario({ sessaoInicial }: MenuUsuarioProps) {
         aria-haspopup="menu"
         aria-label={`Conta de ${sessao.nome}, ${papelTexto}`}
       >
-        <span className={styles.avatar} aria-hidden="true">
-          {inicial}
-        </span>
         <span className={styles.mobileNome}>{primeiroNome(sessao.nome)}</span>
-        <ChevronDown
-          size={16}
-          className={`${styles.chevron}${aberto ? ` ${styles.chevronAberto}` : ''}`}
-          aria-hidden="true"
-        />
       </button>
 
       {aberto && (
@@ -173,7 +151,6 @@ export function MenuUsuario({ sessaoInicial }: MenuUsuarioProps) {
               className={styles.dropdownItem}
               onClick={() => setAberto(false)}
             >
-              <FileText size={17} aria-hidden="true" />
               Meus relatos
             </Link>
           )}
@@ -185,7 +162,6 @@ export function MenuUsuario({ sessaoInicial }: MenuUsuarioProps) {
             onClick={handleSair}
             disabled={saindo}
           >
-            <LogOut size={17} aria-hidden="true" />
             {saindo ? 'Saindo…' : 'Sair'}
           </button>
         </div>
