@@ -40,8 +40,39 @@ export function PainelGestor() {
   );
   const [mostrarRotas, setMostrarRotas] = useState<boolean>(true);
   const [fonteDados, setFonteDados] = useState<'api' | 'mock'>('mock');
+  const [ehGestor, setEhGestor] = useState<boolean>(false);
+  const [saindo, setSaindo] = useState<boolean>(false);
 
   const previsaoAplicadaRef = useRef(false);
+
+  // Verifica se há sessão ativa de gestor
+  useEffect(() => {
+    let ativo = true;
+    async function checarSessao() {
+      try {
+        const res = await fetch('/api/login', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { gestor?: boolean };
+        if (ativo) setEhGestor(Boolean(data.gestor));
+      } catch {
+        // mantém false silenciosamente
+      }
+    }
+    checarSessao();
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  async function handleSair() {
+    setSaindo(true);
+    try {
+      await fetch('/api/login', { method: 'DELETE' });
+      setEhGestor(false);
+    } finally {
+      setSaindo(false);
+    }
+  }
 
   // Busca previsão de hoje ao abrir a tela
   useEffect(() => {
@@ -172,6 +203,25 @@ export function PainelGestor() {
           <Link href="/relatar" className="btn-nav btn-nav-primary">
             + Enviar relato
           </Link>
+          {ehGestor ? (
+            <>
+              <Link href="/gestor/relatos" className="btn-nav btn-nav-discreto">
+                Triagem
+              </Link>
+              <button
+                type="button"
+                className="btn-nav btn-nav-discreto"
+                onClick={handleSair}
+                disabled={saindo}
+              >
+                {saindo ? 'Saindo...' : 'Sair'}
+              </button>
+            </>
+          ) : (
+            <Link href="/login" className="btn-nav btn-nav-discreto">
+              Entrar
+            </Link>
+          )}
         </nav>
       </header>
 

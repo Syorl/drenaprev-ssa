@@ -191,6 +191,214 @@ button {
   background: #1d4ed8;
 }
 
+.btn-nav-discreto {
+  background: transparent;
+  border-color: #334155;
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 7px 11px;
+}
+
+.btn-nav-discreto:hover {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+.input-texto {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-color);
+  font-size: 1rem;
+  font-family: inherit;
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.input-texto:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* ==================== TRIAGEM DO GESTOR (/gestor/relatos) ==================== */
+
+.triagem-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.triagem-filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.triagem-tab {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.triagem-tab.ativo {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.triagem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.triagem-card {
+  background: #ffffff;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.triagem-card.invalidado {
+  opacity: 0.82;
+  border-color: #fca5a5;
+}
+
+.triagem-foto-wrap {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  background: #e2e8f0;
+  border-bottom: 1.5px solid var(--border-color);
+}
+
+.triagem-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.triagem-foto-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.triagem-foto-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.triagem-foto-badge.aprovada {
+  background: #15803d;
+}
+
+.triagem-card-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.triagem-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.triagem-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.btn-acao {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.btn-acao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-acao-validar {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #166534;
+}
+
+.btn-acao-validar:hover:not(:disabled) {
+  background: #bbf7d0;
+}
+
+.btn-acao-invalidar {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.btn-acao-invalidar:hover:not(:disabled) {
+  background: #fecaca;
+}
+
+.btn-acao-aprovar {
+  grid-column: span 2;
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.btn-acao-aprovar:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.btn-acao-neutra {
+  grid-column: span 2;
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #334155;
+}
+
+.btn-acao-neutra:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
 /* ==================== CONTADORES NO TOPO ==================== */
 
 .contadores-bar {
