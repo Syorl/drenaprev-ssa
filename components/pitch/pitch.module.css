@@ -750,9 +750,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px clamp(20px, 4vw, 56px) 14px;
+  padding: 6px clamp(20px, 4vw, 56px) 8px;
   border-top: 1px solid rgba(51, 65, 85, 0.7);
-  background: rgba(11, 18, 32, 0.92);
+  background: rgba(11, 18, 32, 0.94);
   flex-shrink: 0;
   flex-wrap: wrap;
 }
@@ -798,11 +798,13 @@
   color: #e2e8f0;
   border: 1px solid #334155;
   border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 0.82rem;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 0.84rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
@@ -829,23 +831,96 @@
 }
 
 @media (max-width: 960px) {
+  .deckRoot {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .topBar {
+    flex-wrap: wrap;
+    padding: 10px 16px 0;
+    gap: 8px;
+  }
+
+  .brandCluster {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .grid3,
   .grid4,
   .rulesRow,
   .demoLayout,
-  .qaGrid {
-    grid-template-columns: 1fr;
-  }
-
+  .qaGrid,
   .grid2 {
     grid-template-columns: 1fr;
   }
 
   .stage {
     align-items: flex-start;
+    overflow: visible;
+    padding: 14px 16px 24px;
+  }
+
+  .slideInner {
+    margin: 0;
+    max-width: 100%;
+  }
+
+  .headline,
+  .headlineCompact {
+    font-size: clamp(1.55rem, 6.4vw, 2.2rem);
+  }
+
+  .qrPanel {
+    order: -1;
+    padding: 16px;
+  }
+
+  .qrImage,
+  .qrPlaceholder {
+    width: min(240px, 64vw);
+    height: auto;
+  }
+
+  .qrPlaceholder {
+    height: min(240px, 64vw);
   }
 
   .weightBar {
     font-size: 0.75rem;
+  }
+
+  .bottomBar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    backdrop-filter: blur(8px);
+  }
+
+  .dots {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .counter {
+    display: none;
+  }
+
+  .ctrlBtn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 10px 10px;
+    font-size: 0.82rem;
   }
 }
