@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import styles from '@/app/relatar/superficie.module.css';
 
 interface RespostaProtocolo {
@@ -93,7 +93,7 @@ export function Protocolo({
       <main className={styles.conteudo}>
         <p className={styles.intro}>Consulta pública, sem login.</p>
 
-        <section className={styles.card} aria-live="polite" aria-busy={carregando}>
+        <div aria-live="polite" aria-busy={carregando}>
           <div className={styles.protocolo}>{codigo || '—'}</div>
 
           {carregando ? (
@@ -105,34 +105,34 @@ export function Protocolo({
           ) : !codigo ? (
             <div className={styles.vazio}>
               <p>Informe um protocolo para consultar a situação do relato.</p>
-              <Link href="/relatar" className={styles.btnSecundario}>
+              <Link href="/relatar" className={styles.btnTexto}>
                 Enviar relato
               </Link>
             </div>
           ) : erroRede ? (
-            <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
-              <p>
+            <div role="alert" className={styles.statusErro}>
+              <p className={`${styles.texto} ${styles.statusErro}`}>
                 Não foi possível consultar agora. Verifique a internet e recarregue
                 a página.
               </p>
               <button
                 type="button"
-                className={styles.btnSecundario}
+                className={styles.btnTexto}
                 onClick={() => setTentativa((n) => n + 1)}
               >
                 Tentar de novo
               </button>
             </div>
           ) : naoEncontrado || !dados ? (
-            <div role="alert" className={`${styles.alerta} ${styles.alertaErro}`}>
-              <p>
+            <div role="alert">
+              <p className={`${styles.texto} ${styles.statusErro}`}>
                 Protocolo não encontrado. Confira se o código está igual ao
                 recebido (ex.:{' '}
                 <span style={{ whiteSpace: 'nowrap' }}>DP-XXXXXX</span>).
               </p>
               <button
                 type="button"
-                className={styles.btnSecundario}
+                className={styles.btnTexto}
                 onClick={() => setTentativa((n) => n + 1)}
               >
                 Tentar de novo
@@ -140,20 +140,15 @@ export function Protocolo({
             </div>
           ) : (
             <>
-              <span
+              <p
                 className={`${styles.status} ${
                   dados.status === 'valido' ? styles.statusOk : styles.statusErro
                 }`}
               >
-                {dados.status === 'valido' ? (
-                  <Check size={18} strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <X size={18} strokeWidth={1.75} aria-hidden="true" />
-                )}
                 {dados.status === 'valido'
                   ? 'Válido na priorização'
                   : 'Invalidado pela equipe'}
-              </span>
+              </p>
 
               <div className={styles.metaLista}>
                 <div className={styles.metaLinha}>
@@ -182,10 +177,10 @@ export function Protocolo({
             </>
           )}
 
-          <Link href="/" className={styles.btnSecundario}>
+          <Link href="/" className={styles.btnTexto}>
             Ver mapa da Calçada
           </Link>
-        </section>
+        </div>
 
         <div className={styles.barra}>
           <Link href="/relatar" className={styles.btnPrimario}>
