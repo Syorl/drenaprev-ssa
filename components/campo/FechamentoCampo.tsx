@@ -521,7 +521,7 @@ export function FechamentoCampo() {
           </section>
         ) : !idValido || !ponto ? (
           <section className={styles.card}>
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 900 }}>
+            <h1 style={{ fontSize: '1.125rem', fontWeight: 500 }}>
               Ponto não encontrado
             </h1>
             <p className={styles.stepDesc}>

@@ -14,9 +14,9 @@
 /* ==================== BARRA DE CONTROLES (APENAS TELA) ==================== */
 
 .toolbarWrap {
-  background: var(--bg-header);
-  color: #ffffff;
-  border-bottom: 2px solid #1e293b;
+  background: #ffffff;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
   padding: 12px 18px;
 }
 
@@ -45,11 +45,9 @@
 .logoSmall {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  color: #ffffff;
-  font-weight: 900;
-  font-size: 0.9rem;
+  background: url('/brand/drenaprev-simbolo.svg') center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -63,32 +61,32 @@
 }
 
 .btnTopNav {
-  background: #1e293b;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  padding: 10px 14px;
-  min-height: 44px;
-  border-radius: 8px;
-  font-size: 0.84rem;
-  font-weight: 700;
+  background: transparent;
+  color: #444746;
+  border: none;
+  padding: 0 14px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .btnTopNav:hover {
-  background: #334155;
+  background: color-mix(in srgb, #1f1f1f 8%, transparent);
 }
 
 .btnPrint {
-  background: #2563eb;
+  background: #0b57d0;
   color: #ffffff;
-  border: 1px solid #3b82f6;
-  padding: 10px 16px;
-  min-height: 44px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 800;
+  border: none;
+  padding: 0 18px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -100,9 +98,9 @@
 }
 
 .controlesRow {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   padding: 10px 14px;
   display: flex;
   align-items: center;
@@ -119,11 +117,11 @@
 }
 
 .controleLabel {
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: #cbd5e1;
-  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
+  color: var(--text-secondary);
+  letter-spacing: 0;
 }
 
 .rangeInput {
@@ -136,24 +134,25 @@
   font-family: var(--font-geist-mono), monospace;
   font-weight: 900;
   font-size: 0.9rem;
-  color: #38bdf8;
+  color: #0b57d0;
   min-width: 58px;
 }
 
 .miniBtn {
-  padding: 5px 9px;
-  border-radius: 6px;
-  border: 1px solid #475569;
-  background: #0f172a;
-  color: #e2e8f0;
-  font-size: 0.78rem;
-  font-weight: 700;
+  padding: 0 12px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .miniBtnAtivo {
-  background: #2563eb;
-  border-color: #60a5fa;
-  color: #ffffff;
+  background: #d3e3fd;
+  border-color: transparent;
+  color: #041e49;
 }
 
 .mareToggle {
@@ -162,7 +161,7 @@
   gap: 6px;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
